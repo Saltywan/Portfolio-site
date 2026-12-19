@@ -1,0 +1,118 @@
+---
+// One project card on /projects: name with → (own page) or ↗ (external), a 16:9 image
+// slot, the one-line summary and the tags. The whole card is the link.
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { isExternalHref, projectHref, shotPlaceholder } from "../lib/projects";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** h2 in the main grid, h3 under the Backlog heading. */
+  level?: 2 | 3;
+}
+const { project, level = 2 } = Astro.props;
+const { name, summary, tags, image, imageAlt } = project.data;
+const href = projectHref(project);
+const Heading = level === 2 ? "h2" : "h3";
+---
+
+<article class="pcard" data-tags={tags.join("|")}>
+  <Heading class="pname">
+    <a class="plink" href={href}>
+      {name}
+      <span class="go" aria-hidden="true">
+        {isExternalHref(href) ? "↗" : "→"}
+      </span>
+    </a>
+  </Heading>
+  <div class="shot">
+    {image ? <Image src={image} alt={imageAlt ?? ""} width={800} height={450} /> : shotPlaceholder(name)}
+  </div>
+  <p class="psum">{summary}</p>
+  {tags.length > 0 && (
+    <p class="ptags">
+      {tags.map((tag) => (
+        <span class="ptag">{tag}</span>
+      ))}
+    </p>
+  )}
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    min-width: 0;
+  }
+  .pname {
+    margin: 0 0 10px;
+    font-size: 22px;
+    letter-spacing: 0;
+  }
+  .plink {
+    color: var(--text);
+  }
+  /* The name's link covers the card, so the image and text are clickable too. */
+  .plink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .go {
+    display: inline-block;
+    margin-left: 0.3em;
+    font-size: 0.8em;
+    font-weight: 400;
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+  .pcard:hover .plink,
+  .pcard:hover .go {
+    color: var(--accent);
+  }
+  .pcard:hover .go {
+    transform: translateX(3px);
+  }
+  .shot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--tile);
+    color: var(--muted);
+    font-size: 16px;
+    font-style: italic;
+  }
+  .pcard:hover .shot {
+    color: var(--accent);
+  }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .psum {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .ptags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin: 6px 0 0;
+  }
+  .ptag {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .go {
+      transition: none;
+    }
+  }
+</style>

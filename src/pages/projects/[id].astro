@@ -1,0 +1,144 @@
+---
+// A project page: /projects/<id> for every published project with a Markdown body.
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
+import Reading from "../../layouts/Reading.astro";
+import { hasProjectPage, isExternalHref, isPlaceholder } from "../../lib/projects";
+import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
+import { formatEntryDate, toBangkokYearMonth } from "../../lib/timeline";
+
+export const getStaticPaths = (async () => {
+  const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+  const projects = filterPublished(await getCollection("projects"), { showDrafts });
+  return projects
+    .filter(hasProjectPage)
+    .map((project) => ({ params: { id: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+const { project } = Astro.props;
+const { name, summary, lede, tags, when, team, timeline, links, image, imageAlt } = project.data;
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const { Content } = await render(project);
+
+// The event this project was made for: a missing or draft Timeline entry just drops the line.
+const event = timeline ? await getEntry("timeline", timeline) : undefined;
+const eventData = event && isPublished(event, { showDrafts }) ? event.data : undefined;
+
+const posts = filterPublished(await getCollection("posts"), { showDrafts })
+  .filter((post) => post.data.project?.id === project.id)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter(Boolean);
+---
+
+<Reading
+  title={name}
+  description={summary}
+  sky="note"
+  current="projects"
+  art={{
+    left: [{ art: "saturn", top: 90 }],
+    mid: { art: "orion_xl", top: 20, side: "right", width: 520 },
+  }}
+>
+  <a class="back" href="/projects">
+    ← All projects
+  </a>
+  <div class="phead">
+    <h1 class:list={{ ph: isPlaceholder(name) }}>{name}</h1>
+    {meta.length > 0 && (
+      <p class="pmeta">
+        {meta.map((item) => (
+          <span>{item}</span>
+        ))}
+      </p>
+    )}
+  </div>
+  <p class="lede">{lede ?? summary}</p>
+  {eventData && (
+    <p class="pevent">
+      {eventData.placing && <>{eventData.placing}, </>}
+      <a href={`/timeline#${eventData.id}`}>{eventData.competition?.name ?? eventData.title}</a>
+    </p>
+  )}
+  {links.length > 0 && (
+    <div class="plinks">
+      {links.map((link) => (
+        <a href={link.href}>
+          {link.label}
+          {isExternalHref(link.href) && (
+            <span class="go" aria-hidden="true">
+              ↗
+            </span>
+          )}
+        </a>
+      ))}
+    </div>
+  )}
+  {image ? (
+    <Image class="pshot" src={image} alt={imageAlt ?? ""} width={1320} height={743} />
+  ) : (
+    <div class="shot2 pshot">[Main screenshot, 16:9]</div>
+  )}
+  <div class="prose">
+    <Content />
+  </div>
+  {posts.length > 0 && (
+    <section class="jback" aria-labelledby="jbh">
+      <h2 id="jbh">In the Journal</h2>
+      {posts.map((post) => (
+        <>
+          <a class:list={{ ph: isPlaceholder(post.data.title) }} href={`/posts/${post.id}`}>
+            {post.data.title}{" "}
+            <span class="go" aria-hidden="true">
+              →
+            </span>
+          </a>
+          <p>Post · {formatEntryDate(toBangkokYearMonth(post.data.date))}</p>
+        </>
+      ))}
+    </section>
+  )}
+  <div class="plinks">
+    <a href="/projects">← All projects</a>
+  </div>
+</Reading>
+
+<style>
+  /* Reading boards use a shorter sky band (R42 Project A: .hdr padding-bottom 24px).
+     Belongs in the shared reading layout; kept here until that moves. */
+  :global(.band.hdr) {
+    padding-bottom: 24px;
+  }
+  .back {
+    margin-top: 0;
+  }
+  .phead h1.ph {
+    color: var(--muted);
+  }
+  .go {
+    display: inline-block;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--muted);
+  }
+  .pshot {
+    margin-top: 24px;
+  }
+  img.pshot {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 32px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+  .jback a:hover .go {
+    color: var(--accent);
+  }
+</style>
