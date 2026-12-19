@@ -30,6 +30,36 @@ if (chart && opener && acts && panels.length) {
   const panelFor = (): HTMLElement | undefined =>
     panels.find((p) => p.dataset["peek"] === (sheet.matches ? "as-sheet" : "in-zone"));
 
+  // Keep one tab stop for the chart. Arrow keys skip months with no activity.
+  const columns = [...acts.querySelectorAll<HTMLButtonElement>("[data-month]:enabled")];
+  const newest = columns.at(-1);
+  if (newest) newest.tabIndex = 0;
+  for (const [index, col] of columns.entries()) {
+    const reset = (): void => col.removeAttribute("data-dismissed");
+    col.addEventListener("pointerleave", reset);
+    col.addEventListener("blur", reset);
+    col.addEventListener("focus", () => {
+      for (const item of columns) item.tabIndex = item === col ? 0 : -1;
+    });
+    col.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        col.dataset["dismissed"] = "";
+        if (current) close();
+        return;
+      }
+      const to: Record<string, number> = {
+        ArrowLeft: index - 1,
+        ArrowRight: index + 1,
+        Home: 0,
+        End: columns.length - 1,
+      };
+      const next = to[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      columns[next]?.focus();
+    });
+  }
+
   const save = (month: string | null): void => {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ month, y: window.scrollY }));

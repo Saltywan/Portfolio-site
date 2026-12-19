@@ -54,3 +54,32 @@ test("Enter after replacing a search follows the new result", async ({ page }) =
   });
   await expect(page).toHaveURL(/#2025-thai-semantic-eot$/);
 });
+
+test("a month shares one preview across its stack and supports arrow keys", async ({ page }) => {
+  await page.goto("/");
+  const aug = page.locator('[data-month="2024-08"]');
+  await aug.locator("span").first().hover();
+  await expect(aug).toHaveAttribute("aria-label", "Aug 2024 · 6 entries");
+  await expect.poll(() => aug.evaluate((el) => getComputedStyle(el, "::after").visibility)).toBe("visible");
+  await aug.press("ArrowRight");
+  const sep = page.locator('[data-month="2024-09"]');
+  await expect(sep).toBeFocused();
+  await sep.press("Escape");
+  await expect.poll(() => sep.evaluate((el) => getComputedStyle(el, "::after").display)).toBe("none");
+});
+
+test("theme feedback reaches the top of Home", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("wan-theme", "light"));
+  await page.goto("/");
+  const button = page.locator("header [data-theme-toggle]");
+  const bubble = page.locator(".bubble");
+  const initial = await bubble.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await button.click();
+  await expect(button.locator("[data-mode-label]")).toBeVisible();
+  await expect(button.locator("[data-mode-label]")).toHaveText("Dark mode");
+  await expect(bubble).not.toHaveCSS("background-color", initial);
+  await expect(button).toHaveAccessibleName("Switch to light mode");
+  await button.click();
+  await expect(button.locator("[data-mode-label]")).toHaveText("Light mode");
+  await expect(bubble).toHaveCSS("background-color", initial);
+});

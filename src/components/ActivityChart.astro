@@ -2,7 +2,7 @@
 // The Front's activity chart: one block per Timeline entry, stacked in its start month,
 // over the landscape photo, with the aloe and the month panel.
 import { formatEntryDate, type ChartMonth, type TimelineEntry, type YearMonth } from "../lib/timeline";
-import { deriveCategory, entriesInMonth } from "../lib/timeline";
+import { CATEGORY_LABEL, activityLabel, deriveCategory, entriesInMonth } from "../lib/timeline";
 import MonthPanel from "./MonthPanel.astro";
 
 interface Props {
@@ -12,13 +12,6 @@ interface Props {
 }
 const { months, entries, facts } = Astro.props;
 
-const CATEGORY_LABEL = {
-  research: "Research",
-  work: "Work",
-  cyber: "Cybersecurity",
-  ai: "AI",
-  other: "Other",
-};
 const busy = months.filter((m) => m.count > 0);
 const panelData = Object.fromEntries(
   busy.map((m) => [
@@ -47,12 +40,13 @@ const summary =
     <div class="over">
       <div class="acts" data-acts>
         <span class="sr-only">{summary}</span>
-        {months.map((m) => (
+        {months.map((m, i) => (
           <button
             class="mcol"
             type="button"
             tabindex="-1"
-            aria-hidden="true"
+            aria-label={activityLabel(m.month, m.count)}
+            data-edge={i < 8 ? "start" : i >= months.length - 8 ? "end" : undefined}
             data-on="false"
             data-month={m.month}
             disabled={m.count === 0}
@@ -87,21 +81,12 @@ const summary =
     <div class="wrap axrow">
       <h2>Activity</h2>
       <p class="legend">
-        <span>
-          <i class="k-ai" aria-hidden="true"></i>AI
-        </span>
-        <span>
-          <i class="k-cyber" aria-hidden="true"></i>Cybersecurity
-        </span>
-        <span>
-          <i class="k-research" aria-hidden="true"></i>Research
-        </span>
-        <span>
-          <i class="k-work" aria-hidden="true"></i>Work
-        </span>
-        <span>
-          <i class="k-other" aria-hidden="true"></i>Other
-        </span>
+        {Object.entries(CATEGORY_LABEL).map(([key, label]) => (
+          <span>
+            <i class={`k-${key}`} aria-hidden="true"></i>
+            {label}
+          </span>
+        ))}
       </p>
       <span class="axcap">One square is one entry on the Timeline</span>
       <button class="pkopen needs-js" type="button" aria-expanded="false" aria-controls="peek" data-pk-open>

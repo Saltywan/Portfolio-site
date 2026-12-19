@@ -14,7 +14,12 @@ function label(): void {
   }
 }
 
+const announcement = document.createElement("span");
+announcement.className = "sr-only";
+announcement.setAttribute("role", "status");
+document.body.append(announcement);
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+  let timer = 0;
   button.addEventListener("click", () => {
     const dark = !isDark();
     root.classList.toggle("t-dark", dark);
@@ -25,6 +30,13 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-t
       // Storage blocked: the choice lasts for this page only.
     }
     label();
+    const message = dark ? "Dark mode" : "Light mode";
+    announcement.textContent = message;
+    const feedback = button.querySelector("[data-mode-label]");
+    if (feedback) feedback.textContent = message;
+    button.dataset["changed"] = "true";
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => button.removeAttribute("data-changed"), 1450);
   });
 }
 label();

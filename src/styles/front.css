@@ -296,6 +296,7 @@
   pointer-events: auto;
 }
 .mcol {
+  position: relative;
   appearance: none;
   flex: 1 1 0;
   min-width: 0;
@@ -332,20 +333,81 @@
 .mcol[data-on="true"] {
   box-shadow: 0 3px 0 0 var(--onfore);
 }
-.k-research {
-  background: var(--k-research);
+/* The bar's label belongs to the month, including the empty space above a short stack. */
+.mcol:enabled:is(:hover, :focus-visible) {
+  z-index: 3;
 }
-.k-work {
-  background: var(--k-work);
+.mcol:disabled {
+  cursor: default;
 }
-.k-cyber {
-  background: var(--k-cyber);
+.mcol:focus-visible {
+  outline-color: var(--onfore);
 }
-.k-ai {
-  background: var(--k-ai);
+.mcol:enabled:is(:hover, :focus-visible) span {
+  outline: 1px solid var(--onfore);
 }
-.k-other {
-  background: var(--k-other);
+.mcol::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset: auto auto calc(100% + 10px) 50%;
+  transform: translate(-50%, 3px);
+  width: max-content;
+  border-radius: 8px;
+  background: var(--page-bg);
+  color: var(--page-text);
+  box-shadow: 0 4px 15px var(--card-shadow-up);
+  padding: 8px 12px;
+  font: 600 14px var(--body);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mcol[data-edge="start"]::after {
+  left: 0;
+  transform: translateY(3px);
+}
+.mcol[data-edge="end"]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(3px);
+}
+@media (max-width: 540px) {
+  .mcol:nth-of-type(-n + 16)::after {
+    left: 0;
+    transform: translateY(3px);
+  }
+  .mcol:nth-last-of-type(-n + 16)::after {
+    left: auto;
+    right: 0;
+    transform: translateY(3px);
+  }
+}
+@media (hover: hover) {
+  .mcol:enabled:hover::after {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 -3px;
+  }
+}
+.mcol:enabled:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 -3px;
+}
+.mcol[data-dismissed]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mcol::after {
+    transition:
+      opacity 110ms ease-out,
+      translate 110ms ease-out;
+  }
+  .mcol span {
+    transition:
+      opacity 150ms,
+      filter 150ms;
+  }
 }
 
 /* the aloe and its speech bubble */
@@ -1307,4 +1369,26 @@
 .what .go {
   padding-left: 12px;
   font-size: 18px;
+}
+
+/* Keep the time-of-day sky. Paper surfaces use the reader's selected theme. */
+.skybox .print,
+.skybox .bubble,
+.bubble {
+  --print: var(--page-bg);
+  --text: var(--page-text);
+  --muted: var(--page-muted);
+  --rule: var(--page-rule);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skybox .print,
+  .skybox .print figcaption,
+  .bubble,
+  .bubble::before,
+  .bubble .hint {
+    transition:
+      background-color 230ms,
+      color 230ms,
+      border-color 230ms;
+  }
 }

@@ -1311,3 +1311,101 @@ main.wrap.reading {
     transition: none;
   }
 }
+
+/* One palette for both activity charts. */
+.k-research {
+  background: var(--k-research);
+}
+.k-work {
+  background: var(--k-work);
+}
+.k-cyber {
+  background: var(--k-cyber);
+}
+.k-ai {
+  background: var(--k-ai);
+}
+.k-other {
+  background: var(--k-other);
+}
+
+/* Confirm theme changes against the time-dependent sky, including on touch screens. */
+.mode {
+  position: relative;
+}
+.mode[data-changed] {
+  background: var(--page-text);
+  color: var(--page-bg);
+}
+.mode [data-mode-label] {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  font: 600 14px var(--body);
+  padding: 8px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px var(--card-shadow-up);
+  background: var(--page-bg);
+  color: var(--page-text);
+}
+.mode[data-changed] [data-mode-label] {
+  visibility: visible;
+  opacity: 1;
+}
+html:has(.srbox[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mode[data-changed] svg {
+    animation: mode-turn 260ms ease-out;
+  }
+  @keyframes mode-turn {
+    from {
+      transform: rotate(-40deg) scale(0.64);
+    }
+  }
+  .mode [data-mode-label] {
+    transition:
+      opacity 150ms,
+      visibility 150ms,
+      translate 150ms;
+    translate: 0 -4px;
+  }
+  .mode[data-changed] [data-mode-label] {
+    translate: 0;
+  }
+  .iconbtn,
+  .pkopen,
+  .pkbtn,
+  .srmore,
+  .to-top {
+    transition:
+      color 160ms,
+      background-color 160ms,
+      transform 120ms;
+  }
+  .iconbtn:active,
+  .pkopen:active,
+  .pkbtn:active,
+  .to-top:active {
+    transform: scale(0.92);
+  }
+  :where(a, button) {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+  :where(.menu-open .navl, .dmenu-open .dmenu, .srbox[open], .peek:not([hidden])) {
+    animation: open-panel 180ms ease-out;
+  }
+  @keyframes open-panel {
+    from {
+      opacity: 0;
+      translate: 0 -5px;
+    }
+  }
+}

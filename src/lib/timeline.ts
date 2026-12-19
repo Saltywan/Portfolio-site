@@ -25,6 +25,18 @@ export const CATEGORY_ORDER = ["research", "work", "cyber", "ai", "other"] as co
 
 export type Category = (typeof CATEGORY_ORDER)[number];
 
+export const CATEGORY_LABEL = {
+  ai: "AI",
+  cyber: "Cybersecurity",
+  research: "Research",
+  work: "Work",
+  other: "Other",
+} satisfies Record<Category, string>;
+
+export function activityLabel(month: YearMonth, count: number): string {
+  return `${formatEntryDate(month)} · ${count} ${count === 1 ? "entry" : "entries"}`;
+}
+
 export type MedalTone = "gold" | "silver" | "bronze" | "plain";
 
 export const RESEARCH_STATUSES = ["published", "accepted", "preprint", "submitted"] as const;
@@ -179,7 +191,7 @@ const BRONZE_PATTERN = /\b(3rd|bronze)\b/i;
 
 const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
 
-const SHORT_MONTHS = [
+export const SHORT_MONTHS = [
   "Jan",
   "Feb",
   "Mar",
