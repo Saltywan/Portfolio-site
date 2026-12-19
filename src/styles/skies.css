@@ -1,0 +1,105 @@
+/* Per-page sky bands (header and footer) and margin-art colours.
+   With tokens.css, the only CSS allowed raw colours. Values from the Alpha boards. */
+
+/* Cloud texture over the sky band. Sunny by default (and without JS); the weather
+   script adds .wx-storm on <html> on storm days from the calendar in src/lib/weather.ts. */
+:root {
+  --sky-g: url("/sky/clouds-sunny.webp");
+  --ar: 1.7949;
+  --secs: 200s;
+  --valley: url("/img/valley.webp");
+  --alo: url("/img/aloe-logo.webp");
+}
+.wx-storm {
+  --sky-g: url("/sky/clouds-storm.webp");
+  --ar: 2.58;
+  --secs: 300s;
+}
+
+.t-light .band {
+  --ptint: color-mix(in srgb, var(--far) 55%, #fff);
+}
+.t-dark .band {
+  --ptint: color-mix(in srgb, var(--far) 80%, #000);
+}
+.t-light .ftr.band {
+  --text: #13262f;
+  --muted: #3f5462;
+  --accent: #174f73;
+}
+
+/* Timeline */
+.t-light .s-timeline {
+  --bg0: #fbebe1;
+  --art: #c2ceda;
+}
+.t-light .s-timeline .band {
+  --sky2: #cbd8ec;
+  --sky: #f8d3b8;
+  --far: #b3b4cc;
+  --mid: #8390b0;
+  --near: #4e6286;
+  --fore: #22344f;
+  --cloud: #fff3ea;
+  --accent: #174f73;
+  --stars: 0;
+  --text: #13262f;
+  --muted: #3f5462;
+  --rule: #00000022;
+}
+.t-dark .s-timeline {
+  --bg0: #241f2e;
+  --art: #33394a;
+}
+.t-dark .s-timeline .band {
+  --sky2: #0f1c33;
+  --sky: #3b3350;
+  --far: #3a3a58;
+  --mid: #2b2f4a;
+  --near: #1c2439;
+  --fore: #0e1724;
+  --cloud: #4a4560;
+  --accent: #8ccbee;
+  --stars: 0.5;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+
+/* Front (placeholder page until the Front is built) */
+.t-light .s-home {
+  --bg0: #dceef8;
+  --art: #b9d2e0;
+}
+.t-light .s-home .band {
+  --sky2: #8ec6e8;
+  --sky: #d6ecf7;
+  --far: #a9d0e6;
+  --mid: #77aecd;
+  --near: #3c7394;
+  --fore: #17394d;
+  --cloud: #fff;
+  --accent: #174f73;
+  --stars: 0;
+  --text: #13262f;
+  --muted: #3f5462;
+  --rule: #00000022;
+}
+.t-dark .s-home {
+  --bg0: #12242f;
+  --art: #25394a;
+}
+.t-dark .s-home .band {
+  --sky2: #0e1f2e;
+  --sky: #16293a;
+  --far: #223f54;
+  --mid: #1b3446;
+  --near: #142938;
+  --fore: #0b1720;
+  --cloud: #2a4256;
+  --accent: #8ccbee;
+  --stars: 0.4;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}

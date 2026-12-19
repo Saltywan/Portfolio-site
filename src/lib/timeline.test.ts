@@ -25,6 +25,7 @@ import {
   isFilterActive,
   newestBusyMonth,
   resolveFilterForHash,
+  entryMark,
   TimelineValidationError,
   toBangkokYearMonth,
   toggleHighlightsFilter,
@@ -610,5 +611,19 @@ describe("draft exclusion across Timeline views", () => {
     // Preview build with showDrafts: true includes it
     expect(deriveLatest(preview)[0]?.id).toBe(draftEntry.id);
     expect(deriveResearch(preview)[0]?.id).toBe(draftEntry.id);
+  });
+});
+
+describe("entryMark", () => {
+  test("uses the host first, then research, then known employers", () => {
+    expect(entryMark({ host: "NECTEC", tags: ["AI"], title: "x" })).toBe("NT");
+    expect(entryMark({ tags: ["Research", "AI"], title: "Paper" })).toBe("PDF");
+    expect(entryMark({ tags: ["Work"], title: "LINE MAN Wongnai, intern" })).toBe("LMWN");
+    expect(entryMark({ host: "Somewhere new", tags: ["AI"], title: "x" })).toBe("");
+  });
+
+  test("every host in the data has initials", () => {
+    const missing = timelineEntries.filter((e) => e.host !== undefined && entryMark(e) === "");
+    expect(missing.map((e) => e.id)).toEqual([]);
   });
 });

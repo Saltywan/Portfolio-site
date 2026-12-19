@@ -147,9 +147,12 @@ export const EMPTY_TIMELINE_FILTER: TimelineFilterState = {
   highlightsOnly: false,
 };
 
-export interface HashFilterResolution {
+/** The fields filtering needs, so the browser can filter rows it reads from the page. */
+export type FilterableEntry = Pick<TimelineEntry, "id" | "tags" | "star">;
+
+export interface HashFilterResolution<T extends FilterableEntry = TimelineEntry> {
   readonly filter: TimelineFilterState;
-  readonly targetEntry: TimelineEntry | null;
+  readonly targetEntry: T | null;
   readonly clearedFilter: boolean;
 }
 
@@ -915,7 +918,7 @@ export function activeFilterCount(state: TimelineFilterState): number {
 }
 
 export function matchesTimelineFilter(
-  entry: TimelineEntry,
+  entry: FilterableEntry,
   state: TimelineFilterState,
 ): boolean {
   if (state.highlightsOnly && !entry.star) {
@@ -927,10 +930,10 @@ export function matchesTimelineFilter(
   return true;
 }
 
-export function filterTimelineEntries(
-  entries: readonly TimelineEntry[],
+export function filterTimelineEntries<T extends FilterableEntry>(
+  entries: readonly T[],
   state: TimelineFilterState,
-): TimelineEntry[] {
+): T[] {
   return entries.filter((entry) => matchesTimelineFilter(entry, state));
 }
 
@@ -952,11 +955,11 @@ function normalizeHashId(hash: string): string {
  * If the hash targets a real entry that the saved filter would hide, the filter is cleared.
  * Otherwise the saved filter is preserved.
  */
-export function resolveFilterForHash(
-  entries: readonly TimelineEntry[],
+export function resolveFilterForHash<T extends FilterableEntry>(
+  entries: readonly T[],
   savedFilter: TimelineFilterState,
   hash: string,
-): HashFilterResolution {
+): HashFilterResolution<T> {
   const targetId = normalizeHashId(hash);
   if (targetId === "") {
     return {
@@ -1011,4 +1014,46 @@ export function formatFilterAnnouncement(
     return `${count} ${noun} tagged ${state.tag}`;
   }
   return `${count} ${noun}`;
+}
+
+/** Initials shown in a row's logo tile until real logos exist (from the Timeline board). */
+const HOST_MARKS: Readonly<Record<string, string>> = {
+  NECTEC: "NT",
+  NCSA: "NCSA",
+  KMUTT: "KMUTT",
+  "2600 Thailand": "2600",
+  NRCT: "NRCT",
+  "SuperAI, CMU": "CMU",
+  "CP ALL": "CPA",
+  "[host?]": "?",
+  "AI / Robotics for All, CMU": "CMU",
+  AIS: "AIS",
+  SuperAI: "SAI",
+  APICTA: "APICTA",
+  ATCI: "ATCI",
+  "Krungsri, KMITL": "KMITL",
+  "Thai Parliament": "TP",
+  "KMUTT CPE": "KMUTT",
+  "ExxonMobil Thailand": "XOM",
+  AIAT: "AIAT",
+  "AI / Robotics for All, KKU": "KKU",
+  "SIT KMUTT": "SIT",
+  "ICT Mahidol": "ICT",
+  "42 Bangkok": "42",
+  "KMITL CS": "KMITL",
+  "KMITL IT": "KMITL",
+};
+
+const TITLE_MARKS: readonly (readonly [RegExp, string])[] = [
+  [/^LINE MAN/, "LMWN"],
+  [/^SCBX/, "SCBX"],
+  [/^Connected/, "CT"],
+];
+
+export function entryMark(entry: Pick<TimelineEntry, "host" | "tags" | "title">): string {
+  if (entry.host !== undefined && HOST_MARKS[entry.host] !== undefined) {
+    return HOST_MARKS[entry.host] ?? "";
+  }
+  if (entry.tags.includes("Research")) return "PDF";
+  return TITLE_MARKS.find(([pattern]) => pattern.test(entry.title))?.[1] ?? "";
 }

@@ -1,0 +1,45 @@
+---
+// The sky band at the top of an inner page: header bar, page title and intro.
+import { BRAND, NAV, type NavKey } from "../lib/site";
+import HeaderButtons from "./HeaderButtons.astro";
+
+interface Props {
+  title: string;
+  intro?: string | undefined;
+  current?: NavKey | undefined;
+}
+const { title, intro, current } = Astro.props;
+---
+
+<div class="band hdr">
+  <div class="fx" aria-hidden="true">
+    <div class="ssky"><div class="drift"></div></div>
+    <div class="hfade"></div>
+    <div class="orb"></div>
+    <svg class="flock" viewBox="0 0 160 50">
+      <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
+    </svg>
+  </div>
+  <header class="wrap top" data-menu>
+    <a class="brand" href="/"><span class="alo" aria-hidden="true"></span>{BRAND}</a>
+    <nav class="nav" aria-label="Main">
+      <div class="navl" id="mainmenu">
+        {
+          NAV.map((item) => (
+            <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))
+        }
+      </div>
+      <HeaderButtons menuId="mainmenu" />
+    </nav>
+  </header>
+  <div class="wrap intro">
+    <h1>{title}</h1>
+    {intro && <p class="t2">{intro}</p>}
+  </div>
+</div>

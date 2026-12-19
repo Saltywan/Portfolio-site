@@ -4,8 +4,8 @@
  */
 
 export type Publishable =
-  | { readonly draft?: boolean }
-  | { readonly data: { readonly draft?: boolean } };
+  | { readonly draft?: boolean | undefined }
+  | { readonly data: { readonly draft?: boolean | undefined } };
 
 export interface PublishOptions {
   readonly showDrafts?: boolean;

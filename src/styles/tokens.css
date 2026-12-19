@@ -1,0 +1,70 @@
+/* Theme tokens. With skies.css, the only CSS allowed raw colours (docs/CODING.md §4).
+   Values come from the Alpha boards (alpha-docs/DESIGN.md). */
+
+:root {
+  --display: var(--font-display), var(--font-thai), Georgia, serif;
+  --body: var(--font-body), var(--font-thai), Arial, sans-serif;
+  --dw: 500;
+  /* Fixed colours used on top of photos, skies and scrims, same in both themes. */
+  --white: #fff;
+  --on-photo: #f2f6f9;
+  --on-photo-shadow: rgb(0 0 0 / 0.45);
+  --photo-shade-mid: rgb(12 18 26 / 0.18);
+  --photo-shade-end: rgb(12 18 26 / 0.62);
+  --scrim: rgb(10 20 28 / 0.45);
+  --shadow-dock: rgb(15 30 40 / 0.5);
+  --shadow-dialog: rgb(10 20 30 / 0.55);
+  --orb-core: rgb(255 250 235 / 0.85);
+  --orb-glow: rgb(255 240 215 / 0.34);
+  --ff-base: #1b2c27;
+}
+
+.t-light {
+  color-scheme: light;
+  --bg: #eef6fb;
+  --text: #13262f;
+  --muted: #4f6472;
+  --rule: #cbdde8;
+  --accent: #1f6c9c;
+  --accent-strong: #174f73;
+  --tile: #dcebf4;
+  --print: #fff;
+  --sun: #f4fafd;
+  /* medal pills */
+  --gold-bg: #f3e6b6;
+  --gold-fg: #6a5000;
+  --silv-bg: #e2e8ee;
+  --silv-fg: #43515c;
+  --brz-bg: #f0dcc9;
+  --brz-fg: #7a431d;
+  /* phone menu and search header sky */
+  --dsky2: #8ec6e8;
+  --dsky: #d6ecf7;
+  --dtext: #13262f;
+  --drule: #00000022;
+  --field-tint: rgb(255 255 255 / 0.55);
+}
+
+.t-dark {
+  color-scheme: dark;
+  --bg: #0f1b23;
+  --text: #e7eff4;
+  --muted: #9fb3c0;
+  --rule: #2a3b47;
+  --accent: #8ccbee;
+  --accent-strong: #8ccbee;
+  --tile: #1b2d3a;
+  --print: #33495a;
+  --sun: #2a4256;
+  --gold-bg: #3a3219;
+  --gold-fg: #efd37a;
+  --silv-bg: #29343c;
+  --silv-fg: #c8d3db;
+  --brz-bg: #3a291d;
+  --brz-fg: #e8b48a;
+  --dsky2: #0e1f2e;
+  --dsky: #16293a;
+  --dtext: #eef3f7;
+  --drule: #ffffff33;
+  --field-tint: rgb(0 0 0 / 0.3);
+}

@@ -1,0 +1,63 @@
+---
+// Frame for every inner page: head, dock, search, sky header, body with margin art, footer.
+import { Font } from "astro:assets";
+import Dock from "../components/Dock.astro";
+import EdgeArt, { type ArtPiece } from "../components/EdgeArt.astro";
+import SearchDialog from "../components/SearchDialog.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SkyHeader from "../components/SkyHeader.astro";
+import { SITE_NAME, type NavKey } from "../lib/site";
+import "../styles/tokens.css";
+import "../styles/skies.css";
+import "../styles/base.css";
+
+interface Props {
+  title: string;
+  description: string;
+  heading?: string;
+  intro?: string;
+  sky: string;
+  current?: NavKey;
+  art?: { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: ArtPiece };
+}
+const { title, description, heading = title, intro, sky, current, art = {} } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+---
+
+<!doctype html>
+<html lang="en" class="t-light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline src="/theme-init.js"></script>
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-body" preload />
+    <Font cssVariable="--font-thai" />
+  </head>
+  <body class={`s-${sky}`}>
+    <a class="skip" href="#main">Skip to content</a>
+    <Dock current={current} />
+    <SearchDialog />
+    <SkyHeader title={heading} intro={intro} current={current} />
+    <div class="edgebox">
+      <EdgeArt left={art.left} right={art.right} mid={art.mid} />
+      <main id="main" class="wrap">
+        <slot />
+      </main>
+    </div>
+    <SiteFooter />
+    <script>
+      import "../scripts/theme";
+      import "../scripts/menu";
+      import "../scripts/dock";
+      import "../scripts/weather-sky";
+      import "../scripts/search";
+    </script>
+  </body>
+</html>

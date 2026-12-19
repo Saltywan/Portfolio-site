@@ -1,0 +1,28 @@
+---
+// Footer over the landscape photo: name, last update, page links and elsewhere links.
+import { ELSEWHERE, NAV, SITE_NAME, patchedLabel } from "../lib/site";
+
+const patched = patchedLabel(new Date());
+---
+
+<footer class="ftr band">
+  <div class="fx" aria-hidden="true">
+    <div class="ssky"><div class="drift"></div></div>
+  </div>
+  <div class="fphoto" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="who">
+      <p class="name">{SITE_NAME}</p>
+      <p class="t2">Last patched {patched}</p>
+      <p class="contact"><em>[public email]</em></p>
+    </div>
+    <nav class="lists" aria-label="Footer">
+      <ul aria-label="Pages">
+        {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+      <ul aria-label="Elsewhere">
+        {ELSEWHERE.map((link) => <li><a href={link.href} rel="me">{link.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</footer>
