@@ -19,9 +19,11 @@ const setOpen = (open: boolean): void => {
 
 function update(): void {
   queued = false;
-  const line = window.innerHeight * 0.3;
+  const line = 120;
   let current = sections[0]?.id;
   for (const section of sections) if (section.getBoundingClientRect().top <= line) current = section.id;
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
+    current = sections.at(-1)?.id;
   for (const link of links)
     link.setAttribute("aria-current", String(link.dataset["sectionLink"] === current));
   const label = links.find((l) => l.dataset["sectionLink"] === current && l.classList.contains("secitem"));
@@ -41,6 +43,12 @@ function queue(): void {
   requestAnimationFrame(update);
 }
 
+for (const link of links) {
+  link.addEventListener("click", () => {
+    const target = document.getElementById(link.hash.slice(1));
+    if (target) target.toggleAttribute("data-jump-up", target.getBoundingClientRect().top < 60);
+  });
+}
 button?.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
 bar?.addEventListener("click", (event) => {
   if (event.target instanceof Element && event.target.closest(".secitem")) setOpen(false);

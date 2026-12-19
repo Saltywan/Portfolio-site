@@ -5,6 +5,18 @@ const dock = document.querySelector<HTMLElement>("[data-dock]");
 const header = document.querySelector<HTMLElement>("header.top");
 
 if (dock && header) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="#top"]')) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash) history.replaceState(history.state, "", location.pathname + location.search);
+      header.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    });
+  }
   let lastY = window.scrollY;
   let on = false;
 

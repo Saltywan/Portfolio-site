@@ -1243,12 +1243,12 @@
   left: var(--rail-marker-inset);
   top: 50%;
   display: none;
-  width: 13px;
-  height: 13px;
+  width: 23px;
+  height: 23px;
   transform: translate(-50%, -50%);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.65;
+  stroke-width: 2.1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -1287,6 +1287,11 @@
       visibility 0.25s,
       top 0.22s;
   }
+  .secbar.sec-open {
+    max-height: calc(100dvh - 57px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .secbar.rail-off {
     transform: translateY(-110%);
   }
@@ -1296,6 +1301,16 @@
   .sec,
   #activity {
     scroll-margin-top: 60px;
+  }
+}
+.sec[data-jump-up],
+#activity[data-jump-up] {
+  scroll-margin-top: 117px;
+}
+@media (min-width: 1360px) {
+  .sec[data-jump-up],
+  #activity[data-jump-up] {
+    scroll-margin-top: 73px;
   }
 }
 .secbtn {
@@ -1311,7 +1326,7 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text);
   text-align: left;
@@ -1343,7 +1358,7 @@
   align-items: center;
   min-height: 44px;
   border-top: 1px solid var(--rule);
-  font-size: 16px;
+  font-size: 17px;
   color: var(--text);
 }
 .secitem[aria-current="true"] {

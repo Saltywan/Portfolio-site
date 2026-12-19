@@ -313,7 +313,7 @@ const art = {
   /* ---------- year rail (wide screens) ---------- */
   /* Leave just enough room for the current year beside the active mark. */
   .srail:not(:hover, :focus-within) {
-    inline-size: 68px;
+    inline-size: 92px;
   }
   .srail .tick[aria-current="true"] .tick-label {
     opacity: 1;
@@ -351,10 +351,10 @@ const art = {
   .yjump a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 clamp(7px, 2.6vw, 14px);
     border-radius: 999px;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--muted);
   }
@@ -374,7 +374,7 @@ const art = {
   /* ---------- years and rows ---------- */
   .ysec {
     padding-bottom: 72px;
-    --year-gap: 56px;
+    --year-gap: 66px;
     scroll-margin-top: var(--year-gap);
   }
   .ysec[data-jump-up] {
@@ -646,9 +646,6 @@ const art = {
     }
     .views {
       flex-basis: 100%;
-    }
-    .yjump a {
-      min-height: 44px;
     }
     .ysec {
       --year-gap: 68px;

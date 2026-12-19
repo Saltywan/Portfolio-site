@@ -48,6 +48,38 @@ test("the landscape footer takes the reader back to the top", async ({ page }) =
     await expect(footer).not.toContainText("[public email]");
     await footer.getByRole("link", { name: "Back to top" }).click();
     await expect(page.locator("header .brand")).toBeInViewport();
+    await expect(page.locator("header .brand")).toBeFocused();
     if (path.includes("review")) await expect(page.locator('[data-review-year="2024"]')).toBeVisible();
   }
+});
+
+test("larger navigation stays on one line and upward section jumps clear the dock", async ({
+  page,
+}, info) => {
+  const phone = info.project.name === "phone";
+  await page.goto("/#competitions");
+  await expect(page.locator("header [data-icon=search]")).toHaveCSS("width", "24px");
+  const nav = page.locator(phone ? "[data-secbar]" : "[data-srail]");
+  const work = nav.locator('[href="#work"]');
+  await expect(nav).toBeVisible();
+  if (phone) {
+    await nav.locator("[data-secbtn]").click();
+  } else {
+    const start = await work.boundingBox();
+    await work.hover();
+    await expect(work.locator(".tick-label")).toHaveCSS("opacity", "1");
+    const open = await work.boundingBox();
+    expect(start?.y).toBe(open?.y);
+    expect(open?.height).toBeGreaterThanOrEqual(36);
+  }
+  await work.click();
+  await expect(page.locator("[data-dock]")).toBeVisible();
+  await expect(page.locator("#work h2")).toBeInViewport();
+  expect(await page.locator("#work h2").evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThan(
+    phone ? 102 : 57,
+  );
+  await expect(nav.locator('[aria-current="true"]')).toHaveText("Work");
+  if (phone) await nav.locator("[data-secbtn]").click();
+  await nav.locator('[href="#top"]').click();
+  await expect(page.locator("header .brand")).toBeInViewport();
 });
