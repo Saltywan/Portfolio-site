@@ -1,0 +1,333 @@
+{
+  "about": "check:stale. \"error\" rules and forbiddenFiles fail the check: they are unambiguous. \"warn\" rules only print, because a regex can misfire; ESLint and the dist/ output checks are the real guard. Inline scripts are caught in dist/, not here.",
+  "version": 1,
+  "patterns": [
+    {
+      "id": "non-bun-commands",
+      "regex": "\\b(?:npx\\s+[A-Za-z0-9@._/-]+|(?:npm|pnpm|yarn)\\s+(?:install|i|add|remove|run|exec|dlx|test|create|ci|build|dev|check|lint)\\b)",
+      "files": [
+        "package.json",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        "lefthook.yml",
+        "scripts/**/*.{ts,js,mjs,sh}",
+        "src/**/*.{ts,js,astro}"
+      ],
+      "message": "npm/npx/pnpm/yarn -> bun install, bun add, bun run, bun test, or bunx",
+      "docs": "https://bun.com/docs",
+      "level": "error"
+    },
+    {
+      "id": "astro-zod-from-content",
+      "regex": "import\\s+[^;]*\\bz\\b[^;]*from\\s+['\"]astro:content['\"]",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "import { z } from 'astro:content' -> import { z } from 'astro/zod'",
+      "docs": "https://docs.astro.build/en/reference/modules/astro-zod/",
+      "level": "warn"
+    },
+    {
+      "id": "direct-zod-import",
+      "regex": "from\\s+['\"]zod(?:\\/[^'\"]*)?['\"]",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "import from 'zod' -> import { z } from 'astro/zod' (do not install zod separately)",
+      "docs": "https://docs.astro.build/en/reference/modules/astro-zod/",
+      "level": "error"
+    },
+    {
+      "id": "astro-legacy-collection-type",
+      "regex": "\\btype\\s*:\\s*['\"](?:content|data)['\"]",
+      "files": [
+        "src/content.config.ts",
+        "src/content.config.js",
+        "src/content.config.mjs"
+      ],
+      "message": "defineCollection({ type: 'content' | 'data' }) -> loader: glob(...) or file(...) from 'astro/loaders'",
+      "docs": "https://docs.astro.build/en/guides/content-collections/",
+      "level": "warn"
+    },
+    {
+      "id": "astro-legacy-entry-render",
+      "regex": "\\bawait\\s+[A-Za-z_$][\\w$]*\\.render\\(\\s*\\)",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "entry.render() -> render(entry) imported from 'astro:content'",
+      "docs": "https://docs.astro.build/en/reference/modules/astro-content/",
+      "level": "warn"
+    },
+    {
+      "id": "astro-legacy-get-entry-helpers",
+      "regex": "\\b(?:getEntryBySlug|getDataEntryById)\\s*\\(",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "getEntryBySlug() / getDataEntryById() -> getEntry() from 'astro:content'",
+      "docs": "https://docs.astro.build/en/reference/modules/astro-content/",
+      "level": "error"
+    },
+    {
+      "id": "astro-glob-removed",
+      "regex": "\\bAstro\\.glob\\s*\\(",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "Astro.glob() -> Object.values(import.meta.glob(..., { eager: true }))",
+      "docs": "https://docs.astro.build/en/guides/upgrade-to/v6/",
+      "level": "error"
+    },
+    {
+      "id": "astro-view-transitions",
+      "regex": "(?:<ViewTransitions\\b|\\bViewTransitions\\b[^;]*astro:transitions)",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "<ViewTransitions /> -> <ClientRouter /> (not planned for v1)",
+      "docs": "https://docs.astro.build/en/guides/upgrade-to/v6/",
+      "level": "error"
+    },
+    {
+      "id": "astro-experimental-csp-or-fonts",
+      "regex": "\\bexperimental\\s*:\\s*\\{[^}]*\\b(?:csp|fonts)\\b",
+      "files": [
+        "astro.config.{mjs,ts,js,cjs}"
+      ],
+      "message": "experimental.fonts -> top-level fonts option; experimental.csp -> not used (our CSP lives in public/_headers)",
+      "docs": "https://docs.astro.build/en/guides/upgrade-to/v7/",
+      "level": "error"
+    },
+    {
+      "id": "zod3-string-format-methods",
+      "regex": "\\bz\\.string\\(\\s*\\)\\.(?:email|url|uuid|cuid|cuid2|ulid|datetime|ip|cidr|base64|nanoid)\\s*\\(",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}",
+        "scripts/**/*.{ts,js,mjs}"
+      ],
+      "message": "z.string().email()/url()/uuid() -> top-level z.email()/z.url()/z.uuid() in Zod 4",
+      "docs": "https://zod.dev/v4/changelog",
+      "level": "warn"
+    },
+    {
+      "id": "zod3-message-option",
+      "regex": "\\{\\s*message\\s*:",
+      "files": [
+        "src/content.config.ts",
+        "src/content.config.js",
+        "src/content.config.mjs"
+      ],
+      "message": "{ message: '...' } -> { error: '...' } in Zod 4",
+      "docs": "https://zod.dev/v4/changelog",
+      "level": "warn"
+    },
+    {
+      "id": "cloudflare-pages-env",
+      "regex": "\\bCF_PAGES(?:_BRANCH|_URL|_COMMIT_SHA)?\\b",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}",
+        "scripts/**/*.{ts,js,mjs,sh}",
+        ".github/workflows/*.yml",
+        ".github/workflows/*.yaml",
+        "astro.config.{mjs,ts,js,cjs}"
+      ],
+      "message": "CF_PAGES_* (Pages) -> WORKERS_CI_BRANCH (Workers Builds)",
+      "docs": "https://developers.cloudflare.com/workers/ci-cd/builds/build-image/",
+      "level": "error"
+    },
+    {
+      "id": "cloudflare-locals-runtime",
+      "regex": "\\b(?:Astro\\.)?locals\\.runtime\\b",
+      "files": [
+        "src/**/*.{ts,js,mjs,astro}"
+      ],
+      "message": "Astro.locals.runtime -> import { env } from 'cloudflare:workers' and Astro.locals.cfContext",
+      "docs": "https://docs.astro.build/en/guides/integrations-guide/cloudflare/",
+      "level": "error"
+    },
+    {
+      "id": "cloudflare-adapter-image-service",
+      "regex": "\\bcloudflare\\((?![^)]*\\bimageService\\s*:\\s*['\"]compile['\"])|\\bimageService\\s*:\\s*['\"]cloudflare-binding['\"]",
+      "files": [
+        "astro.config.{mjs,ts,js,cjs}"
+      ],
+      "message": "cloudflare() default imageService ('cloudflare-binding', runtime Images) -> cloudflare({ imageService: 'compile' })",
+      "docs": "https://docs.astro.build/en/guides/integrations-guide/cloudflare/",
+      "level": "warn"
+    },
+    {
+      "id": "cloudflare-adapter-config-paths",
+      "regex": "\\bconfigPaths\\s*:",
+      "files": [
+        "astro.config.{mjs,ts,js,cjs}"
+      ],
+      "message": "configPaths (removed in @astrojs/cloudflare v15) -> cloudflare.config.ts with cf CLI",
+      "docs": "https://docs.astro.build/en/guides/integrations-guide/cloudflare/",
+      "level": "warn"
+    },
+    {
+      "id": "cloudflare-workers-sites",
+      "regex": "(?:(?:^|\\n)\\[site\\]|\"site\"\\s*:\\s*\\{)",
+      "files": [
+        "wrangler.toml",
+        "wrangler.json",
+        "wrangler.jsonc"
+      ],
+      "message": "Workers Sites (site) -> Workers static assets (assets)",
+      "docs": "https://developers.cloudflare.com/workers/static-assets/",
+      "level": "error"
+    },
+    {
+      "id": "raw-colour-outside-tokens",
+      "regex": "(?:color|background(?:-[a-z]+)?|border(?:-[a-z]+)?|outline(?:-[a-z]+)?|fill|stroke|box-shadow|text-shadow|caret-color|accent-color|text-decoration-color)\\s*:[^;\\n]*(?:#[0-9a-fA-F]{3,8}\\b|\\b(?:rgb|rgba|hsl|hsla)\\s*\\()",
+      "files": [
+        "src/styles/*.css",
+        "!src/styles/tokens.css",
+        "!src/styles/skies.css",
+        "src/**/*.astro"
+      ],
+      "message": "raw hex/rgb/hsl colour outside src/styles/tokens.css or skies.css -> CSS custom property",
+      "docs": "docs/CODING.md#4-css",
+      "level": "warn"
+    },
+    {
+      "id": "external-cdn-or-font-url",
+      "regex": "https?:\\/\\/(?:fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|unpkg\\.com|cdnjs\\.cloudflare\\.com|cdn\\.jsdelivr\\.net|esm\\.sh|use\\.typekit\\.net|kit\\.fontawesome\\.com)\\b",
+      "files": [
+        "src/**/*.{astro,ts,js,mjs,css,html}",
+        "public/**/*.{html,css,js}"
+      ],
+      "message": "external CDN or hosted font URL -> Astro fonts API (fontProviders.fontsource(), fetched at build) or a local asset in public/",
+      "docs": "AGENTS.md#never",
+      "level": "warn"
+    },
+    {
+      "id": "typescript-7-unsupported",
+      "regex": "\"typescript\"\\s*:\\s*\"[\\^~>=\\s]*7\\.",
+      "files": [
+        "package.json"
+      ],
+      "message": "typescript 7.x -> pin 6.0.x until @astrojs/check and typescript-eslint support TypeScript 7",
+      "docs": "docs/VERSIONS.md#typescript-6",
+      "level": "error"
+    },
+    {
+      "id": "npm-lychee-is-not-the-link-checker",
+      "regex": "\"lychee\"\\s*:",
+      "files": [
+        "package.json"
+      ],
+      "message": "npm 'lychee' is an unrelated database library -> links are checked by scripts/check-links.ts (or lycheeverse/lychee-action in a workflow)",
+      "docs": "docs/VERSIONS.md#bun",
+      "level": "error"
+    },
+    {
+      "id": "noto-serif-jp-font",
+      "regex": "noto-serif-jp|Noto Serif JP",
+      "files": [
+        "package.json",
+        "astro.config.{mjs,ts,js,cjs}"
+      ],
+      "message": "Noto Serif JP is several MB for two glyphs -> use public/fonts/jp-desu.woff2",
+      "docs": "docs/CODING.md#3-astro-components-and-pages",
+      "level": "error"
+    },
+    {
+      "id": "fontsource-packages",
+      "regex": "\"@fontsource(?:-variable)?/[^\"]+\"\\s*:",
+      "files": [
+        "package.json"
+      ],
+      "message": "@fontsource/* packages -> Astro fonts API with fontProviders.fontsource()",
+      "docs": "docs/VERSIONS.md#astro-7",
+      "level": "error"
+    },
+    {
+      "id": "astro-security-csp",
+      "regex": "\\bsecurity\\s*:\\s*\\{[^}]*\\bcsp\\b",
+      "files": [
+        "astro.config.{mjs,ts,js,cjs}"
+      ],
+      "message": "security.csp (meta CSP) is not used -> the CSP lives in public/_headers",
+      "docs": "docs/VERSIONS.md#astro-7",
+      "level": "error"
+    },
+    {
+      "id": "api-routes-without-recipe",
+      "regex": "export\\s+const\\s+prerender\\s*=\\s*false",
+      "files": [
+        "src/pages/**/*.{ts,js,astro}"
+      ],
+      "message": "an on-demand route appeared -> follow docs/API.md (adapter, VERSIONS.md, endpoints table) and remove this rule in the same PR",
+      "docs": "docs/API.md",
+      "level": "error"
+    }
+  ],
+  "forbiddenFiles": [
+    {
+      "path": "package-lock.json",
+      "message": "npm lockfile forbidden -> use bun.lock (bun install)"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "message": "pnpm lockfile forbidden -> use bun.lock (bun install)"
+    },
+    {
+      "path": "yarn.lock",
+      "message": "yarn lockfile forbidden -> use bun.lock (bun install)"
+    },
+    {
+      "path": "bun.lockb",
+      "message": "binary bun.lockb is legacy -> use text bun.lock (Bun 1.4.x)"
+    },
+    {
+      "path": "src/content/config.ts",
+      "message": "legacy Astro content config path -> move to src/content.config.ts"
+    },
+    {
+      "path": "src/content/config.js",
+      "message": "legacy Astro content config path -> move to src/content.config.ts"
+    },
+    {
+      "path": "src/content/config.mjs",
+      "message": "legacy Astro content config path -> move to src/content.config.ts"
+    },
+    {
+      "path": "public/_routes.json",
+      "message": "Cloudflare Pages _routes.json does not apply on Workers -> use Workers static assets routing"
+    },
+    {
+      "path": "_routes.json",
+      "message": "Cloudflare Pages _routes.json does not apply on Workers -> use Workers static assets routing"
+    },
+    {
+      "path": "functions",
+      "message": "Cloudflare Pages functions/ directory does not apply on Workers -> use Astro server routes or a Worker entry"
+    },
+    {
+      "path": ".eslintrc",
+      "message": "ESLint legacy config removed in ESLint 10 -> use eslint.config.js (flat config)"
+    },
+    {
+      "path": ".eslintrc.js",
+      "message": "ESLint legacy config removed in ESLint 10 -> use eslint.config.js (flat config)"
+    },
+    {
+      "path": ".eslintrc.cjs",
+      "message": "ESLint legacy config removed in ESLint 10 -> use eslint.config.js (flat config)"
+    },
+    {
+      "path": ".eslintrc.json",
+      "message": "ESLint legacy config removed in ESLint 10 -> use eslint.config.js (flat config)"
+    },
+    {
+      "path": ".eslintrc.yml",
+      "message": "ESLint legacy config removed in ESLint 10 -> use eslint.config.js (flat config)"
+    },
+    {
+      "path": ".githooks",
+      "message": "git hooks live in lefthook.yml"
+    }
+  ]
+}

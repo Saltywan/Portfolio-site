@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+.cf/
+
+# Secrets and local env (never commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.secrets
+
+# Private agent handoff notes (never commit)
+agent-notes/
+
+# Test and tool output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.log
+
+# OS and editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
