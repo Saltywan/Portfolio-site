@@ -1,0 +1,82 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const PAGES = ["/", "/timeline"];
+
+test.describe("every page", () => {
+  for (const path of PAGES) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
+        await page.addInitScript((t) => localStorage.setItem("wan-theme", t), theme);
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveClass(new RegExp(`t-${theme}`));
+        const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+      });
+    }
+
+    test(`${path} has one canonical URL without a trailing slash`, async ({ page }) => {
+      await page.goto(path);
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(canonical).toBe(`https://saltywan.com${path === "/" ? "/" : path}`);
+    });
+  }
+
+  test("reserved paths and unknown pages return 404", async ({ request }) => {
+    for (const path of ["/api/anything", "/demos/anything", "/no-such-page"]) {
+      expect((await request.get(path)).status(), path).toBe(404);
+    }
+  });
+});
+
+test.describe("theme", () => {
+  test("the toggle switches and remembers the theme", async ({ page }) => {
+    await page.addInitScript(() => {
+      if (!sessionStorage.getItem("seeded")) {
+        localStorage.setItem("wan-theme", "light");
+        sessionStorage.setItem("seeded", "1");
+      }
+    });
+    await page.goto("/timeline");
+    await page.locator("header [data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveClass(/t-dark/);
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/t-dark/);
+  });
+});
+
+test.describe("timeline", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/timeline");
+  });
+
+  test("a tag filter, its live count and Clear", async ({ page, isMobile }, info) => {
+    if (info.project.name === "phone" || isMobile)
+      await page.getByRole("button", { name: "Filters" }).click();
+    await page.locator('.chip[data-filter-tag="Cybersecurity"]').click();
+    await expect(page.locator("[data-filter-count]")).toHaveText("7 entries tagged Cybersecurity");
+    await expect(page.locator(".trow:visible")).toHaveCount(7);
+    await page.locator("#tl-tags [data-filter-clear]").click();
+    await expect(page.locator(".trow:visible")).toHaveCount(45);
+  });
+
+  test("a direct #id link clears a saved filter that would hide it", async ({ page }) => {
+    await page.evaluate(() =>
+      sessionStorage.setItem("wan-tl", JSON.stringify({ tag: "Research", highlightsOnly: false })),
+    );
+    await page.goto("/timeline#2022-cs-camp-14");
+    const row = page.locator('[id="2022-cs-camp-14"]');
+    await expect(row).toBeVisible();
+    await expect(row).toHaveClass(/hit/);
+  });
+
+  test("search finds an entry, Escape closes and focus returns", async ({ page }) => {
+    const button = page.locator("header [data-search-open]");
+    await button.click();
+    await page.locator("#srq").fill("guardrail");
+    await expect(page.locator("[data-search-count]")).toHaveText("2 results");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-search]")).not.toBeVisible();
+    await expect(button).toBeFocused();
+  });
+});

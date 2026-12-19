@@ -1,6 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.ts", "tests/**/*.ts", "src/scripts/*.ts"],
-  "project": ["src/**/*.{ts,astro}", "scripts/**/*.ts", "tests/**/*.ts"],
-  "ignoreDependencies": ["@astrojs/check", "lefthook"]
+  "project": ["src/**/*.{ts,astro}", "scripts/**/*.ts", "tests/**/*.ts"]
 }
