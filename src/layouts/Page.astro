@@ -18,8 +18,10 @@ interface Props {
   heading?: string;
   intro?: string;
   sky: string;
-  current?: string;
-  art?: { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: MidPiece | readonly MidPiece[] };
+  current?: string | undefined;
+  art?:
+    | { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: MidPiece | readonly MidPiece[] }
+    | undefined;
   /** "sea" is the Front's footer; inner pages use the valley. */
   footer?: "valley" | "sea";
   /** Leave the content column to the page (the Front lays out its own .wrap blocks). */
