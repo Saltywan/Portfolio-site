@@ -56,7 +56,7 @@ test.describe("timeline", () => {
     await page.locator('.chip[data-filter-tag="Cybersecurity"]').click();
     await expect(page.locator("[data-filter-count]")).toHaveText("7 entries tagged Cybersecurity");
     await expect(page.locator(".trow:visible")).toHaveCount(7);
-    await page.locator("#tl-tags [data-filter-clear]").click();
+    await page.locator("[data-picker-clear]").click();
     await expect(page.locator(".trow:visible")).toHaveCount(45);
   });
 

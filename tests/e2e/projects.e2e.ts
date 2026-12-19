@@ -65,12 +65,14 @@ test.describe("projects list", () => {
 
   test("one tag at a time, a live count, the Backlog follows, Clear", async ({ page }) => {
     const vibe = page.locator('[data-project-tag="Vibe"]');
+    await page.locator("[data-filters-toggle]").click();
     await vibe.click();
     await expect(vibe).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("[data-project-count]")).toHaveText("2 projects tagged Vibe");
     await expect(page.locator("article[data-tags]:visible")).toHaveCount(2);
     await expect(page.locator("[data-project-backlog]")).toBeHidden();
 
+    await page.locator("[data-filters-toggle]").click();
     await page.locator('[data-project-tag="AI"]').click();
     await expect(vibe).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("[data-project-count]")).toHaveText("4 projects tagged AI");
@@ -78,19 +80,30 @@ test.describe("projects list", () => {
 
     await page.locator("[data-project-filters] [data-project-clear]").click();
     await expect(page.locator("article[data-tags]:visible")).toHaveCount(5);
-    await expect(page.locator("[data-project-tag]").first()).toBeFocused();
+    await expect(page.locator("[data-filters-toggle]")).toBeFocused();
     await expect(page.locator("[data-project-filters] [data-project-clear]")).toBeHidden();
   });
 
   test("clicking the active chip turns it off", async ({ page }) => {
     const hobby = page.locator('[data-project-tag="Hobby"]');
+    await page.locator("[data-filters-toggle]").click();
     await hobby.click();
+    await page.locator("[data-filters-toggle]").click();
     await hobby.click();
     await expect(hobby).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("article[data-tags]:visible")).toHaveCount(5);
   });
 
+  test("a Backlog-only match still counts as a result", async ({ page }) => {
+    await page.locator("[data-filters-toggle]").click();
+    await page.locator('[data-project-tag="Competition"]').click();
+    await expect(page.locator("[data-result-total]")).toHaveText("1 project");
+    await expect(page.locator("[data-project-empty]")).toBeHidden();
+    await expect(page.locator("[data-project-backlog] article:visible")).toHaveCount(1);
+  });
+
   test("the filter is remembered in the tab", async ({ page }) => {
+    await page.locator("[data-filters-toggle]").click();
     await page.locator('[data-project-tag="Hackathon"]').click();
     await page.goto("/timeline");
     await page.goto("/projects");

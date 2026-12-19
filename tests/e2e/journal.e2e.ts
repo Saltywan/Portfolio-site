@@ -42,6 +42,7 @@ test.describe("journal list", () => {
   });
 
   test("a tag filter, its live count, the scope switch and Clear", async ({ page }) => {
+    await page.locator("[data-filters-toggle]").click();
     await page.locator('.fchip[data-filter-tag="AI"]').click();
     await expect(page.locator("[data-filter-count]")).toHaveText("3 entries tagged AI");
     await expect(page.locator(".rrow:visible")).toHaveCount(3);
@@ -50,17 +51,18 @@ test.describe("journal list", () => {
     await page.locator('[data-scope="notes"]').click();
     await expect(page.locator('[data-scope="notes"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(".rrow:visible")).toHaveCount(3);
+    await page.locator("[data-filters-toggle]").click();
     await expect(page.locator('.fchip[data-filter-tag="Malware"]')).toBeHidden();
-
     await page.locator('.fchip[data-filter-tag="AI"]').click();
     await expect(page.locator(".rrow:visible")).toHaveCount(2);
     await page.locator(".tagbar [data-filter-clear]").click();
     await expect(page.locator(".rrow:visible")).toHaveCount(3);
-    await expect(page.locator(".fchip[data-filter-tag]:visible").first()).toBeFocused();
+    await expect(page.locator("[data-filters-toggle]")).toBeFocused();
   });
 
   test("the filter is remembered and named by a post's back link", async ({ page }) => {
     await page.locator('[data-scope="posts"]').click();
+    await page.locator("[data-filters-toggle]").click();
     await page.locator('.fchip[data-filter-tag="AI"]').click();
     await page.locator(".rrow:visible .rlink").first().click();
     await expect(page).toHaveURL(new RegExp(LONG_POST));

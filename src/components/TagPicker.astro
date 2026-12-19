@@ -1,0 +1,164 @@
+---
+interface Props {
+  tags: readonly string[];
+  label?: string;
+  projects?: boolean;
+}
+const { tags, label = "Tags", projects = false } = Astro.props;
+---
+
+<div class="picker" data-picker>
+  <button class="pick-button" type="button" data-filters-toggle aria-expanded="false" aria-controls="tl-tags">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+      <circle cx="9.5" cy="7" r="2.5" />
+      <circle cx="14.5" cy="17" r="2.5" />
+    </svg>
+    <span data-picker-label>{label}</span>
+    <svg class="chevron" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m3 6 5 5 5-5" />
+    </svg>
+  </button>
+  <div class="options" role="group" aria-label="Filter by tag" id="tl-tags" hidden>
+    {tags.map((tag) => (
+      <button
+        type="button"
+        class="fchip chip"
+        aria-pressed="false"
+        data-option={tag}
+        data-filter-tag={projects ? undefined : tag}
+        data-project-tag={projects ? tag : undefined}
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m2 8 4 4 8-8" />
+        </svg>
+        {tag}
+        <span aria-hidden="true" data-option-count></span>
+      </button>
+    ))}
+  </div>
+</div>
+<slot />
+<button
+  class="clear"
+  type="button"
+  data-picker-clear
+  data-filter-clear
+  data-project-clear={projects ? "" : undefined}
+  hidden
+>
+  Clear
+</button>
+<span class="total" data-result-total aria-hidden="true"></span>
+
+<style>
+  .picker {
+    position: relative;
+  }
+  button {
+    border: 0;
+    background: transparent;
+    font: 500 15px var(--body);
+    color: var(--text);
+    min-height: 44px;
+    cursor: pointer;
+  }
+  .pick-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    font-weight: 600;
+  }
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pick-button:hover,
+  .pick-button[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .pick-button[data-active] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .pick-button[aria-expanded="true"] .chevron {
+    transform: rotate(180deg);
+  }
+  .options {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 12;
+    width: min(256px, calc(100vw - 32px));
+    max-height: min(456px, 50dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--page-bg);
+    border-radius: 16px;
+    padding: 6px;
+    box-shadow:
+      0 12px 36px var(--card-shadow-up),
+      0 0 0 1px var(--rule);
+  }
+  .options[data-above] {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
+  .options button:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px;
+    border-radius: 10px;
+    outline-offset: -2px;
+    text-align: left;
+  }
+  .options button:hover,
+  .options button:focus-visible {
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+  }
+  .options button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+  .options button[aria-pressed="false"] svg {
+    visibility: hidden;
+  }
+  .options span,
+  .total {
+    margin-left: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .clear {
+    color: var(--accent-strong);
+    padding: 0 6px;
+  }
+  .clear:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chevron {
+      transition: transform 160ms;
+    }
+    .options:not([hidden]) {
+      animation: picker-in 140ms ease-out;
+    }
+    @keyframes picker-in {
+      from {
+        opacity: 0;
+        translate: 0 -4px;
+      }
+    }
+  }
+</style>

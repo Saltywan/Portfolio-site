@@ -3,6 +3,7 @@
 import { getCollection, getEntry } from "astro:content";
 import Icon from "../components/Icon.astro";
 import YearReview from "../components/YearReview.astro";
+import TagPicker from "../components/TagPicker.astro";
 import Page from "../layouts/Page.astro";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
 import {
@@ -65,33 +66,16 @@ const art = {
       )}
     </nav>
     <div class="filters" data-filters>
-      <button
-        class="chip filter-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="tl-tags"
-        data-filters-toggle
-      >
-        Filters
-      </button>
-      <button class="chip hl" type="button" aria-pressed="false" data-filter-highlights>
-        <Icon name="star" size={14} />
-        Highlights only
-      </button>
-      <div id="tl-tags" class="tagbar" role="group" aria-label="Filter by tag" data-open="false">
-        {TIMELINE_TAGS.map((tag) => (
-          <button class="chip" type="button" aria-pressed="false" data-filter-tag={tag}>
-            {tag}
-          </button>
-        ))}
-        <button class="fclear" type="button" data-filter-clear hidden>
-          Clear
+      <TagPicker label="Filters" tags={TIMELINE_TAGS}>
+        <button class="hl" type="button" aria-pressed="false" data-filter-highlights>
+          <Icon name="star" size={15} />
+          Highlights only
         </button>
-      </div>
+      </TagPicker>
     </div>
   </div>
   <YearReview reviews={reviews} />
-  <div data-chronology>
+  <div data-chronology data-filter-results>
     <nav class="srail rail-off needs-js" aria-label="Years" data-rail>
       <a class="tick" href="#top">
         <span class="tick-bar" aria-hidden="true" />
@@ -223,60 +207,44 @@ const art = {
     color: var(--accent-strong);
   }
   .filters:not([hidden]) {
-    display: contents;
-  }
-  .tagbar {
-    flex-basis: 100%;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-  }
-  .tagbar[data-open="false"] {
-    display: none;
-  }
-  .filter-toggle {
-    margin-left: auto;
-    display: inline-flex;
     align-items: center;
-    gap: 8px;
-  }
-  .filter-toggle::after {
-    content: "";
-    width: 6px;
-    height: 6px;
-    transform: translateY(-2px) rotate(45deg);
-    border-right: 1px solid currentColor;
-    border-bottom: 1px solid currentColor;
-  }
-  .filter-toggle[aria-expanded="true"]::after {
-    transform: translateY(2px) rotate(225deg);
-  }
-  .chip {
-    appearance: none;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--text) 7%, transparent);
-    color: var(--muted);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .chip:hover {
-    color: var(--text);
-    background: color-mix(in srgb, var(--text) 12%, transparent);
-  }
-  .chip[aria-pressed="true"] {
-    background: var(--text);
-    color: var(--bg);
+    gap: 4px 10px;
+    flex: 1 1 440px;
   }
   .hl {
     display: inline-flex;
     align-items: center;
-    align-self: flex-start;
-    gap: 6px;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    color: var(--muted);
+    font: 600 15px var(--body);
+    cursor: pointer;
+    background: transparent;
+  }
+  .hl:hover {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--text);
+  }
+  .hl[aria-pressed="true"] {
+    background: var(--gold-bg);
+    color: var(--gold-fg);
+  }
+  @media (max-width: 640px) {
+    .filters:not([hidden]) {
+      gap: 4px;
+    }
+    .filters :global(.total) {
+      font-size: 13px;
+    }
+    .hl {
+      font-size: 14px;
+      padding: 0 8px;
+    }
   }
   .fclear {
     appearance: none;
@@ -528,9 +496,6 @@ const art = {
     }
     .views {
       flex-basis: 100%;
-    }
-    .filter-toggle {
-      margin-left: 0;
     }
     .yjump a {
       min-height: 44px;

@@ -74,3 +74,17 @@ test("year review is accessible in the dark theme", async ({ page }) => {
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations.map((v) => v.id)).toEqual([]);
 });
+
+test("the picker handles arrow keys and Escape without changing the filter", async ({ page }) => {
+  await page.goto("/timeline");
+  const toggle = page.locator("[data-filters-toggle]");
+  await toggle.press("ArrowDown");
+  const options = page.locator("[data-option]:visible");
+  await expect(options.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(options.nth(1)).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toHaveText("Filters");
+});

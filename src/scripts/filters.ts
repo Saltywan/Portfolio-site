@@ -14,15 +14,15 @@ import {
   type TimelineFilterState,
 } from "../lib/timeline";
 
+import { tagPicker } from "./tag-picker";
+
+const picker = tagPicker();
 const STORAGE_KEY = "wan-tl";
-const bar = document.querySelector<HTMLElement>("[data-filters]");
 const rows = [...document.querySelectorAll<HTMLElement>(".trow")];
 const sections = [...document.querySelectorAll<HTMLElement>("[data-year]")];
 const yearLinks = [...document.querySelectorAll<HTMLElement>("[data-year-link]")];
 const count = document.querySelector<HTMLElement>("[data-filter-count]");
 const empty = document.querySelector<HTMLElement>("[data-filter-empty]");
-const toggle = document.querySelector<HTMLButtonElement>("[data-filters-toggle]");
-const tagbar = document.querySelector<HTMLElement>("#tl-tags");
 const highlights = document.querySelector<HTMLButtonElement>("[data-filter-highlights]");
 
 const entries: FilterableEntry[] = rows.map((row) => ({
@@ -74,16 +74,15 @@ function apply(announce: boolean): void {
       if (link.dataset["yearLink"] === section.dataset["year"]) link.hidden = !any;
     }
   }
-  for (const button of document.querySelectorAll<HTMLButtonElement>(".chip[data-filter-tag]")) {
-    button.setAttribute("aria-pressed", String(button.dataset["filterTag"] === state.tag));
-  }
   highlights?.setAttribute("aria-pressed", String(state.highlightsOnly));
   const active = isFilterActive(state);
-  for (const clear of document.querySelectorAll<HTMLElement>("#tl-tags [data-filter-clear]")) {
-    clear.hidden = !active;
-  }
+  picker.update(
+    state.tag,
+    entries.filter((e) => !state.highlightsOnly || e.star).map((e) => e.tags),
+    shown,
+    active,
+  );
   if (empty) empty.hidden = shown > 0;
-  if (toggle) toggle.textContent = state.tag ? "Filters (1)" : "Filters";
   if (count && announce) count.textContent = active ? formatFilterAnnouncement(shown, state) : "";
   save(state);
   document.dispatchEvent(new Event("timeline:filtered"));
@@ -144,17 +143,6 @@ document.addEventListener("click", (event) => {
   }
   if (target?.closest("[data-filter-clear]")) {
     setState(EMPTY_TIMELINE_FILTER);
-    // Focus goes back to the filter controls (BEHAVIOUR.md "Filters").
-    const first =
-      toggle && toggle.offsetParent !== null
-        ? toggle
-        : bar?.querySelector<HTMLElement>(".chip[data-filter-tag]");
-    first?.focus();
+    picker.focus();
   }
-});
-
-toggle?.addEventListener("click", () => {
-  const open = toggle.getAttribute("aria-expanded") !== "true";
-  toggle.setAttribute("aria-expanded", String(open));
-  tagbar?.setAttribute("data-open", String(open));
 });

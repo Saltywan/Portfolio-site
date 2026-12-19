@@ -3,8 +3,10 @@
 
 import { formatProjectAnnouncement, matchesProjectTag } from "../lib/projects";
 
+import { tagPicker } from "./tag-picker";
+
+const picker = tagPicker();
 const STORAGE_KEY = "wan-pj";
-const bar = document.querySelector<HTMLElement>("[data-project-filters]");
 const chips = [...document.querySelectorAll<HTMLButtonElement>("[data-project-tag]")];
 const tags = new Set(chips.map((chip) => chip.dataset["projectTag"] ?? ""));
 const list = document.querySelector<HTMLElement>("[data-project-list]");
@@ -47,14 +49,14 @@ function apply(announce: boolean): void {
   }
   const shownMain = visibleIn(list);
   const shownBacklog = visibleIn(backlog);
+  if (list) list.hidden = shownMain === 0;
   if (backlog) backlog.hidden = shownBacklog === 0;
-  if (empty) empty.hidden = shownMain > 0;
-  for (const chip of chips) {
-    chip.setAttribute("aria-pressed", String(chip.dataset["projectTag"] === current));
-  }
-  for (const clear of bar?.querySelectorAll<HTMLElement>("[data-project-clear]") ?? []) {
-    clear.hidden = current === null;
-  }
+  if (empty) empty.hidden = shownMain + shownBacklog > 0;
+  picker.update(
+    current,
+    cards.map((card) => (card.dataset["tags"] ?? "").split("|")),
+    shownMain + shownBacklog,
+  );
   if (count && announce) count.textContent = formatProjectAnnouncement(shownMain + shownBacklog, current);
   save(current);
 }
@@ -77,6 +79,6 @@ document.addEventListener("click", (event) => {
   if (target?.closest("[data-project-clear]")) {
     setTag(null);
     // Focus goes back to the filter controls (BEHAVIOUR.md "Filters").
-    chips[0]?.focus();
+    picker.focus();
   }
 });

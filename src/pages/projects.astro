@@ -2,6 +2,7 @@
 // Projects: every published project as a card, featured first, then the Backlog.
 import { getCollection } from "astro:content";
 import ProjectCard from "../components/ProjectCard.astro";
+import TagPicker from "../components/TagPicker.astro";
 import Page from "../layouts/Page.astro";
 import { orderProjects, projectFilterTags } from "../lib/projects";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
@@ -37,31 +38,24 @@ const art = {
   art={art}
 >
   <div class="pfilters needs-js" role="group" aria-label="Filter projects by tag" data-project-filters>
-    {tags.map((tag) => (
-      <button class="fchip" type="button" aria-pressed="false" data-project-tag={tag}>
-        {tag}
-      </button>
-    ))}
-    <button class="fclear" type="button" data-project-clear hidden>
-      Clear
-    </button>
+    <TagPicker tags={tags} projects />
   </div>
   <p class="sr-only" aria-live="polite" data-project-count></p>
   <p class="fempty" data-project-empty hidden>
-    Nothing matches all of these tags.{" "}
+    No projects match this tag.{" "}
     <button class="fclear" type="button" data-project-clear>
       Clear filters
     </button>
   </p>
 
-  <section class="pgrid" aria-label="Projects" data-project-list>
+  <section class="pgrid" aria-label="Projects" data-project-list data-filter-results>
     {main.map((project) => (
       <ProjectCard project={project} />
     ))}
   </section>
 
   {backlog.length > 0 && (
-    <section class="backlog" aria-labelledby="backlog-h" data-project-backlog>
+    <section class="backlog" aria-labelledby="backlog-h" data-project-backlog data-filter-results>
       <h2 id="backlog-h">Backlog</h2>
       <p class="t2 bsub">Old, broken or abandoned</p>
       <div class="pgrid">
@@ -84,29 +78,9 @@ const art = {
   .pfilters {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    align-items: center;
+    gap: 8px;
     margin-bottom: 20px;
-  }
-  .fchip {
-    appearance: none;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--text) 7%, transparent);
-    color: var(--muted);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .fchip:hover {
-    color: var(--text);
-    background: color-mix(in srgb, var(--text) 12%, transparent);
-  }
-  .fchip[aria-pressed="true"] {
-    background: var(--text);
-    color: var(--bg);
   }
   .fclear {
     appearance: none;
@@ -143,6 +117,9 @@ const art = {
   .backlog {
     margin-top: 80px;
   }
+  .pgrid[hidden] + .backlog {
+    margin-top: 0;
+  }
   .backlog h2 {
     margin: 0;
     font-size: clamp(32px, 3.8vw, 44px);
@@ -154,6 +131,7 @@ const art = {
   }
 
   /* The filter script hides cards and sections with the hidden attribute; restate it over display rules. */
+  .pgrid[hidden],
   .pgrid > :global([hidden]),
   .backlog[hidden],
   .fclear[hidden],

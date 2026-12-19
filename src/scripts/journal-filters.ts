@@ -15,13 +15,14 @@ import {
   type JournalItem,
 } from "../lib/journal";
 
+import { tagPicker } from "./tag-picker";
+
+const picker = tagPicker();
 const STORAGE_KEY = "wan-jr";
 const SCROLL_KEY = "wan-jr-y";
 
 const rows = [...document.querySelectorAll<HTMLElement>(".rrow")];
 const scopeButtons = [...document.querySelectorAll<HTMLButtonElement>("[data-scope]")];
-const chips = [...document.querySelectorAll<HTMLButtonElement>(".fchip[data-filter-tag]")];
-const tagClear = document.querySelector<HTMLElement>(".tagbar [data-filter-clear]");
 const count = document.querySelector<HTMLElement>("[data-filter-count]");
 const empty = document.querySelector<HTMLElement>("[data-filter-empty]");
 
@@ -64,13 +65,12 @@ function apply(announce: boolean): void {
   for (const button of scopeButtons) {
     button.setAttribute("aria-pressed", String(button.dataset["scope"] === state.scope));
   }
-  const available = tagsInScope(items, state.scope);
-  for (const chip of chips) {
-    const tag = chip.dataset["filterTag"] ?? "";
-    chip.hidden = !available.has(tag);
-    chip.setAttribute("aria-pressed", String(tag === state.tag));
-  }
-  if (tagClear) tagClear.hidden = state.tag === null;
+  const scopeItems = items.filter((item) => matchesJournalFilter(item, { scope: state.scope, tag: null }));
+  picker.update(
+    state.tag,
+    scopeItems.map((item) => item.tags),
+    shown,
+  );
   if (empty) empty.hidden = shown > 0;
   if (count && announce) count.textContent = formatJournalAnnouncement(shown, state.tag);
   save(state);
@@ -114,7 +114,7 @@ document.addEventListener("click", (event) => {
   if (target.closest("[data-filter-clear]")) {
     setState({ ...state, tag: null });
     // Focus goes back to the filter controls (BEHAVIOUR.md "Filters").
-    chips.find((chip) => !chip.hidden)?.focus();
+    picker.focus();
     return;
   }
   if (target.closest(".rlink")) {
