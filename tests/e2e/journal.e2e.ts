@@ -1,0 +1,119 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const LONG_POST = "/posts/building-the-hackathon-project";
+const SHORT_POST = "/posts/malware-analysis";
+const NOTE = "/notes/line-man-wongnai";
+
+test.describe("journal pages", () => {
+  for (const path of ["/journal", LONG_POST, SHORT_POST, NOTE]) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
+        await page.addInitScript((t) => localStorage.setItem("wan-theme", t), theme);
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveClass(new RegExp(`t-${theme}`));
+        const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+        expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+      });
+    }
+  }
+
+  test("the visible text says Journal, never Ranting", async ({ page }) => {
+    for (const path of ["/journal", LONG_POST, NOTE]) {
+      await page.goto(path);
+      await expect(page.locator("body")).not.toContainText(/ranting/i);
+    }
+  });
+});
+
+test.describe("journal list", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/journal");
+  });
+
+  test("lists posts and notes newest first", async ({ page }) => {
+    const rows = page.locator(".rrow");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toContainText("Nov 2026");
+    await expect(rows.first()).toContainText("Post");
+    await expect(rows.last()).toContainText("Connected Tech");
+    await expect(rows.last()).toContainText("Note");
+  });
+
+  test("a tag filter, its live count, the scope switch and Clear", async ({ page }) => {
+    await page.locator('.fchip[data-filter-tag="AI"]').click();
+    await expect(page.locator("[data-filter-count]")).toHaveText("3 entries tagged AI");
+    await expect(page.locator(".rrow:visible")).toHaveCount(3);
+
+    // Switching the scope clears the tag and rebuilds the chips.
+    await page.locator('[data-scope="notes"]').click();
+    await expect(page.locator('[data-scope="notes"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".rrow:visible")).toHaveCount(3);
+    await expect(page.locator('.fchip[data-filter-tag="Malware"]')).toBeHidden();
+
+    await page.locator('.fchip[data-filter-tag="AI"]').click();
+    await expect(page.locator(".rrow:visible")).toHaveCount(2);
+    await page.locator(".tagbar [data-filter-clear]").click();
+    await expect(page.locator(".rrow:visible")).toHaveCount(3);
+    await expect(page.locator(".fchip[data-filter-tag]:visible").first()).toBeFocused();
+  });
+
+  test("the filter is remembered and named by a post's back link", async ({ page }) => {
+    await page.locator('[data-scope="posts"]').click();
+    await page.locator('.fchip[data-filter-tag="AI"]').click();
+    await page.locator(".rrow:visible .rlink").first().click();
+    await expect(page).toHaveURL(new RegExp(LONG_POST));
+    await expect(page.locator(".back")).toHaveText("← Journal · Posts, AI");
+    await page.locator(".back").click();
+    await expect(page.locator('[data-scope="posts"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".rrow:visible")).toHaveCount(1);
+  });
+
+  test("a ?tag= link from a post filters the list", async ({ page }) => {
+    await page.goto("/journal?tag=Hackathon");
+    await expect(page.locator(".rrow:visible")).toHaveCount(1);
+    await expect(page.locator('.fchip[data-filter-tag="Hackathon"]')).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+test.describe("posts", () => {
+  test("the long post has a folded Contents list and # heading links", async ({ page }) => {
+    await page.goto(LONG_POST);
+    const toc = page.locator("details.toc");
+    await expect(toc).toHaveCount(1);
+    await expect(toc).not.toHaveAttribute("open");
+    await expect(toc.locator("summary")).toContainText("6 sections");
+    await expect(page.locator(".prose h2 .hlink")).toHaveCount(6);
+    await expect(page.locator(".pref a")).toHaveAttribute("href", "/projects/ais-jump-2026");
+    await expect(page.locator(".endref")).toBeVisible();
+    await expect(page.locator(".pmeta")).toContainText(/\d+ min read/);
+  });
+
+  test("the short post stays plain", async ({ page }) => {
+    await page.goto(SHORT_POST);
+    await expect(page.locator("details.toc")).toHaveCount(0);
+    await expect(page.locator(".pref")).toHaveCount(0);
+    await expect(page.locator(".endref")).toHaveCount(0);
+  });
+
+  test("Copy copies the code and says Copied", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto(LONG_POST);
+    const button = page.locator(".codebox .copy");
+    await expect(button).toHaveText("Copy");
+    await button.click();
+    await expect(button).toHaveText("Copied");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Code copied to the clipboard");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("steps = solve(problem)");
+    await expect(button).toHaveText("Copy", { timeout: 3000 });
+  });
+});
+
+test.describe("notes", () => {
+  test("a note shows the company, role, dates and links back", async ({ page }) => {
+    await page.goto(NOTE);
+    await expect(page.locator("h1")).toHaveText("LINE MAN Wongnai");
+    await expect(page.locator(".nwhen")).toContainText("Jun–Jul 2026 · Note · Journal");
+    await expect(page.locator(".plinks a").last()).toHaveAttribute("href", "/#work");
+  });
+});
