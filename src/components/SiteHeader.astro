@@ -1,0 +1,28 @@
+---
+// The header bar: brand, main nav, and the search, theme and menu buttons.
+import type { CollectionEntry } from "astro:content";
+import HeaderButtons from "./HeaderButtons.astro";
+
+interface Props {
+  site: CollectionEntry<"site">["data"];
+  current?: string | undefined;
+}
+const { site, current } = Astro.props;
+---
+
+<header class="wrap top" data-menu>
+  <a class="brand" href="/">
+    <span class="alo" aria-hidden="true"></span>
+    {site.brand}
+  </a>
+  <nav class="nav" aria-label="Main">
+    <div class="navl" id="mainmenu">
+      {site.nav.map((item) => (
+        <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </div>
+    <HeaderButtons menuId="mainmenu" />
+  </nav>
+</header>

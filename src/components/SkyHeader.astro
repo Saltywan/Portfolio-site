@@ -1,7 +1,7 @@
 ---
 // The sky band at the top of an inner page: header bar, page title and intro.
 import type { CollectionEntry } from "astro:content";
-import HeaderButtons from "./HeaderButtons.astro";
+import SiteHeader from "./SiteHeader.astro";
 
 interface Props {
   site: CollectionEntry<"site">["data"];
@@ -26,22 +26,7 @@ const { site, title, intro, current } = Astro.props;
       <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
     </svg>
   </div>
-  <header class="wrap top" data-menu>
-    <a class="brand" href="/">
-      <span class="alo" aria-hidden="true"></span>
-      {site.brand}
-    </a>
-    <nav class="nav" aria-label="Main">
-      <div class="navl" id="mainmenu">
-        {site.nav.map((item) => (
-          <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
-            {item.label}
-          </a>
-        ))}
-      </div>
-      <HeaderButtons menuId="mainmenu" />
-    </nav>
-  </header>
+  <SiteHeader site={site} current={current} />
   <div class="wrap intro">
     <h1>{title}</h1>
     {intro && <p class="t2">{intro}</p>}

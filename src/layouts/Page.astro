@@ -3,7 +3,7 @@
 import { Font } from "astro:assets";
 import { getEntry } from "astro:content";
 import Dock from "../components/Dock.astro";
-import EdgeArt, { type ArtPiece } from "../components/EdgeArt.astro";
+import EdgeArt, { type ArtPiece, type MidPiece } from "../components/EdgeArt.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SkyHeader from "../components/SkyHeader.astro";
@@ -19,9 +19,23 @@ interface Props {
   intro?: string;
   sky: string;
   current?: string;
-  art?: { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: ArtPiece };
+  art?: { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: MidPiece | readonly MidPiece[] };
+  /** "sea" is the Front's footer; inner pages use the valley. */
+  footer?: "valley" | "sea";
+  /** Leave the content column to the page (the Front lays out its own .wrap blocks). */
+  bare?: boolean;
 }
-const { title, description, heading = title, intro, sky, current, art = {} } = Astro.props;
+const {
+  title,
+  description,
+  heading = title,
+  intro,
+  sky,
+  current,
+  art = {},
+  footer = "valley",
+  bare = false,
+} = Astro.props;
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
 const entry = await getEntry("site", "site");
 if (!entry) throw new Error("src/data/site.yaml needs an entry with id: site");
@@ -50,14 +64,19 @@ const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
     </a>
     <Dock site={site} current={current} />
     <SearchDialog />
-    <SkyHeader site={site} title={heading} intro={intro} current={current} />
+    <slot name="top" />
+    {Astro.slots.has("hero") ? (
+      <slot name="hero" />
+    ) : (
+      <SkyHeader site={site} title={heading} intro={intro} current={current} />
+    )}
     <div class="edgebox">
       <EdgeArt left={art.left} right={art.right} mid={art.mid} />
-      <main id="main" class="wrap">
+      <main id="main" class={bare ? undefined : "wrap"}>
         <slot />
       </main>
     </div>
-    <SiteFooter site={site} />
+    <SiteFooter site={site} scene={footer} />
     <script>
       import "../scripts/theme";
       import "../scripts/menu";

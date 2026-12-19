@@ -43,6 +43,8 @@ h2 {
   letter-spacing: -0.01em;
 }
 .wrap {
+  /* 1040px of content plus the side padding, as on the boards. */
+  box-sizing: content-box;
   max-width: 1040px;
   margin: 0 auto;
   padding-inline: clamp(16px, 3vw, 24px);
@@ -425,26 +427,38 @@ html:not(.js) .needs-js {
   display: none;
   max-width: none;
 }
+/* Large faint pieces lean out past their edge so they sit beside the text, not behind it. */
 @media (min-width: 641px) {
   .art.mid {
     display: block;
+    opacity: 0.5;
+    transform: translateX(16%);
+  }
+  .t-dark .art.mid {
+    opacity: 0.68;
+  }
+  .art.mid[style*="left:"] {
+    transform: translateX(-16%);
+  }
+  .art.mid.m-cumulus_xl {
+    opacity: 0.38;
+  }
+  .t-dark .art.mid.m-cumulus_xl {
+    opacity: 0.52;
+  }
+}
+@media (min-width: 641px) and (max-width: 1359px) {
+  .art.mid.m-cumulus_xl {
     opacity: 0.3;
     transform: translateX(45%);
   }
-  .t-dark .art.mid {
+  .t-dark .art.mid.m-cumulus_xl {
     opacity: 0.4;
   }
 }
 @media (min-width: 1360px) {
   .ecol {
     display: block;
-  }
-  .art.mid {
-    opacity: 0.38;
-    transform: translateX(16%);
-  }
-  .t-dark .art.mid {
-    opacity: 0.52;
   }
 }
 .m-balloon {
@@ -483,6 +497,37 @@ html:not(.js) .needs-js {
 .m-plane {
   mask-image: url("/art/plane.webp");
   aspect-ratio: 520 / 257;
+}
+.m-aloe4_xl {
+  mask-image: url("/art/aloe4_xl.webp");
+  aspect-ratio: 900 / 1085;
+}
+.m-aloe5 {
+  mask-image: url("/art/aloe5.webp");
+  aspect-ratio: 504 / 843;
+}
+.m-fern {
+  mask-image: url("/art/fern.webp");
+  aspect-ratio: 620 / 875;
+}
+.m-jelly_s {
+  mask-image: url("/art/jelly_s.webp");
+  aspect-ratio: 420 / 605;
+}
+.m-kelp {
+  mask-image: url("/art/kelp.webp");
+  aspect-ratio: 520 / 717;
+}
+.m-orion_xl {
+  mask-image: url("/art/orion_xl.webp");
+  aspect-ratio: 900 / 670;
+}
+.m-saturn {
+  mask-image: url("/art/saturn.webp");
+  aspect-ratio: 640 / 482;
+}
+.art.flip {
+  transform: scaleX(-1);
 }
 .ecol.r .m-iss,
 .ecol.r .m-plane {
@@ -906,4 +951,72 @@ html:not(.js) .needs-js {
 main.wrap {
   padding-top: 32px;
   padding-bottom: 72px;
+}
+
+/* ---------- Front footer over the sea photo ---------- */
+.ftr.sea {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  min-height: 22vw;
+  padding-top: 185px;
+  padding-bottom: 20px;
+  background: var(--sea-ground);
+  --text: var(--sea-text);
+  --muted: var(--sea-muted);
+  --accent: var(--sea-accent);
+  --rule: var(--sea-rule);
+  color: var(--text);
+}
+.fsea {
+  position: absolute;
+  inset: 0;
+  background: var(--sea) 50% 50% / cover no-repeat;
+}
+.fsea::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 54%;
+  background: linear-gradient(to bottom, transparent, var(--sea-shade));
+}
+.t-dark .fsea {
+  filter: brightness(0.72);
+}
+.ftr.sea .wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1088px;
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  align-items: flex-start;
+}
+.ftr.sea .wrap,
+.ftr.sea .wrap a,
+.ftr.sea .wrap .t2 {
+  color: var(--text);
+  text-shadow: none;
+}
+.ftr.sea .wrap .t2 {
+  color: var(--muted);
+}
+.ftr.sea .wrap a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+.ftr.sea .name {
+  font-size: 26px;
+}
+@media (max-width: 759px) {
+  .ftr.sea .wrap {
+    padding-top: 0;
+  }
+  .fsea::after {
+    height: 80%;
+    background: linear-gradient(to bottom, transparent, var(--sea-shade-phone) 45%);
+  }
 }

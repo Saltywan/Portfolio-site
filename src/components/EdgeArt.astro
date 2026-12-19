@@ -1,29 +1,41 @@
 ---
-// Ink art in the page margins (wide screens) and one faint cloud behind the content.
+// Ink art in the page margins (wide screens) and faint large pieces behind the content.
 export interface ArtPiece {
   readonly art: string;
   readonly top: number;
+  readonly flip?: boolean;
+}
+export interface MidPiece extends ArtPiece {
+  /** Which edge the large piece leans out from. */
+  readonly side?: "left" | "right";
+  readonly width?: number;
 }
 interface Props {
   left?: readonly ArtPiece[] | undefined;
   right?: readonly ArtPiece[] | undefined;
-  mid?: ArtPiece | undefined;
+  mid?: MidPiece | readonly MidPiece[] | undefined;
 }
 const { left = [], right = [], mid } = Astro.props;
+const mids: readonly MidPiece[] = mid === undefined ? [] : Array.isArray(mid) ? mid : [mid as MidPiece];
+const cls = (p: ArtPiece, extra = "") =>
+  ["art", extra, `m-${p.art}`, p.flip ? "flip" : ""].filter(Boolean).join(" ");
 ---
 
 <div class="edges" aria-hidden="true">
   <div class="ecol l">
     {left.map((p) => (
-      <div class={`art m-${p.art}`} style={`top: ${p.top}px`} />
+      <div class={cls(p)} style={`top: ${p.top}px`} />
     ))}
   </div>
   <div class="ecol r">
     {right.map((p) => (
-      <div class={`art m-${p.art}`} style={`top: ${p.top}px`} />
+      <div class={cls(p)} style={`top: ${p.top}px`} />
     ))}
   </div>
-  {mid && (
-    <div class={`art mid m-${mid.art}`} style={`top: ${mid.top}px; right: -8%; width: min(760px, 118%)`} />
-  )}
+  {mids.map((p) => (
+    <div
+      class={cls(p, "mid")}
+      style={`top: ${p.top}px; ${p.side === "left" ? "left: -9%" : "right: -8%"}; width: min(${p.width ?? 760}px, 118%)`}
+    />
+  ))}
 </div>

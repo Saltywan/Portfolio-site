@@ -1,0 +1,51 @@
+---
+// A photo print in the Front hero. Shows the drawn landscape placeholder until a
+// photo (from bun run photo:prep) is set in site.yaml.
+interface Props {
+  caption: string;
+  tilt: string;
+}
+const { caption, tilt } = Astro.props;
+---
+
+<figure class="print" style={`--tilt: ${tilt}`}>
+  <svg class="pimg" aria-hidden="true" viewBox="0 0 400 240">
+    <path
+      class="pm"
+      d="M0 97 L0 97 L6 102 L12 103 L18 109 L25 115 L31 118 L37 119 L43 122 L50 127 L56 134 L62 136 L68 138 L75 137 L81 140 L87 138 L93 138 L100 134 L106 128 L112 124 L118 121 L125 120 L131 119 L137 121 L143 117 L150 117 L156 115 L162 116 L168 118 L175 122 L181 124 L187 125 L193 124 L200 127 L206 125 L212 122 L218 121 L225 123 L231 120 L237 120 L243 125 L250 126 L256 128 L262 130 L268 128 L275 128 L281 126 L287 125 L293 127 L300 128 L306 125 L312 126 L318 130 L325 129 L331 129 L337 133 L343 132 L350 128 L356 127 L362 122 L368 113 L375 108 L381 108 L387 104 L393 104 L400 104 L400 240 L0 240 Z"
+    ></path>
+    <path
+      class="pn"
+      d="M0 147 L0 147 L6 147 L12 146 L18 146 L25 149 L31 150 L37 148 L43 149 L50 147 L56 146 L62 147 L68 145 L75 143 L81 144 L87 146 L93 145 L100 147 L106 147 L112 147 L118 147 L125 144 L131 142 L137 143 L143 143 L150 143 L156 140 L162 140 L168 138 L175 135 L181 132 L187 127 L193 124 L200 123 L206 119 L212 119 L218 116 L225 117 L231 116 L237 115 L243 112 L250 111 L256 112 L262 115 L268 116 L275 116 L281 117 L287 115 L293 115 L300 116 L306 115 L312 115 L318 118 L325 119 L331 120 L337 123 L343 127 L350 130 L356 129 L362 130 L368 132 L375 133 L381 136 L387 136 L393 138 L400 142 L400 240 L0 240 Z"
+    ></path>
+  </svg>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .print {
+    margin: 0;
+    padding: 10px 10px 8px;
+    background: var(--print);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    transform: rotate(var(--tilt));
+  }
+  .pimg {
+    display: block;
+    width: 100%;
+    background: var(--sky);
+  }
+  .pm {
+    fill: var(--mid);
+  }
+  .pn {
+    fill: var(--near);
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+  }
+</style>

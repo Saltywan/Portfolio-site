@@ -8,10 +8,16 @@
   --ar: 1.7949;
   --secs: 200s;
   --valley: url("/img/valley.webp");
+  --photo: url("/img/front-landscape.webp");
+  --bi: url("/img/branch.webp");
+  --aloe: url("/img/aloe.webp");
+  --sea: url("/img/sea.webp");
+  --sky-c: url("/sky/day-clouds-sunny.webp");
   --alo: url("/img/aloe-logo.webp");
 }
 .wx-storm {
   --sky-g: url("/sky/clouds-storm.webp");
+  --sky-c: url("/sky/day-clouds-storm.webp");
   --ar: 2.58;
   --secs: 300s;
 }

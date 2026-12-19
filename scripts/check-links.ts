@@ -28,8 +28,10 @@ for await (const file of new Glob("**/*.html").scan("dist")) {
 }
 
 const assetExists = (path: string): boolean => existsSync(`dist${decodeURIComponent(path)}`);
-// Pages listed in the nav that are not built yet. Remove each one as its page lands.
-const PLANNED = new Set(["/projects", "/toolbox", "/about", "/journal"]);
+// Pages that are linked but not built yet. Remove each one as its page lands.
+const PLANNED = ["/projects", "/toolbox", "/about", "/journal", "/notes/"];
+const isPlanned = (route: string): boolean =>
+  PLANNED.some((p) => (p.endsWith("/") ? route.startsWith(p) : route === p));
 
 const broken: string[] = [];
 for (const { from, href } of links) {
@@ -38,7 +40,7 @@ for (const { from, href } of links) {
   const route = url.pathname.replace(/\/$/, "") || "/";
   const ids = pages.get(route);
   if (!ids) {
-    if (PLANNED.has(route)) continue;
+    if (isPlanned(route)) continue;
     if (!assetExists(url.pathname)) broken.push(`${from}: ${href} (no such page)`);
     continue;
   }
@@ -52,5 +54,5 @@ if (broken.length) {
   process.exit(1);
 }
 console.log(
-  `check-links: ${links.length} links on ${pages.size} pages OK (${PLANNED.size} planned pages skipped)`,
+  `check-links: ${links.length} links on ${pages.size} pages OK (links to planned pages skipped: ${PLANNED.join(", ")})`,
 );

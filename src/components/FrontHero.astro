@@ -1,0 +1,126 @@
+---
+// The Front's hero: a sky that follows Bangkok time (src/lib/sky.ts), the header,
+// the intro and three photo prints. The build bakes in a fixed midday sky so the page
+// reads without JavaScript; src/scripts/front-sky.ts then moves it to the real time.
+import type { CollectionEntry } from "astro:content";
+import { DEFAULT_STATIC_INSTANT, skyAt, skyCssVars, skyGradient } from "../lib/sky";
+import PhotoPrint from "./PhotoPrint.astro";
+import SiteHeader from "./SiteHeader.astro";
+
+interface Props {
+  site: CollectionEntry<"site">["data"];
+}
+const { site } = Astro.props;
+
+const sky = skyAt(DEFAULT_STATIC_INSTANT);
+const skyStyle =
+  Object.entries(skyCssVars(sky))
+    .map(([key, value]) => `${key}:${value}`)
+    .join(";") + `;background:${skyGradient(sky)}`;
+
+// Star positions from the Front board: [left %, top %, size px].
+const STARS: readonly (readonly [number, number, number])[] = [
+  [65.0, 47.0, 1],
+  [10.4, 11.9, 2],
+  [19.5, 17.0, 2],
+  [33.9, 32.2, 2],
+  [95.3, 27.0, 1],
+  [45.3, 23.1, 2],
+  [25.7, 42.2, 1],
+  [78.1, 2.0, 1],
+  [44.1, 28.1, 2],
+  [65.4, 38.2, 1],
+  [83.8, 2.0, 1],
+  [40.7, 45.1, 1],
+  [78.1, 33.1, 2],
+  [37.4, 39.8, 2],
+  [60.3, 34.9, 1],
+  [88.6, 39.9, 2],
+  [63.9, 24.6, 2],
+  [27.8, 10.7, 2],
+  [22.1, 19.7, 2],
+  [88.3, 21.3, 1],
+  [68.3, 37.3, 2],
+  [3.5, 37.3, 1],
+  [35.7, 43.0, 1],
+  [6.6, 23.9, 2],
+  [57.8, 1.9, 1],
+  [31.0, 50.5, 1],
+  [67.8, 35.4, 1],
+  [10.0, 30.4, 1],
+  [99.2, 5.0, 2],
+  [77.0, 32.9, 1],
+  [85.2, 31.8, 2],
+  [65.3, 23.3, 2],
+  [59.1, 29.2, 2],
+  [8.2, 19.1, 2],
+  [54.3, 14.6, 1],
+  [39.1, 37.5, 1],
+  [4.2, 5.3, 2],
+  [91.3, 43.8, 2],
+  [42.0, 18.6, 1],
+  [98.1, 3.5, 2],
+  [1.2, 19.9, 2],
+  [92.9, 37.7, 1],
+  [14.9, 26.5, 1],
+  [8.9, 8.0, 2],
+  [16.6, 3.7, 2],
+  [79.6, 35.5, 2],
+];
+const TILTS = ["-3deg", "2.5deg", "-1.5deg"];
+---
+
+<div class="skybox" style={skyStyle} data-sky data-meteor={JSON.stringify(site.meteor)}>
+  <div class="fx" aria-hidden="true">
+    <div class="realsky">
+      <div class="drift g"></div>
+      <div class="drift c"></div>
+    </div>
+    <span class="meteor" hidden data-meteor></span>
+    {STARS.map(([x, y, size]) => (
+      <span class="star" style={`left:${x}%;top:${y}%;width:${size}px;height:${size}px`} />
+    ))}
+    <div class="sun" data-sun></div>
+    <div class="moon" hidden data-moon></div>
+    <svg class="flock f1" viewBox="0 0 160 50">
+      <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
+    </svg>
+    <svg class="flock f2" viewBox="0 0 160 50">
+      <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
+      <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
+    </svg>
+    <div class="branch"></div>
+  </div>
+  <SiteHeader site={site} />
+  <div class="wrap hero">
+    <div class="hi">
+      <h1>
+        {site.brand} <span lang="ja">です</span>
+      </h1>
+      <p class="intro-line" data-intro={JSON.stringify(site.intros)}>
+        {site.intros[0]}
+      </p>
+      <p class="tagline">{site.tagline}</p>
+      <div class="links">
+        {site.elsewhere.map((link) => (
+          <a href={link.href} rel="me">
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="prints">
+      {site.heroPhotos.slice(0, 3).map((photo, i) => (
+        <div class={`pslot p${i + 1}`}>
+          <PhotoPrint caption={photo.caption} tilt={TILTS[i] ?? "0deg"} />
+        </div>
+      ))}
+    </div>
+  </div>
+  <slot />
+</div>

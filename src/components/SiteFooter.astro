@@ -5,18 +5,26 @@ import { formatEntryDate, type YearMonth } from "../lib/timeline";
 
 interface Props {
   site: CollectionEntry<"site">["data"];
+  /** "valley": inner pages, over the landscape photo. "sea": the Front. */
+  scene?: "valley" | "sea";
 }
-const { site } = Astro.props;
+const { site, scene = "valley" } = Astro.props;
 const patched = formatEntryDate(site.lastPatched as YearMonth);
 ---
 
-<footer class="ftr band">
-  <div class="fx" aria-hidden="true">
-    <div class="ssky">
-      <div class="drift"></div>
-    </div>
-  </div>
-  <div class="fphoto" aria-hidden="true"></div>
+<footer class:list={["ftr", scene === "valley" ? "band" : "sea"]}>
+  {scene === "valley" ? (
+    <>
+      <div class="fx" aria-hidden="true">
+        <div class="ssky">
+          <div class="drift" />
+        </div>
+      </div>
+      <div class="fphoto" aria-hidden="true" />
+    </>
+  ) : (
+    <div class="fsea" aria-hidden="true" />
+  )}
   <div class="wrap">
     <div class="who">
       <p class="name">{site.name}</p>

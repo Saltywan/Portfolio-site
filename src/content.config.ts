@@ -70,6 +70,11 @@ const site = defineCollection({
       rainyDays: z.array(z.number().int().min(0)).length(12).optional(),
       overrides: z.record(z.string(), z.enum(["sunny", "storm"])).optional(),
     }),
+    meteor: z.object({
+      mode: z.enum(["off", "always", "showers", "seeded"]),
+      seed: z.string().optional(),
+      nightsPerMonth: z.number().int().min(0).optional(),
+    }),
   }),
 });
 

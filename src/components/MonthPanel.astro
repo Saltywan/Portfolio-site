@@ -1,0 +1,62 @@
+---
+// "Browse by month" panel (BEHAVIOUR.md "Activity month panel"). Rendered twice: inside the
+// chart for wide screens and at page level as a bottom sheet for phones. Rows are drawn by
+// src/scripts/month-panel.ts from the chart's month data.
+import Icon from "./Icon.astro";
+
+interface Props {
+  variant: "in-zone" | "as-sheet";
+  options: readonly { value: string; label: string }[];
+}
+const { variant, options } = Astro.props;
+const suffix = variant === "as-sheet" ? "-s" : "";
+---
+
+<button
+  class={`pkscrim ${variant}`}
+  type="button"
+  tabindex="-1"
+  aria-label="Close"
+  hidden
+  data-pk-close
+></button>
+<div
+  class={`peek ${variant}`}
+  id={`peek${suffix}`}
+  role="region"
+  aria-labelledby={`pkh${suffix}`}
+  hidden
+  data-peek={variant}
+>
+  <div class="pkhd">
+    <h3 id={`pkh${suffix}`} data-pk-title>
+      Browse by month
+    </h3>
+    <span class="pkn" data-pk-count></span>
+    <div class="pkctl">
+      <button class="pkbtn" type="button" aria-label="Previous month with entries" data-pk-step="-1">
+        ‹
+      </button>
+      <label class="sr-only" for={`pksel${suffix}`}>
+        Month
+      </label>
+      <select class="pksel" id={`pksel${suffix}`} data-pk-select>
+        {options.map((o) => (
+          <option value={o.value}>{o.label}</option>
+        ))}
+      </select>
+      <button class="pkbtn" type="button" aria-label="Next month with entries" data-pk-step="1">
+        ›
+      </button>
+      <button class="pkbtn" type="button" aria-label="Close" data-pk-close>
+        <Icon name="close" />
+      </button>
+    </div>
+  </div>
+  <div data-pk-rows></div>
+  <div class="pkfoot">
+    <a href="/timeline" data-pk-year>
+      Full timeline →
+    </a>
+  </div>
+</div>

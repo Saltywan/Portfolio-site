@@ -84,3 +84,8 @@
     seed: saltywan
     afternoonStorms: true
     # overrides: { "2026-12-31": sunny }
+
+  # Meteors in the Front's night sky (src/lib/sky.ts). "showers": only on real
+  # meteor-shower nights. Other modes: seeded (a few nights a month), always, off.
+  meteor:
+    mode: showers

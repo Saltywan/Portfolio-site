@@ -1,0 +1,114 @@
+---
+// The Front's activity chart: one block per Timeline entry, stacked in its start month,
+// over the landscape photo, with the aloe and the month panel.
+import { formatEntryDate, type ChartMonth, type TimelineEntry, type YearMonth } from "../lib/timeline";
+import { deriveCategory, entriesInMonth } from "../lib/timeline";
+import MonthPanel from "./MonthPanel.astro";
+
+interface Props {
+  months: readonly ChartMonth[];
+  entries: readonly TimelineEntry[];
+  facts: readonly string[];
+}
+const { months, entries, facts } = Astro.props;
+
+const CATEGORY_LABEL = {
+  research: "Research",
+  work: "Work",
+  cyber: "Cybersecurity",
+  ai: "AI",
+  other: "Other",
+};
+const busy = months.filter((m) => m.count > 0);
+const panelData = Object.fromEntries(
+  busy.map((m) => [
+    m.month,
+    entriesInMonth(entries, m.month).map((e) => {
+      const category = deriveCategory(e.tags);
+      return { t: e.title, href: `/timeline#${e.id}`, k: category, c: CATEGORY_LABEL[category] };
+    }),
+  ]),
+);
+const options = [...busy]
+  .reverse()
+  .map((m) => ({ value: m.month, label: `${formatEntryDate(m.month)} (${m.count})` }));
+const first = months[0]?.month;
+const last = months.at(-1)?.month;
+const summary =
+  first && last
+    ? `Blocks stacked by month from ${formatEntryDate(first)} to ${formatEntryDate(last as YearMonth)}, one for each entry on the Timeline. Use Browse by month to list a month's entries.`
+    : "";
+---
+
+<div class="zone" id="activity" data-chart={JSON.stringify(panelData)}>
+  <div class="scn">
+    <div class="photo" aria-hidden="true"></div>
+    <div class="pfade" aria-hidden="true"></div>
+    <div class="over">
+      <div class="acts" data-acts>
+        <span class="sr-only">{summary}</span>
+        {months.map((m) => (
+          <button
+            class="mcol"
+            type="button"
+            tabindex="-1"
+            aria-hidden="true"
+            data-on="false"
+            data-month={m.month}
+            disabled={m.count === 0}
+          >
+            {[...m.blocks].reverse().map((b) => (
+              <span class={`k-${b.category}`} />
+            ))}
+          </button>
+        ))}
+      </div>
+      <button class="plantbtn needs-js" type="button" aria-label="Ask the plant for another fact" data-plant>
+        <span class="sway">
+          <span class="aloe"></span>
+        </span>
+      </button>
+      <div class="bubble" aria-live="polite" data-facts={JSON.stringify(facts)}>
+        <p data-fact>{facts[0]}</p>
+        <p class="hint needs-js">Click me for another</p>
+      </div>
+    </div>
+  </div>
+  <section class="axis" aria-label="Activity">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true">
+        {months.map((m) => (
+          <span>{m.monthNumber === 1 ? String(m.year) : ""}</span>
+        ))}
+      </div>
+    </div>
+    <div class="wrap axrow">
+      <h2>Activity</h2>
+      <p class="legend">
+        <span>
+          <i class="k-ai" aria-hidden="true"></i>AI
+        </span>
+        <span>
+          <i class="k-cyber" aria-hidden="true"></i>Cybersecurity
+        </span>
+        <span>
+          <i class="k-research" aria-hidden="true"></i>Research
+        </span>
+        <span>
+          <i class="k-work" aria-hidden="true"></i>Work
+        </span>
+        <span>
+          <i class="k-other" aria-hidden="true"></i>Other
+        </span>
+      </p>
+      <span class="axcap">One square is one entry on the Timeline</span>
+      <button class="pkopen needs-js" type="button" aria-expanded="false" aria-controls="peek" data-pk-open>
+        Browse by month
+      </button>
+      <a href="/timeline">Full timeline</a>
+    </div>
+    <div class="wrap">
+      <MonthPanel variant="in-zone" options={options} />
+    </div>
+  </section>
+</div>

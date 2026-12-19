@@ -1,16 +1,335 @@
 ---
-// Placeholder until the Front page is built (it is the next slice).
+// The Front: live sky hero, activity chart, then Latest, About, Research, Work,
+// Projects, Competitions and Toolbox. Every list is derived from the content.
+import { getCollection, getEntry } from "astro:content";
+import ActivityChart from "../components/ActivityChart.astro";
+import FrontHero from "../components/FrontHero.astro";
+import MonthPanel from "../components/MonthPanel.astro";
+import SectionRail from "../components/SectionRail.astro";
 import Page from "../layouts/Page.astro";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+import {
+  chartMonths,
+  deriveCompetitions,
+  deriveLatest,
+  deriveMedalTone,
+  deriveResearch,
+  entryMark,
+  formatEntryDate,
+  validateTimelineEntries,
+  type YearMonth,
+} from "../lib/timeline";
+import "../styles/front.css";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const site = (await getEntry("site", "site"))?.data;
+if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
+
+const entries = filterPublished(
+  validateTimelineEntries((await getCollection("timeline")).map((e) => e.data)),
+  { showDrafts },
+);
+const months = chartMonths(entries, new Date());
+const busy = months.filter((m) => m.count > 0);
+const options = [...busy]
+  .reverse()
+  .map((m) => ({ value: m.month, label: `${formatEntryDate(m.month)} (${m.count})` }));
+
+const latest = deriveLatest(entries, 4);
+const research = deriveResearch(entries);
+const competitions = deriveCompetitions(entries, "featured");
+const notes = filterPublished(await getCollection("notes"), { showDrafts }).sort((a, b) =>
+  b.data.start.localeCompare(a.data.start),
+);
+const projects = filterPublished(await getCollection("projects"), { showDrafts })
+  .filter((p) => p.data.featured !== undefined && !p.data.backlog)
+  .sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0))
+  .slice(0, 3);
+const toolbox = (await getCollection("toolbox")).filter((g) => g.id !== "postponed");
+
+const MEDAL = { gold: "g", silver: "s", bronze: "b", plain: "" } as const;
+const medal = (placing: string | undefined) => {
+  const tone = deriveMedalTone(placing);
+  return tone ? MEDAL[tone] : "";
+};
+const STATUS = { published: "published", accepted: "accepted", preprint: "preprint", submitted: "submitted" };
+// Board tilts for the competition prints and the toolbox labels, by position.
+const CARD_TILT = ["-6deg", "3deg", "-2deg", "5deg", "-4deg", "2deg"];
+const CARD_DY = ["6px", "0px", "10px", "2px", "8px", "0px"];
+let seed = 7;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const labels = toolbox
+  .map((g) => ({
+    id: g.id,
+    name: g.data.name,
+    k: rnd(),
+    r: `${(rnd() * 8 - 4).toFixed(1)}deg`,
+    y: `${(rnd() * 6 - 3).toFixed(1)}px`,
+  }))
+  .sort((a, b) => a.k - b.k);
+
+const sections = [
+  { id: "activity", label: "Activity" },
+  { id: "latest", label: "Latest" },
+  { id: "about", label: "About" },
+  { id: "research", label: "Research" },
+  { id: "work", label: "Work" },
+  { id: "projects", label: "Projects" },
+  { id: "competitions", label: "Competitions" },
+  { id: "toolbox", label: "Toolbox" },
+];
+const art = {
+  left: [
+    { art: "fern", top: 380, flip: true },
+    { art: "saturn", top: 1500 },
+    { art: "jelly_s", top: 2480 },
+  ],
+  right: [
+    { art: "aloe5", top: 40 },
+    { art: "fern", top: 1000 },
+    { art: "cumulus", top: 1950 },
+    { art: "kelp", top: 2440 },
+  ],
+  mid: [
+    { art: "aloe4_xl", top: 760, side: "right" as const, width: 700 },
+    { art: "orion_xl", top: 1380, side: "left" as const, width: 720 },
+  ],
+};
 ---
 
-<Page
-  title="Thanapol Popit"
-  heading="Wan"
-  description="Work and life of Thanapol Popit."
-  intro="The front page is being built. The Timeline works already."
-  sky="home"
->
-  <p>
-    <a href="/timeline">Go to the Timeline →</a>
-  </p>
+<Page title={site.name} description={site.description} sky="home" footer="sea" bare art={art}>
+  <Fragment slot="top">
+    <MonthPanel variant="as-sheet" options={options} />
+    <SectionRail sections={sections} />
+  </Fragment>
+  <FrontHero slot="hero" site={site}>
+    <ActivityChart months={months} entries={entries} facts={site.facts} />
+  </FrontHero>
+
+  <div class="wrap first">
+    <section class="sec" id="latest">
+      <div class="head">
+        <h2>Latest</h2>
+      </div>
+      {latest.map((e) => (
+        <a class="job mid" href={`/timeline#${e.id}`}>
+          <span class="when2">{formatEntryDate(e.date)}</span>
+          <span class="logo" role="img" aria-label={`${e.host ?? entryMark(e, site.hosts)} logo placeholder`}>
+            {entryMark(e, site.hosts)}
+          </span>
+          <span class="grow">
+            <span class="what">
+              {e.short ?? e.title}
+              <span class="go" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </span>
+        </a>
+      ))}
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="sec" id="about">
+      <div class="head">
+        <h2>About</h2>
+      </div>
+      <div class="abt">
+        <p>
+          {site.about.blurb} <a href="/about">More about me</a>
+        </p>
+        <dl class="afacts">
+          {site.about.facts.map((f) => (
+            <>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="research">
+      <div class="head">
+        <h2>Research</h2>
+      </div>
+      {research.map((e) => (
+        <a class="job" href={`/timeline#${e.id}`}>
+          <span class="when2">{formatEntryDate(e.date)}</span>
+          <span class="logo" role="img" aria-label="paper placeholder">
+            PDF
+          </span>
+          <div>
+            <p class="t1">
+              {e.research?.title ?? e.title}
+              <span class="go" aria-hidden="true">
+                →
+              </span>
+            </p>
+            <p class="t2 sub">
+              {e.research?.venue}, {e.research ? STATUS[e.research.status] : ""}
+            </p>
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <section class="sec" id="work">
+      <div class="head">
+        <h2>Work</h2>
+      </div>
+      {notes.map((n) => (
+        <a class="job" href={`/notes/${n.id}`}>
+          <span class="when2">
+            {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
+          </span>
+          <span class="logo" role="img" aria-label={`${n.data.company} logo placeholder`}>
+            {n.data.logo}
+          </span>
+          <div>
+            <p class="t1">
+              {n.data.company}
+              <span class="go" aria-hidden="true">
+                →
+              </span>
+            </p>
+            <p class="t2">{n.data.role}</p>
+            <p class="t2 sub2">{n.data.summary}</p>
+          </div>
+        </a>
+      ))}
+    </section>
+
+    <section class="sec" id="projects">
+      <div class="head">
+        <h2>Projects</h2>
+      </div>
+      {projects.map((p) => (
+        <div class="prow">
+          <p class="t1">
+            <a class="xlink" href={p.body?.trim() ? `/projects/${p.id}` : (p.data.url ?? "/projects")}>
+              {p.data.name}
+              <span class="go" aria-hidden="true">
+                {p.body?.trim() ? "→" : "↗"}
+              </span>
+            </a>
+          </p>
+          <p class="t2 sub">{p.data.summary}</p>
+          <p class="ptags">{p.data.tags.join(", ")}</p>
+        </div>
+      ))}
+      <p class="more">
+        <a href="/projects">All projects</a>
+      </p>
+    </section>
+
+    <section class="sec" id="competitions" data-competitions>
+      <div class="head">
+        <h2>Competitions</h2>
+        <a href="/timeline">Full timeline</a>
+      </div>
+      <div class="cfan" id="cstrip" data-cfan>
+        {competitions.map((e, i) => (
+          <a
+            class="fp"
+            tabindex="-1"
+            href={`/timeline#${e.id}`}
+            title={e.competition?.name ?? e.title}
+            data-k={e.id}
+            data-date={e.date}
+            data-featured={e.competition?.featured ?? 99}
+            style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
+          >
+            <span class="pph" role="img" aria-label={`Photo placeholder: ${e.competition?.name ?? e.title}`}>
+              [Photo]
+            </span>
+            {e.placing && (
+              <span class="tpill">
+                <span class="rank" data-m={medal(e.placing)}>
+                  {e.placing}
+                </span>
+              </span>
+            )}
+            <span class="fcap">{formatEntryDate(e.date)}</span>
+          </a>
+        ))}
+      </div>
+      <div class="cnav needs-js">
+        <button class="chip" type="button" aria-label="Earlier photos" data-cscroll="-1">
+          ←
+        </button>
+        <button class="chip" type="button" aria-label="More photos" data-cscroll="1">
+          →
+        </button>
+      </div>
+      <div class="csort needs-js" role="group" aria-label="Sort competitions">
+        <span class="csl">Sort by</span>
+        <button class="chip" type="button" aria-pressed="true" data-csort="featured">
+          Featured
+        </button>
+        <button class="chip" type="button" aria-pressed="false" data-csort="date">
+          Date
+        </button>
+      </div>
+      <div class="clist" data-clist>
+        {competitions.map((e) => (
+          <a
+            class="job mid"
+            href={`/timeline#${e.id}`}
+            data-k={e.id}
+            data-date={e.date}
+            data-featured={e.competition?.featured ?? 99}
+          >
+            <span class="when2">{formatEntryDate(e.date)}</span>
+            <span
+              class="logo"
+              role="img"
+              aria-label={`${e.host ?? entryMark(e, site.hosts)} logo placeholder`}
+            >
+              {entryMark(e, site.hosts)}
+            </span>
+            <span class="grow">
+              <span class="t1">
+                {e.competition?.name ?? e.title}
+                <span class="go" aria-hidden="true">
+                  →
+                </span>
+              </span>
+              {e.competition?.blurb && <span class="pline">{e.competition.blurb}</span>}
+            </span>
+            {e.placing && (
+              <span class="rank" data-m={medal(e.placing)}>
+                {e.placing}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="toolbox">
+      <div class="head">
+        <h2>Toolbox</h2>
+        <a href="/toolbox">Full toolbox</a>
+      </div>
+      <p class="t2 lead">Do, did, done</p>
+      <div class="pile">
+        {labels.map((l) => (
+          <a class="lab" href={`/toolbox#${l.id}`} style={`--r: ${l.r}; --y: ${l.y}`}>
+            {l.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
 </Page>
+
+<script>
+  import "../scripts/front-sky";
+  import "../scripts/intro-line";
+  import "../scripts/plant";
+  import "../scripts/month-panel";
+  import "../scripts/section-spy";
+  import "../scripts/competitions";
+</script>

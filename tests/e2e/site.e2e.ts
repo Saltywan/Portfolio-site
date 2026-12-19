@@ -80,3 +80,36 @@ test.describe("timeline", () => {
     await expect(button).toBeFocused();
   });
 });
+
+test.describe("front", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.removeItem("wan-pk"));
+    await page.goto("/");
+  });
+
+  test("Browse by month opens the newest month, picks another, and Escape closes it", async ({ page }) => {
+    const open = page.locator("[data-pk-open]");
+    await open.click();
+    const panel = page.locator(".peek:visible");
+    await expect(panel.locator("[data-pk-title]")).toHaveText("Oct 2026");
+    await panel.locator("[data-pk-select]").selectOption("2024-08");
+    await expect(panel.locator(".pkrow")).toHaveCount(6);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".peek:visible")).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+
+  test("competitions sort by date and back", async ({ page }) => {
+    await page.locator('[data-csort="date"]').click();
+    const dates = await page
+      .locator("[data-clist] .job")
+      .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset["date"]));
+    expect(dates).toEqual([...dates].sort().reverse());
+    await expect(page.locator('[data-csort="date"]')).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("the sky follows the time of day", async ({ page }) => {
+    const style = await page.locator("[data-sky]").getAttribute("style");
+    expect(style).toContain("--stars:");
+  });
+});
