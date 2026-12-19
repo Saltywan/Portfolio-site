@@ -1,0 +1,15 @@
+# Git hooks (installed by `bun install` through the "prepare" script).
+# Never skip them with --no-verify (AGENTS.md).
+pre-commit:
+  parallel: true
+  commands:
+    prettier:
+      glob: "*.{ts,js,mjs,astro,css,json}"
+      run: bunx prettier --check {staged_files}
+    eslint:
+      glob: "*.{ts,js,mjs,astro}"
+      run: bunx eslint {staged_files}
+    privacy:
+      run: bun run scripts/check-privacy.ts --staged
+    stale:
+      run: bun run scripts/check-stale.ts --staged

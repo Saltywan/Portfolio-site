@@ -1,0 +1,15 @@
+# Prettier formats code only. Prose and data are written by hand.
+dist/
+.astro/
+node_modules/
+agent-notes/
+bun.lock
+*.md
+*.yaml
+*.yml
+scripts/stale-patterns.json
+public/
+
+# The old live site, replaced by the rebuild at cutover.
+index.html
+assets/
