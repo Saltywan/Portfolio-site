@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
   formatProjectAnnouncement,
-  hasProjectPage,
   isExternalHref,
   isPlaceholder,
   matchesProjectTag,
@@ -22,10 +21,9 @@ describe("projectHref", () => {
   test("a project with a body links to its own page", () => {
     expect(projectHref(project("a", { url: "https://example.com" }, "## Hi"))).toBe("/projects/a");
   });
-  test("an empty or blank body links to the url, else back to the list", () => {
-    expect(projectHref(project("b", { url: "https://example.com" }, "  \n"))).toBe("https://example.com");
-    expect(projectHref(project("c"))).toBe("/projects");
-    expect(hasProjectPage({ body: undefined })).toBe(false);
+  test("a summary-only project still has a local page", () => {
+    expect(projectHref(project("b", { url: "https://example.com" }, "  \n"))).toBe("/projects/b");
+    expect(projectHref(project("c"))).toBe("/projects/c");
   });
   test("external links are told apart", () => {
     expect(isExternalHref("https://github.com/x")).toBe(true);
@@ -53,7 +51,7 @@ describe("filter", () => {
       project("a", { tags: ["AI", "Hobby"] }),
       project("b", { tags: ["Competition", "Hackathon"] }),
     ]);
-    expect(tags).toEqual(["Hobby", "AI", "Hackathon"]);
+    expect(tags).toEqual(["Hobby", "AI", "Hackathon", "Competition"]);
   });
   test("matching and the announcement", () => {
     expect(matchesProjectTag(["AI"], null)).toBe(true);

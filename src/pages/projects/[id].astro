@@ -1,26 +1,34 @@
 ---
-// A project page: /projects/<id> for every published project with a Markdown body.
+// A project page: /projects/<id> for every published project including short summaries.
 import type { GetStaticPaths } from "astro";
 import ProjectCover from "../../components/ProjectCover.astro";
 import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
 import Reading from "../../layouts/Reading.astro";
-import { hasProjectPage, isExternalHref, isPlaceholder } from "../../lib/projects";
+import { isExternalHref, isPlaceholder, orderProjects, projectHref } from "../../lib/projects";
 import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
 import { formatEntryDate, toBangkokYearMonth } from "../../lib/timeline";
 
 export const getStaticPaths = (async () => {
   const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
   const projects = filterPublished(await getCollection("projects"), { showDrafts });
-  return projects
-    .filter(hasProjectPage)
-    .map((project) => ({ params: { id: project.id }, props: { project } }));
+  const { main, backlog } = orderProjects(projects);
+  const ordered = [...main, ...backlog];
+  return ordered.map((project, i) => ({
+    params: { id: project.id },
+    props: { project, next: ordered.length > 1 ? ordered[(i + 1) % ordered.length] : undefined },
+  }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   project: CollectionEntry<"projects">;
+  next: CollectionEntry<"projects"> | undefined;
 }
-const { project } = Astro.props;
-const { name, summary, lede, tags, when, team, timeline, links } = project.data;
+const { project, next } = Astro.props;
+const { name, summary, lede, tags, when, team, timeline, url, links: namedLinks } = project.data;
+const links = [...namedLinks];
+if (url && !links.some((link) => link.href === url)) {
+  links.push({ href: url, label: new URL(url).hostname === "github.com" ? "GitHub" : "Visit project" });
+}
 const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
 const { Content } = await render(project);
 
@@ -82,9 +90,11 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
   <div class="pshot">
     <ProjectCover project={project} large />
   </div>
-  <div class="prose">
-    <Content />
-  </div>
+  {project.body?.trim() && (
+    <div class="prose">
+      <Content />
+    </div>
+  )}
   {posts.length > 0 && (
     <section class="jback" aria-labelledby="jbh">
       <h2 id="jbh">In the Journal</h2>
@@ -101,12 +111,20 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
       ))}
     </section>
   )}
-  <div class="plinks">
+  <nav class="plinks adjacent" aria-label="More projects">
     <a href="/projects">← All projects</a>
-  </div>
+    {next && (
+      <a href={projectHref(next)} rel="next">
+        Next · {next.data.name} →
+      </a>
+    )}
+  </nav>
 </Reading>
 
 <style>
+  .adjacent {
+    justify-content: space-between;
+  }
   .back {
     margin-top: 0;
   }

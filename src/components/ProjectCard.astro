@@ -1,9 +1,9 @@
 ---
-// One project card on /projects: name with → (own page) or ↗ (external), a 16:9 image
+// One project card on /projects: name linked to its detail page, a 16:9 image
 // slot, the one-line summary and the tags. The whole card is the link.
 import type { CollectionEntry } from "astro:content";
 import ProjectCover from "./ProjectCover.astro";
-import { isExternalHref, projectHref } from "../lib/projects";
+import { projectHref } from "../lib/projects";
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -21,7 +21,7 @@ const Heading = level === 2 ? "h2" : "h3";
     <a class="plink" href={href}>
       {name}
       <span class="go" aria-hidden="true">
-        {isExternalHref(href) ? "↗" : "→"}
+        →
       </span>
     </a>
   </Heading>

@@ -22,8 +22,14 @@ test.describe("projects pages", () => {
     });
   }
 
-  test("a project without a body has no page", async ({ request }) => {
-    expect((await request.get("/projects/jpext")).status()).toBe(404);
+  test("all published projects have pages and keep their external destinations", async ({ page }) => {
+    for (const id of ["jpext", "peer", "arxiv-map", "thai-binoculars"]) {
+      await page.goto(`/projects/${id}`);
+      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator('main .plinks a[href^="https://"]')).toBeVisible();
+      await expect(page.locator("main .pshot svg")).toBeVisible();
+      await expect(page.locator("main .jback")).toHaveCount(0);
+    }
   });
 });
 
@@ -49,15 +55,12 @@ test.describe("projects list", () => {
     await expect(page.locator(".pshot .trajectory")).toBeVisible();
   });
 
-  test("a project with a page links to it, others link out", async ({ page }) => {
+  test("the grid opens local project pages", async ({ page }) => {
     await expect(page.getByRole("link", { name: /\[Project name\]/ })).toHaveAttribute(
       "href",
       "/projects/ais-jump-2026",
     );
-    await expect(page.getByRole("link", { name: /^jpext/ })).toHaveAttribute(
-      "href",
-      "https://github.com/Saltywan/jpext",
-    );
+    await expect(page.getByRole("link", { name: /^jpext/ })).toHaveAttribute("href", "/projects/jpext");
   });
 
   test("one tag at a time, a live count, the Backlog follows, Clear", async ({ page }) => {

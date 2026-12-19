@@ -2,7 +2,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { buildJournalList } from "../lib/journal";
-import { hasProjectPage, projectHref } from "../lib/projects";
+import { projectHref } from "../lib/projects";
 import { filterPublished, isPublished, parseShowDraftsEnv } from "../lib/publish";
 import { buildIndex, type SearchRecord } from "../lib/search";
 import { formatEntryDate, validateTimelineEntries } from "../lib/timeline";
@@ -32,7 +32,7 @@ export const GET: APIRoute = async () => {
       kind: "project" as const,
       title: project.data.name,
       href: projectHref(project),
-      meta: hasProjectPage(project) ? "Project" : "Project ↗",
+      meta: "Project",
       tags: project.data.tags,
       summary: project.data.summary,
     })),

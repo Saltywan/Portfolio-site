@@ -1,6 +1,7 @@
 ---
 // The Front: live sky hero, activity chart, then Latest, About, Research, Work,
 // Projects, Competitions and Toolbox. Every list is derived from the content.
+import { projectHref } from "../lib/projects";
 import { getCollection, getEntry } from "astro:content";
 import ActivityChart from "../components/ActivityChart.astro";
 import FrontHero from "../components/FrontHero.astro";
@@ -211,10 +212,10 @@ const art = {
       {projects.map((p) => (
         <div class="prow">
           <p class="t1">
-            <a class="xlink" href={p.body?.trim() ? `/projects/${p.id}` : (p.data.url ?? "/projects")}>
+            <a class="xlink" href={projectHref(p)}>
               {p.data.name}
               <span class="go" aria-hidden="true">
-                {p.body?.trim() ? "→" : "↗"}
+                →
               </span>
             </a>
           </p>

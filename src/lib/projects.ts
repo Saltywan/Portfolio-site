@@ -15,15 +15,9 @@ export interface ProjectLike {
   };
 }
 
-/** A project gets its own page at /projects/<id> only when its Markdown body has text. */
-export function hasProjectPage(project: Pick<ProjectLike, "body">): boolean {
-  return (project.body ?? "").trim().length > 0;
-}
-
-/** Where a project's card links: its own page, else its external url, else the list. */
-export function projectHref(project: ProjectLike): string {
-  if (hasProjectPage(project)) return `/projects/${project.id}`;
-  return project.data.url ?? "/projects";
+/** Every published project has a detail page, even with only a summary. */
+export function projectHref(project: Pick<ProjectLike, "id">): string {
+  return `/projects/${project.id}`;
 }
 
 export function isExternalHref(href: string): boolean {
@@ -47,7 +41,8 @@ export function orderProjects<T extends ProjectLike>(projects: readonly T[]): { 
 /** The chips to show: the board's tags, in its order, that at least one project uses. */
 export function projectFilterTags(projects: readonly ProjectLike[]): string[] {
   const used = new Set(projects.flatMap((p) => p.data.tags));
-  return PROJECT_TAG_ORDER.filter((tag) => used.has(tag));
+  const ordered = PROJECT_TAG_ORDER.filter((tag) => used.delete(tag));
+  return [...ordered, ...[...used].sort()];
 }
 
 export function matchesProjectTag(tags: readonly string[], tag: string | null): boolean {
