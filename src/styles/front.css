@@ -99,7 +99,8 @@
 @media (max-width: 759px) {
   .moon {
     left: calc(100% - 24px - (1 - var(--moon-f, 0)) * min(34%, 100% - 256px));
-    top: calc(186px - 48px * var(--moon-s, 0));
+    /* Keep the lunar arc in the space beside the name, above the rotating intro. */
+    top: calc(127px - 21px * var(--moon-s, 0));
   }
 }
 @media (min-width: 460px) and (max-width: 759px) {
@@ -310,7 +311,10 @@
   background: transparent;
   cursor: pointer;
 }
+/* Only painted blocks sit above the transparent parts of the plant button. */
 .mcol span {
+  position: relative;
+  z-index: 1;
   display: block;
   height: var(--b);
   border-radius: 2px;
@@ -426,11 +430,27 @@
   margin: 0;
 }
 .bubble .hint {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
   margin: 4px 0 0;
   font-family: var(--body);
   font-style: normal;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* The hint's button covers the quote and the pointer as one target. */
+.bubble .hint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.bubble .hint:hover {
+  text-decoration: underline;
 }
 
 /* the axis band under the chart */
@@ -531,8 +551,7 @@
   border-radius: 12px;
   box-shadow: 0 10px 30px -18px var(--panel-shadow);
 }
-.peek[hidden],
-.pkscrim[hidden] {
+.peek[hidden] {
   display: none;
 }
 .pkhd {
@@ -637,9 +656,6 @@
   padding: 10px 0;
   color: var(--accent);
 }
-.pkscrim {
-  display: none;
-}
 @media (max-width: 640px) {
   .pkhd h3 {
     font-size: 22px;
@@ -662,22 +678,20 @@
   display: none;
 }
 @media (max-width: 759px) {
-  .pkscrim.as-sheet:not([hidden]) {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 65;
-    padding: 0;
-    border: 0;
+  html:has(.peek.as-sheet[open]) {
+    overflow: hidden;
+  }
+  .peek.as-sheet::backdrop {
     background: var(--sheet-scrim);
   }
-  .peek.as-sheet:not([hidden]) {
+  .peek.as-sheet[open] {
     display: block;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 66;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border: 0;
+    overscroll-behavior: contain;
     max-height: 64vh;
     margin: 0;
     overflow: auto;

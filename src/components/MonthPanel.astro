@@ -9,21 +9,14 @@ interface Props {
   options: readonly { value: string; label: string }[];
 }
 const { variant, options } = Astro.props;
+const Panel = variant === "as-sheet" ? "dialog" : "div";
 const suffix = variant === "as-sheet" ? "-s" : "";
 ---
 
-<button
-  class={`pkscrim ${variant}`}
-  type="button"
-  tabindex="-1"
-  aria-label="Close"
-  hidden
-  data-pk-close
-></button>
-<div
+<Panel
   class={`peek ${variant}`}
   id={`peek${suffix}`}
-  role="region"
+  role={variant === "as-sheet" ? undefined : "region"}
   aria-labelledby={`pkh${suffix}`}
   hidden
   data-peek={variant}
@@ -59,4 +52,4 @@ const suffix = variant === "as-sheet" ? "-s" : "";
       Full timeline →
     </a>
   </div>
-</div>
+</Panel>

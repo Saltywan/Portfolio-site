@@ -79,7 +79,9 @@ if (dialog && input && list && hint && none && noneQuery && count) {
     return link;
   };
 
+  let revision = 0;
   const render = async (): Promise<void> => {
+    const request = ++revision;
     const query = input.value.trim();
     list.replaceChildren();
     flat = [];
@@ -99,7 +101,7 @@ if (dialog && input && list && hint && none && noneQuery && count) {
       count.textContent = "Search is not available right now.";
       return;
     }
-    if (input.value.trim() !== query) return; // a newer keystroke won
+    if (request !== revision) return; // a newer keystroke won
     const result = search(index, query, { perGroup: 4, expanded });
     flat = result.flat;
     for (const group of result.groups) {
@@ -167,11 +169,11 @@ if (dialog && input && list && hint && none && noneQuery && count) {
     if (event.target === dialog) close(); // click on the backdrop
   });
 
-  let timer = 0;
+  let pending = Promise.resolve();
   input.addEventListener("input", () => {
     expanded.clear();
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => void render(), 60);
+    // Clear stale options synchronously. Enter waits for the current index lookup.
+    pending = render();
   });
   input.addEventListener("keydown", (event) => {
     // A search-type field would use the first Escape to clear its text; Escape closes instead.
@@ -181,13 +183,15 @@ if (dialog && input && list && hint && none && noneQuery && count) {
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       select(active + (event.key === "ArrowDown" ? 1 : -1));
-    } else if (event.key === "Enter") {
-      const hit = flat[active];
-      if (hit) {
-        event.preventDefault();
+    } else if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault();
+      const request = revision;
+      void pending.then(() => {
+        const hit = flat[active];
+        if (!hit || !dialog.open || request !== revision) return;
         close(false);
         window.location.assign(hit.href);
-      }
+      });
     }
   });
 }

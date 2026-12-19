@@ -16,10 +16,12 @@ if (button && bubble && text) {
     if (fact) text.textContent = fact;
   };
   show();
-  button.addEventListener("click", () => {
+  const next = (): void => {
     index += 1;
     show();
-  });
+  };
+  button.addEventListener("click", next);
+  bubble.querySelector("[data-next-fact]")?.addEventListener("click", next);
 }
 
 export {};

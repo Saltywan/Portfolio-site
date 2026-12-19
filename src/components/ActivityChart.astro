@@ -70,7 +70,9 @@ const summary =
       </button>
       <div class="bubble" aria-live="polite" data-facts={JSON.stringify(facts)}>
         <p data-fact>{facts[0]}</p>
-        <p class="hint needs-js">Click me for another</p>
+        <button type="button" class="hint needs-js" data-next-fact>
+          Click me for another
+        </button>
       </div>
     </div>
   </div>

@@ -42,9 +42,8 @@ if (chart && opener && acts && panels.length) {
     const active = panelFor();
     for (const panel of panels) {
       const show = current !== null && panel === active;
+      if (!show && panel instanceof HTMLDialogElement && panel.open) panel.close();
       panel.hidden = !show;
-      const scrim = panel.previousElementSibling;
-      if (scrim instanceof HTMLElement && scrim.matches(".pkscrim")) scrim.hidden = !show;
     }
     acts.classList.toggle("has-pick", current !== null);
     for (const col of acts.querySelectorAll<HTMLElement>("[data-month]")) {
@@ -86,6 +85,7 @@ if (chart && opener && acts && panels.length) {
         return link;
       }),
     );
+    if (active instanceof HTMLDialogElement && !active.open) active.showModal();
   };
 
   const pick = (month: string | null): void => {
@@ -96,7 +96,7 @@ if (chart && opener && acts && panels.length) {
 
   const close = (): void => {
     pick(null);
-    opener.focus();
+    opener.focus({ preventScroll: true });
   };
 
   const focusSelect = (): void => {
@@ -114,9 +114,21 @@ if (chart && opener && acts && panels.length) {
   acts.addEventListener("click", (event) => {
     const col = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-month]") : null;
     const month = col?.dataset["month"];
-    if (month) pick(current === month ? null : month);
+    if (!month) return;
+    if (current === month) return close();
+    pick(month);
+    focusSelect();
   });
   for (const panel of panels) {
+    if (panel instanceof HTMLDialogElement) {
+      panel.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        close();
+      });
+      panel.addEventListener("click", (event) => {
+        if (event.target === panel && event.clientY < panel.getBoundingClientRect().top) close();
+      });
+    }
     panel.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -137,7 +149,10 @@ if (chart && opener && acts && panels.length) {
   for (const button of document.querySelectorAll<HTMLElement>("[data-pk-close]")) {
     button.addEventListener("click", close);
   }
-  sheet.addEventListener("change", render);
+  sheet.addEventListener("change", () => {
+    render();
+    if (current) focusSelect();
+  });
 
   // Coming back (for example from the Timeline): reopen the saved month at the same scroll.
   try {
@@ -149,6 +164,7 @@ if (chart && opener && acts && panels.length) {
       current = saved.month;
       render();
       window.scrollTo(0, saved.y ?? 0);
+      if (sheet.matches) focusSelect();
     }
   } catch {
     // Nothing saved.
