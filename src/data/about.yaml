@@ -1,0 +1,32 @@
+# The About page (/about), in the owner's own words. One entry (id: about), loaded as the
+# "about" collection. The opening line, "Right now", "Into" and the contact links come from
+# site.yaml (about.blurb, about.facts, email, elsewhere), so they are written once.
+# Text in [square brackets] is a placeholder until the owner writes it.
+# Personal details are the owner's call: never add a birthday or phone number (AGENTS.md).
+- id: about
+  # Paragraphs after the opening line (site.yaml about.blurb).
+  intro:
+    - I'm shy and don't really approach people first, so feel free to say hi.
+    - "[A few more lines from you.]"
+
+  story:
+    heading: "[A heading in your words]"
+    paragraphs:
+      - "[How you got into computers, AI or security. As long or short as you like.]"
+      - "[Another paragraph if there is more to say.]"
+
+  # Shown next to the event photo.
+  event:
+    heading: "[Another heading]"
+    paragraphs:
+      - "[Competitions, camps, the people and places you remember.]"
+    photo:
+      label: "[Hackathon or event photo]"
+
+  outside:
+    heading: "[Outside of computers]"
+    paragraphs:
+      - "[Whatever you do when you are not doing this.]"
+    photo:
+      label: "[Big photo: mountains or a trip]"
+      caption: "[Where, and roughly when]"
