@@ -1,0 +1,160 @@
+---
+// Projects: every published project as a card, featured first, then the Backlog.
+import { getCollection } from "astro:content";
+import ProjectCard from "../components/ProjectCard.astro";
+import Page from "../layouts/Page.astro";
+import { orderProjects, projectFilterTags } from "../lib/projects";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const projects = filterPublished(await getCollection("projects"), { showDrafts });
+const { main, backlog } = orderProjects(projects);
+const tags = projectFilterTags(projects);
+
+const art = {
+  left: [
+    { art: "saturn", top: 70 },
+    { art: "jupiter", top: 1450 },
+    { art: "moon", top: 2350 },
+  ],
+  right: [
+    { art: "comet", top: 340 },
+    { art: "eclipse", top: 1850 },
+    { art: "eclipse_moon", top: 2500 },
+  ],
+  mid: [
+    { art: "orion_xl", top: 480, side: "left" as const, width: 780 },
+    { art: "m51_xl", top: 1120, side: "right" as const, width: 720 },
+  ],
+};
+---
+
+<Page
+  title="Projects"
+  description="Things I've built: hobby projects, hackathon entries and the odd experiment."
+  sky="projects"
+  current="projects"
+  art={art}
+>
+  <div class="pfilters needs-js" role="group" aria-label="Filter projects by tag" data-project-filters>
+    {tags.map((tag) => (
+      <button class="fchip" type="button" aria-pressed="false" data-project-tag={tag}>
+        {tag}
+      </button>
+    ))}
+    <button class="fclear" type="button" data-project-clear hidden>
+      Clear
+    </button>
+  </div>
+  <p class="sr-only" aria-live="polite" data-project-count></p>
+  <p class="fempty" data-project-empty hidden>
+    Nothing matches all of these tags.{" "}
+    <button class="fclear" type="button" data-project-clear>
+      Clear filters
+    </button>
+  </p>
+
+  <section class="pgrid" aria-label="Projects" data-project-list>
+    {main.map((project) => (
+      <ProjectCard project={project} />
+    ))}
+  </section>
+
+  {backlog.length > 0 && (
+    <section class="backlog" aria-labelledby="backlog-h" data-project-backlog>
+      <h2 id="backlog-h">Backlog</h2>
+      <p class="t2 bsub">Old, broken or abandoned</p>
+      <div class="pgrid">
+        {backlog.map((project) => (
+          <ProjectCard project={project} level={3} />
+        ))}
+      </div>
+    </section>
+  )}
+</Page>
+
+<script>
+  import "../scripts/projects-filter";
+</script>
+
+<style>
+  .pfilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .fchip {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--muted);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fchip:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .fchip[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .fclear {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fclear:hover {
+    text-decoration: underline;
+  }
+  .fempty {
+    margin: 0 0 32px;
+    padding: 20px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 17px;
+    color: var(--muted);
+  }
+  .pgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: 40px 32px;
+  }
+  @media (min-width: 600px) and (max-width: 900px) {
+    .pgrid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .backlog {
+    margin-top: 80px;
+  }
+  .backlog h2 {
+    margin: 0;
+    font-size: clamp(32px, 3.8vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+  .bsub {
+    margin: 4px 0 20px;
+  }
+
+  /* The filter script hides cards and sections with the hidden attribute; restate it over display rules. */
+  .pgrid > :global([hidden]),
+  .backlog[hidden],
+  .fclear[hidden],
+  .fempty[hidden] {
+    display: none;
+  }
+</style>
