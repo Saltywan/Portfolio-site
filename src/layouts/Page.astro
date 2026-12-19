@@ -24,6 +24,8 @@ interface Props {
   footer?: "valley" | "sea";
   /** Leave the content column to the page (the Front lays out its own .wrap blocks). */
   bare?: boolean;
+  /** Reading pages: no title in the sky band, and a 660px content column. */
+  reading?: boolean;
 }
 const {
   title,
@@ -35,6 +37,7 @@ const {
   art = {},
   footer = "valley",
   bare = false,
+  reading = false,
 } = Astro.props;
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
 const entry = await getEntry("site", "site");
@@ -68,11 +71,11 @@ const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
     {Astro.slots.has("hero") ? (
       <slot name="hero" />
     ) : (
-      <SkyHeader site={site} title={heading} intro={intro} current={current} />
+      <SkyHeader site={site} title={reading ? undefined : heading} intro={intro} current={current} />
     )}
     <div class="edgebox">
       <EdgeArt left={art.left} right={art.right} mid={art.mid} />
-      <main id="main" class={bare ? undefined : "wrap"}>
+      <main id="main" class:list={[{ wrap: !bare, reading }]}>
         <slot />
       </main>
     </div>

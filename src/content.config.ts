@@ -95,8 +95,13 @@ const projects = defineCollection({
     z.object({
       name: z.string(),
       summary: z.string(),
+      /** Opening line on the project page, when it should differ from the card summary. */
+      lede: z.string().optional(),
       tags: z.array(z.string()).default([]),
       when: z.string().optional(),
+      team: z.string().optional(),
+      /** Timeline entry id of the event this project was made for (links the placing). */
+      timeline: z.string().optional(),
       url: z.url().optional(),
       links: z.array(link).default([]),
       image: image().optional(),

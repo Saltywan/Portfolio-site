@@ -5,7 +5,7 @@ import SiteHeader from "./SiteHeader.astro";
 
 interface Props {
   site: CollectionEntry<"site">["data"];
-  title: string;
+  title?: string | undefined;
   intro?: string | undefined;
   current?: string | undefined;
 }
@@ -27,8 +27,10 @@ const { site, title, intro, current } = Astro.props;
     </svg>
   </div>
   <SiteHeader site={site} current={current} />
-  <div class="wrap intro">
-    <h1>{title}</h1>
-    {intro && <p class="t2">{intro}</p>}
-  </div>
+  {title && (
+    <div class="wrap intro">
+      <h1>{title}</h1>
+      {intro && <p class="t2">{intro}</p>}
+    </div>
+  )}
 </div>

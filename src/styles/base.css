@@ -526,6 +526,78 @@ html:not(.js) .needs-js {
   mask-image: url("/art/saturn.webp");
   aspect-ratio: 640 / 482;
 }
+.m-branchbird {
+  mask-image: url("/art/branchbird.webp");
+  aspect-ratio: 460 / 664;
+}
+.m-comet {
+  mask-image: url("/art/comet.webp");
+  aspect-ratio: 460 / 694;
+}
+.m-comet2 {
+  mask-image: url("/art/comet2.webp");
+  aspect-ratio: 460 / 644;
+}
+.m-crane_xl {
+  mask-image: url("/art/crane_xl.webp");
+  aspect-ratio: 1000 / 641;
+}
+.m-eclipse {
+  mask-image: url("/art/eclipse.webp");
+  aspect-ratio: 640 / 478;
+}
+.m-eclipse_moon {
+  mask-image: url("/art/eclipse_moon.webp");
+  aspect-ratio: 520 / 612;
+}
+.m-fern_xl {
+  mask-image: url("/art/fern_xl.webp");
+  aspect-ratio: 900 / 1271;
+}
+.m-flyer {
+  mask-image: url("/art/flyer.webp");
+  aspect-ratio: 420 / 295;
+}
+.m-geese {
+  mask-image: url("/art/geese.webp");
+  aspect-ratio: 520 / 363;
+}
+.m-geese2 {
+  mask-image: url("/art/geese2.webp");
+  aspect-ratio: 460 / 270;
+}
+.m-jelly_o {
+  mask-image: url("/art/jelly_o.webp");
+  aspect-ratio: 460 / 642;
+}
+.m-jelly_xl {
+  mask-image: url("/art/jelly_xl.webp");
+  aspect-ratio: 1000 / 1451;
+}
+.m-jupiter {
+  mask-image: url("/art/jupiter.webp");
+  aspect-ratio: 520 / 503;
+}
+.m-m51_xl {
+  mask-image: url("/art/m51_xl.webp");
+  aspect-ratio: 900 / 736;
+}
+.m-moon {
+  mask-image: url("/art/moon.webp");
+  aspect-ratio: 620 / 582;
+}
+.m-swdance {
+  mask-image: url("/art/swdance.webp");
+  aspect-ratio: 620 / 308;
+}
+.m-weed1_xl {
+  mask-image: url("/art/weed1_xl.webp");
+  aspect-ratio: 900 / 730;
+}
+.m-wisteria {
+  mask-image: url("/art/wisteria.webp");
+  aspect-ratio: 460 / 989;
+}
 .art.flip {
   transform: scaleX(-1);
 }
@@ -1019,4 +1091,8 @@ main.wrap {
     height: 80%;
     background: linear-gradient(to bottom, transparent, var(--sea-shade-phone) 45%);
   }
+}
+
+main.wrap.reading {
+  max-width: 660px;
 }

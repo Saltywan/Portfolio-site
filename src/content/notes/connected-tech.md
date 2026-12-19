@@ -5,7 +5,7 @@ role: Data Scientist Intern
 start: "2023-04"
 end: "2023-07"
 date: 2023-07-31
-tags: [Work, AI]
+tags: [Work]
 logo: CT
 summary: "Object detection and OCR with OpenCV and YOLO."
 ---

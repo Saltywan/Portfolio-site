@@ -109,3 +109,216 @@
   --muted: #c3d0da;
   --rule: #ffffff33;
 }
+
+/* Projects, Toolbox, About, Journal and reading pages (posts, notes, project pages).
+   Board class names: s-jank is s-toolbox, s-ranting is s-journal. */
+.t-light .s-projects {
+  --bg0: #dceef8;
+  --art: #b9d2e0;
+}
+.t-light .s-projects .band {
+  --sky2: #8ec6e8;
+  --sky: #d6ecf7;
+  --far: #a9d0e6;
+  --mid: #77aecd;
+  --near: #3c7394;
+  --fore: #17394d;
+  --cloud: #ffffff;
+  --accent: #174f73;
+  --stars: 0;
+  --text: #13262f;
+  --muted: #3f5462;
+  --rule: #00000022;
+}
+.t-dark .s-projects {
+  --bg0: #12242f;
+  --art: #25394a;
+}
+.t-dark .s-projects .band {
+  --sky2: #0e1f2e;
+  --sky: #16293a;
+  --far: #223f54;
+  --mid: #1b3446;
+  --near: #142938;
+  --fore: #0b1720;
+  --cloud: #2a4256;
+  --accent: #8ccbee;
+  --stars: 0.4;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+.t-light .s-toolbox {
+  --bg0: #f7e7f1;
+  --art: #cdbbdd;
+}
+.t-light .s-toolbox .band {
+  --sky2: #c9a8e8;
+  --sky: #ffb59e;
+  --far: #c387c9;
+  --mid: #9463b4;
+  --near: #5c4495;
+  --fore: #2a1f5c;
+  --cloud: #ffe3dc;
+  --accent: #4a2a7a;
+  --stars: 0;
+  --text: #13262f;
+  --muted: #3f5462;
+  --rule: #00000022;
+}
+.t-dark .s-toolbox {
+  --bg0: #251a35;
+  --art: #3a2f52;
+}
+.t-dark .s-toolbox .band {
+  --sky2: #2a1b4f;
+  --sky: #6b3a6e;
+  --far: #4a2e66;
+  --mid: #38245a;
+  --near: #261a47;
+  --fore: #140f2c;
+  --cloud: #7a4f80;
+  --accent: #e8b8f0;
+  --stars: 0;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+.t-light .s-about {
+  --bg0: #e5e2f3;
+  --art: #bfc0dd;
+}
+.t-light .s-about .band {
+  --sky2: #2a2f5e;
+  --sky: #6a4e7e;
+  --far: #3e4670;
+  --mid: #2c3a5c;
+  --near: #1c2b46;
+  --fore: #0f1b2e;
+  --cloud: #4f4a74;
+  --accent: #b9ddf4;
+  --stars: 0.9;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+.t-dark .s-about {
+  --bg0: #141c35;
+  --art: #2c3656;
+}
+.t-dark .s-about .band {
+  --sky2: #0b1530;
+  --sky: #16264a;
+  --far: #1e3254;
+  --mid: #172843;
+  --near: #111f35;
+  --fore: #0a1522;
+  --cloud: #2c3a5c;
+  --accent: #8ccbee;
+  --stars: 1;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+.t-light .s-journal {
+  --bg0: #dae1e7;
+  --art: #b5c2cc;
+}
+.t-light .s-journal .band {
+  --sky2: #36424e;
+  --sky: #56636f;
+  --far: #46525d;
+  --mid: #36424c;
+  --near: #28333c;
+  --fore: #151d24;
+  --cloud: #6a7783;
+  --accent: #bfe0f5;
+  --stars: 0;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+.t-dark .s-journal {
+  --bg0: #1a2229;
+  --art: #2d3a45;
+}
+.t-dark .s-journal .band {
+  --sky2: #1a222b;
+  --sky: #2a3541;
+  --far: #2e3944;
+  --mid: #232d37;
+  --near: #18212a;
+  --fore: #0d1319;
+  --cloud: #3d4955;
+  --accent: #8ccbee;
+  --stars: 0;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+.t-light .s-note {
+  --bg0: #e4eaef;
+  --art: #bccad4;
+}
+.t-light .s-note .band {
+  --sky2: #b8c6d0;
+  --sky: #d5dfe5;
+  --far: #a9b8c4;
+  --mid: #83949f;
+  --near: #566772;
+  --fore: #28363f;
+  --cloud: #eef2f5;
+  --accent: #174f73;
+  --stars: 0;
+  --text: #13262f;
+  --muted: #3f5462;
+  --rule: #00000022;
+}
+.t-dark .s-note {
+  --bg0: #16212a;
+  --art: #2b3945;
+}
+.t-dark .s-note .band {
+  --sky2: #18232d;
+  --sky: #253340;
+  --far: #2e3d4a;
+  --mid: #24323e;
+  --near: #1a2630;
+  --fore: #0e161d;
+  --cloud: #36444f;
+  --accent: #8ccbee;
+  --stars: 0;
+  --text: #eef3f7;
+  --muted: #c3d0da;
+  --rule: #ffffff33;
+}
+/* About and Journal: night and overcast skies, with their own footers in light mode */
+.t-light .s-about .band,
+.t-light .s-journal .band {
+  --ptint: var(--far);
+}
+.s-about .ssky,
+.s-journal .ssky {
+  filter: brightness(1.4);
+}
+.t-light .s-about .hfade,
+.t-light .s-journal .hfade {
+  display: none;
+}
+.t-light .s-about .ftr.band {
+  --sky2: #c9c8ea;
+  --sky: #e9ddf2;
+  --stars: 0;
+}
+.t-light .s-journal .ftr.band {
+  --sky2: #bfc9d3;
+  --sky: #e1e7ec;
+}
+.t-light .s-about .ftr.band,
+.t-light .s-journal .ftr.band {
+  --ptint: color-mix(in srgb, var(--far) 55%, #fff);
+}
+.t-light .s-about .ftr .ssky,
+.t-light .s-journal .ftr .ssky {
+  filter: none;
+}

@@ -1,0 +1,329 @@
+/* Reading pages (posts, notes, project pages): the 660px column and its prose.
+   Ported from the Post, Note and Project boards. */
+
+.back {
+  display: inline-block;
+  padding: 12px 0;
+  font-size: 16px;
+}
+.phead h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.15;
+}
+.pmeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+.pref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tile) 70%, transparent);
+  font-size: 15px;
+  color: var(--muted);
+}
+.pref a {
+  font-weight: 600;
+}
+.lede {
+  margin: 20px 0 24px;
+  font-size: 20px;
+  line-height: 1.55;
+}
+.pevent {
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+.ph {
+  font-style: italic;
+  color: var(--muted);
+}
+.shot2 {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 32px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 16px;
+  font-style: italic;
+  text-align: center;
+}
+.gal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 8px 0 28px;
+}
+.gal .shot2 {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .gal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* prose (rendered Markdown) */
+.prose {
+  font-size: 18px;
+  line-height: 1.65;
+}
+.prose h2 {
+  position: relative;
+  margin: 36px 0 10px;
+  font-size: 24px;
+  scroll-margin-top: 72px;
+}
+.prose p {
+  margin: 0 0 16px;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+.prose code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--tile);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+}
+.prose pre {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--tile);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+.prose blockquote {
+  margin: 0 0 20px;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.prose figure {
+  margin: 8px 0 24px;
+}
+.prose figcaption {
+  padding-top: 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+@media (max-width: 640px) {
+  .prose pre {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 14px 16px;
+    border-radius: 0;
+    font-size: 14px;
+  }
+}
+.hlink {
+  margin-left: 8px;
+  padding: 0 4px;
+  font-family: var(--body);
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+}
+.prose .hlink {
+  text-decoration: none;
+}
+.prose h2:hover .hlink,
+.hlink:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .hlink {
+    opacity: 0.55;
+  }
+}
+
+/* code block with a copy button (src/scripts/copy.ts) */
+.codebox {
+  position: relative;
+}
+.codebox .copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.codebox .copy:hover {
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .codebox .copy {
+    right: 0;
+  }
+}
+
+/* folded contents list for long posts */
+.toc {
+  margin: 24px 0 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tile) 65%, transparent);
+}
+.toc summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+.toc summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s;
+}
+.toc[open] summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.toc summary span {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--muted);
+}
+.toc ol {
+  margin: 0;
+  padding: 0 14px 10px 36px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.toc li a {
+  display: block;
+  padding: 8px 0;
+  color: var(--text);
+}
+.toc li a:hover,
+.toc li a[aria-current="true"] {
+  color: var(--accent);
+}
+
+/* end-of-page blocks */
+.endref {
+  margin: 36px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.endref p {
+  margin: 0;
+}
+.endref .k {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.endref a {
+  font-size: 18px;
+  font-weight: 600;
+}
+.jback {
+  margin: 40px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.jback h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.jback a {
+  display: inline-block;
+  padding: 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.jback p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.plinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 17px;
+}
+.plinks a,
+.plinks span {
+  display: inline-block;
+  padding: 12px 0;
+}
+.plinks .go {
+  margin-left: 0.2em;
+  font-size: 0.8em;
+}
+.lede + .plinks {
+  margin: -8px 0 24px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc summary::after {
+    transition: none;
+  }
+}
