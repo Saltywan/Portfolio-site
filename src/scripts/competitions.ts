@@ -9,6 +9,20 @@ if (section) {
   const DY = ["6px", "0px", "10px", "2px", "8px", "0px"];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const previous = section.querySelector<HTMLButtonElement>('[data-cscroll="-1"]');
+  const next = section.querySelector<HTMLButtonElement>('[data-cscroll="1"]');
+  function updateArrows(): void {
+    if (!fan || !previous || !next) return;
+    const limit = fan.scrollWidth - fan.clientWidth;
+    previous.disabled = fan.scrollLeft <= 1;
+    next.disabled = fan.scrollLeft >= limit - 1;
+    fan.toggleAttribute("data-end", next.disabled);
+    if (previous.parentElement) previous.parentElement.hidden = limit <= 1;
+  }
+  fan?.addEventListener("scroll", updateArrows, { passive: true });
+  window.addEventListener("resize", updateArrows);
+  updateArrows();
+
   const order = (container: HTMLElement | null, by: "featured" | "date"): void => {
     if (!container) return;
     const items = [...container.children].filter((el): el is HTMLElement => el instanceof HTMLElement);
@@ -35,6 +49,9 @@ if (section) {
       }
       order(fan, by);
       order(list, by);
+      // Replace any in-flight arrow scroll, including its remaining momentum.
+      fan?.scrollTo({ left: 0, behavior: reduced.matches ? "instant" : "smooth" });
+      updateArrows();
     });
   }
 

@@ -83,3 +83,25 @@ test("theme feedback reaches the top of Home", async ({ page }) => {
   await expect(button.locator("[data-mode-label]")).toHaveText("Light mode");
   await expect(bubble).toHaveCSS("background-color", initial);
 });
+
+test("Competitions precedes Projects in the page, rail and section menu", async ({ page }) => {
+  await page.goto("/#competitions");
+  await expect(page.locator("#work + #competitions + #projects")).toHaveCount(1);
+  for (const menu of ["[data-srail]", "[data-secbar]"]) {
+    await expect(page.locator(menu + ' [href="#competitions"] + [href="#projects"]')).toHaveCount(1);
+  }
+  await expect(page.locator("[data-cfan] svg")).toHaveCount(6);
+  if ((page.viewportSize()?.width ?? 0) < 760) {
+    await page.locator("[data-secbtn]").click();
+    await expect(page.locator("#seclist")).toBeVisible();
+    await page.locator("[data-clist] .job").first().focus();
+    await expect(page.locator("#seclist")).toBeHidden();
+    const prev = page.locator('[data-cscroll="-1"]');
+    const next = page.locator('[data-cscroll="1"]');
+    await expect(prev).toBeDisabled();
+    await next.click();
+    await expect(prev).toBeEnabled();
+    await page.locator('[data-csort="date"]').click();
+    await expect(prev).toBeDisabled();
+  }
+});

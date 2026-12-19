@@ -4,6 +4,8 @@
 import { projectHref } from "../lib/projects";
 import { getCollection, getEntry } from "astro:content";
 import ActivityChart from "../components/ActivityChart.astro";
+import EntryArt from "../components/EntryArt.astro";
+import EntryScenes from "../components/EntryScenes.astro";
 import FrontHero from "../components/FrontHero.astro";
 import MonthPanel from "../components/MonthPanel.astro";
 import SectionRail from "../components/SectionRail.astro";
@@ -15,7 +17,6 @@ import {
   deriveLatest,
   deriveMedalTone,
   deriveResearch,
-  entryMark,
   formatEntryDate,
   validateTimelineEntries,
   type YearMonth,
@@ -78,8 +79,8 @@ const sections = [
   { id: "about", label: "About" },
   { id: "research", label: "Research" },
   { id: "work", label: "Work" },
-  { id: "projects", label: "Projects" },
   { id: "competitions", label: "Competitions" },
+  { id: "projects", label: "Projects" },
   { id: "toolbox", label: "Toolbox" },
 ];
 const art = {
@@ -104,6 +105,7 @@ const art = {
 <Page title={site.name} description={site.description} sky="home" footer="sea" bare art={art}>
   <Fragment slot="top">
     <MonthPanel variant="as-sheet" options={options} />
+    <EntryScenes />
     <SectionRail sections={sections} />
   </Fragment>
   <FrontHero slot="hero" site={site}>
@@ -118,8 +120,8 @@ const art = {
       {latest.map((e) => (
         <a class="job mid" href={`/timeline#${e.id}`}>
           <span class="when2">{formatEntryDate(e.date)}</span>
-          <span class="logo" role="img" aria-label={`${e.host ?? entryMark(e, site.hosts)} logo placeholder`}>
-            {entryMark(e, site.hosts)}
+          <span class="logo">
+            <EntryArt entry={e} />
           </span>
           <span class="grow">
             <span class="what">
@@ -161,8 +163,8 @@ const art = {
       {research.map((e) => (
         <a class="job" href={`/timeline#${e.id}`}>
           <span class="when2">{formatEntryDate(e.date)}</span>
-          <span class="logo" role="img" aria-label="paper placeholder">
-            PDF
+          <span class="logo">
+            <EntryArt entry={e} />
           </span>
           <div>
             <p class="t1">
@@ -205,6 +207,89 @@ const art = {
       ))}
     </section>
 
+    <section class="sec" id="competitions" data-competitions>
+      <div class="head">
+        <h2>Competitions</h2>
+        <a href="/timeline">Full timeline</a>
+      </div>
+      <div class="cfan" id="cstrip" data-cfan>
+        {competitions.map((e, i) => (
+          <a
+            class="fp"
+            tabindex="-1"
+            href={`/timeline#${e.id}`}
+            aria-label={e.competition?.name ?? e.title}
+            title={e.competition?.name ?? e.title}
+            data-k={e.id}
+            data-date={e.date}
+            data-featured={e.competition?.featured ?? 99}
+            style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
+          >
+            <span class="pph">
+              <EntryArt entry={e} />
+            </span>
+            {e.placing && (
+              <span class="tpill">
+                <span class="rank" data-m={medal(e.placing)}>
+                  {e.placing}
+                </span>
+              </span>
+            )}
+            <span class="fcap">{formatEntryDate(e.date)}</span>
+          </a>
+        ))}
+      </div>
+      <div class="competition-tools needs-js">
+        <div class="csort" role="group" aria-label="Sort competitions">
+          <span class="csl">Sort by</span>
+          <button class="chip" type="button" aria-pressed="true" data-csort="featured">
+            Featured
+          </button>
+          <button class="chip" type="button" aria-pressed="false" data-csort="date">
+            Date
+          </button>
+        </div>
+        <div class="cnav">
+          <button class="chip" type="button" aria-label="Previous competitions" data-cscroll="-1">
+            ←
+          </button>
+          <button class="chip" type="button" aria-label="More competitions" data-cscroll="1">
+            →
+          </button>
+        </div>
+      </div>
+      <div class="clist" data-clist>
+        {competitions.map((e) => (
+          <a
+            class="job mid"
+            href={`/timeline#${e.id}`}
+            data-k={e.id}
+            data-date={e.date}
+            data-featured={e.competition?.featured ?? 99}
+          >
+            <span class="when2">{formatEntryDate(e.date)}</span>
+            <span class="logo">
+              <EntryArt entry={e} />
+            </span>
+            <span class="grow">
+              <span class="t1">
+                {e.competition?.name ?? e.title}
+                <span class="go" aria-hidden="true">
+                  →
+                </span>
+              </span>
+              {e.competition?.blurb && <span class="pline">{e.competition.blurb}</span>}
+            </span>
+            {e.placing && (
+              <span class="rank" data-m={medal(e.placing)}>
+                {e.placing}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+
     <section class="sec" id="projects">
       <div class="head">
         <h2>Projects</h2>
@@ -226,90 +311,6 @@ const art = {
       <p class="more">
         <a href="/projects">All projects</a>
       </p>
-    </section>
-
-    <section class="sec" id="competitions" data-competitions>
-      <div class="head">
-        <h2>Competitions</h2>
-        <a href="/timeline">Full timeline</a>
-      </div>
-      <div class="cfan" id="cstrip" data-cfan>
-        {competitions.map((e, i) => (
-          <a
-            class="fp"
-            tabindex="-1"
-            href={`/timeline#${e.id}`}
-            title={e.competition?.name ?? e.title}
-            data-k={e.id}
-            data-date={e.date}
-            data-featured={e.competition?.featured ?? 99}
-            style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
-          >
-            <span class="pph" role="img" aria-label={`Photo placeholder: ${e.competition?.name ?? e.title}`}>
-              [Photo]
-            </span>
-            {e.placing && (
-              <span class="tpill">
-                <span class="rank" data-m={medal(e.placing)}>
-                  {e.placing}
-                </span>
-              </span>
-            )}
-            <span class="fcap">{formatEntryDate(e.date)}</span>
-          </a>
-        ))}
-      </div>
-      <div class="cnav needs-js">
-        <button class="chip" type="button" aria-label="Earlier photos" data-cscroll="-1">
-          ←
-        </button>
-        <button class="chip" type="button" aria-label="More photos" data-cscroll="1">
-          →
-        </button>
-      </div>
-      <div class="csort needs-js" role="group" aria-label="Sort competitions">
-        <span class="csl">Sort by</span>
-        <button class="chip" type="button" aria-pressed="true" data-csort="featured">
-          Featured
-        </button>
-        <button class="chip" type="button" aria-pressed="false" data-csort="date">
-          Date
-        </button>
-      </div>
-      <div class="clist" data-clist>
-        {competitions.map((e) => (
-          <a
-            class="job mid"
-            href={`/timeline#${e.id}`}
-            data-k={e.id}
-            data-date={e.date}
-            data-featured={e.competition?.featured ?? 99}
-          >
-            <span class="when2">{formatEntryDate(e.date)}</span>
-            <span
-              class="logo"
-              role="img"
-              aria-label={`${e.host ?? entryMark(e, site.hosts)} logo placeholder`}
-            >
-              {entryMark(e, site.hosts)}
-            </span>
-            <span class="grow">
-              <span class="t1">
-                {e.competition?.name ?? e.title}
-                <span class="go" aria-hidden="true">
-                  →
-                </span>
-              </span>
-              {e.competition?.blurb && <span class="pline">{e.competition.blurb}</span>}
-            </span>
-            {e.placing && (
-              <span class="rank" data-m={medal(e.placing)}>
-                {e.placing}
-              </span>
-            )}
-          </a>
-        ))}
-      </div>
     </section>
 
     <section class="sec" id="toolbox">

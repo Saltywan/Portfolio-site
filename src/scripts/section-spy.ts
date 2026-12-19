@@ -51,6 +51,12 @@ bar?.addEventListener("keydown", (event) => {
     button.focus();
   }
 });
+function dismiss(event: Event): void {
+  if (bar?.classList.contains("sec-open") && event.target instanceof Node && !bar.contains(event.target))
+    setOpen(false);
+}
+document.addEventListener("click", dismiss);
+document.addEventListener("focusin", dismiss);
 window.addEventListener("scroll", queue, { passive: true });
 window.addEventListener("resize", queue);
 update();

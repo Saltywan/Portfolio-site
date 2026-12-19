@@ -1055,14 +1055,8 @@
   box-shadow: 0 14px 30px var(--card-shadow-up);
 }
 .pph {
-  display: flex;
+  display: block;
   aspect-ratio: 4 / 3;
-  align-items: center;
-  justify-content: center;
-  background: var(--tile);
-  color: var(--muted);
-  font-style: italic;
-  font-size: 13px;
 }
 .fp .tpill {
   position: absolute;
@@ -1079,13 +1073,19 @@
 .cnav {
   display: none;
 }
+.competition-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
 .csort {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-  margin: 0 0 10px;
 }
 .csl {
   margin-right: 4px;
@@ -1162,11 +1162,20 @@
     justify-content: flex-start;
     mask-image: linear-gradient(90deg, var(--white) 86%, transparent);
   }
-  .cnav {
+  .competition-tools:has(.cnav:not([hidden])) {
+    justify-content: space-between;
+  }
+  .cfan[data-end] {
+    mask-image: none;
+  }
+  .cnav:not([hidden]) {
     display: flex;
     justify-content: flex-end;
     gap: 6px;
-    margin: -6px 0 6px;
+  }
+  .cnav .chip:disabled {
+    opacity: 0.38;
+    cursor: default;
   }
   .cnav .chip {
     min-width: 44px;
@@ -1179,8 +1188,8 @@
     flex-basis: 150px;
     margin-left: -24px;
   }
-  .csort {
-    justify-content: flex-start;
+  .csl {
+    display: none;
   }
   .csort .chip {
     min-height: 44px;
