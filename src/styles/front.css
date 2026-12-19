@@ -1163,94 +1163,8 @@
 }
 
 /* ---------- section rail (wide screens) and section bar (narrower) ---------- */
-.srail {
-  --rail-row-height: 24px;
-  --rail-marker-size: 4px;
-  --rail-active-height: 10px;
-  --rail-marker-inset: 12px;
-  --rail-label-inset: 22px;
-  position: fixed;
-  left: 16px;
-  top: 50%;
-  z-index: 5;
-  display: none;
-  flex-direction: column;
-  align-items: stretch;
-  inline-size: 28px;
-  padding: 1px;
-  overflow: hidden;
-  transform: translateY(-50%);
-  border: 1px solid transparent;
-  border-radius: 9px;
-  transition:
-    inline-size 0.18s ease,
-    opacity 0.16s ease,
-    background-color 0.16s ease,
-    border-color 0.16s ease;
-}
-.srail.rail-off,
 .secbar.rail-off {
   visibility: hidden;
-}
-.srail:is(:hover, :focus-within) {
-  --rail-row-height: 30px;
-  --rail-marker-size: 5px;
-  --rail-active-height: 15px;
-  --rail-marker-inset: 15px;
-  --rail-label-inset: 29px;
-  inline-size: 134px;
-  padding: 4px;
-  border-color: var(--rule);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  box-shadow: 0 3px 12px color-mix(in srgb, var(--text) 7%, transparent);
-}
-.srail .tick {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: var(--rail-row-height);
-  padding: 0 2px 0 var(--rail-label-inset);
-  border-radius: 6px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.srail .tick:hover,
-.srail .tick:focus-visible {
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--text);
-}
-.srail .tick:focus-visible {
-  outline-offset: -2px;
-}
-.srail .tick-bar {
-  position: absolute;
-  left: var(--rail-marker-inset);
-  top: 50%;
-  width: var(--rail-marker-size);
-  height: var(--rail-marker-size);
-  transform: translate(-50%, -50%);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--muted) 80%, var(--bg));
-  transition:
-    height 0.16s ease,
-    background-color 0.16s ease;
-}
-.srail .tick[aria-current="true"] {
-  color: var(--text);
-  font-weight: 700;
-}
-.srail .tick[aria-current="true"] .tick-bar {
-  height: var(--rail-active-height);
-  background: var(--accent);
-}
-.srail .tick-label {
-  opacity: 0;
-  white-space: nowrap;
-  transition: opacity 0.12s ease;
-}
-.srail:is(:hover, :focus-within) .tick-label {
-  opacity: 1;
 }
 /* The current section shows its ink stamp; the open rail shows them all. */
 .tick-stamp {
@@ -1284,11 +1198,6 @@
 }
 .secbar {
   display: none;
-}
-@media (min-width: 1360px) {
-  .srail {
-    display: flex;
-  }
 }
 @media (max-width: 1359px) {
   .secbar {
@@ -1386,9 +1295,6 @@
   }
   .lab,
   .fp,
-  .srail,
-  .srail .tick-bar,
-  .srail .tick-label,
   .secbar,
   .chev {
     transition: none;

@@ -50,9 +50,9 @@ test.describe("timeline", () => {
     await page.goto("/timeline");
   });
 
-  test("a tag filter, its live count and Clear", async ({ page, isMobile }, info) => {
-    if (info.project.name === "phone" || isMobile)
-      await page.getByRole("button", { name: "Filters" }).click();
+  test("a tag filter, its live count and Clear", async ({ page }) => {
+    await expect(page.locator("#tl-tags")).toBeHidden();
+    await page.getByRole("button", { name: "Filters" }).click();
     await page.locator('.chip[data-filter-tag="Cybersecurity"]').click();
     await expect(page.locator("[data-filter-count]")).toHaveText("7 entries tagged Cybersecurity");
     await expect(page.locator(".trow:visible")).toHaveCount(7);

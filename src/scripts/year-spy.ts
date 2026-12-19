@@ -9,6 +9,7 @@ const header = document.querySelector<HTMLElement>(".hdr");
 const footer = document.querySelector<HTMLElement>("footer");
 
 let queued = false;
+let lastYear: string | undefined;
 
 function update(): void {
   queued = false;
@@ -16,7 +17,10 @@ function update(): void {
   const barRect = yjump && yjump.offsetParent !== null ? yjump.getBoundingClientRect() : null;
   const stuck = barRect !== null && barRect.top <= 60 && window.scrollY > 0;
   yjump?.setAttribute("data-stuck", String(stuck));
-  const line = (stuck && barRect ? barRect.bottom : 0) + 24;
+  const dock = document.body.classList.contains("has-dock") ? 57 : 0;
+  // During the dock transition the bar is still moving after the final scroll event.
+  // Use its destination so a jump immediately marks the right year.
+  const line = dock + (stuck && barRect ? barRect.height : 0) + 24;
 
   let current = list[0]?.dataset["year"];
   if (window.scrollY > 1) {
@@ -27,13 +31,23 @@ function update(): void {
   if (list.length && window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
     current = list[list.length - 1]?.dataset["year"];
   }
-  for (const link of links) {
-    link.setAttribute("aria-current", String(link.dataset["yearLink"] === current));
+  if (current !== lastYear) {
+    lastYear = current;
+    for (const link of links) {
+      const active = link.dataset["yearLink"] === current;
+      link.setAttribute("aria-current", String(active));
+      if (active && yjump?.contains(link) && barRect) {
+        const rect = link.getBoundingClientRect();
+        if (rect.left < barRect.left || rect.right > barRect.right) {
+          yjump.scrollLeft += rect.left - barRect.left - (barRect.width - rect.width) / 2;
+        }
+      }
+    }
   }
 
   if (rail) {
-    const headerGone = header ? header.getBoundingClientRect().bottom < window.innerHeight * 0.35 : true;
-    const footerIn = footer ? footer.getBoundingClientRect().top < window.innerHeight * 0.75 : false;
+    const headerGone = header ? header.getBoundingClientRect().bottom < 0 : true;
+    const footerIn = footer ? footer.getBoundingClientRect().top < window.innerHeight * 0.6 : false;
     rail.classList.toggle("rail-off", !headerGone || footerIn || list.length === 0);
   }
 }

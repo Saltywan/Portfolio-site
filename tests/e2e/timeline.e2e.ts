@@ -1,0 +1,76 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("All of a year from Home clears a saved filter, including partially hidden years", async ({ page }) => {
+  await page.goto("/timeline");
+  await page.locator("[data-filters-toggle]").click();
+  await page.locator('#tl-tags [data-filter-tag="Work"]').click();
+  await expect(page.locator("#y2022")).toBeHidden();
+  await page.goto("/");
+  await page.locator("[data-pk-open]").click();
+  await page.locator("[data-pk-select]:visible").selectOption("2022-06");
+  await page.locator("[data-pk-year]:visible").click();
+  await expect(page).toHaveURL(/timeline#y2022$/);
+  await expect(page.locator("#y2022 h2")).toBeInViewport();
+  await expect(page.locator("[data-filters-toggle]")).toHaveText("Filters");
+  await page.locator("[data-filters-toggle]").click();
+  await page.locator('#tl-tags [data-filter-tag="Work"]').click();
+  await page.goto("/timeline?source=test#y2025");
+  await expect(page.locator("#y2025 .trow[hidden]")).toHaveCount(0);
+});
+
+test("rail and year pills track scrolling and leave room on upward jumps", async ({ page }, info) => {
+  await page.goto("/timeline");
+  const rail = page.locator("[data-rail]");
+  const phone = info.project.name === "phone";
+  const nav = phone ? page.locator("[data-yjump]") : rail;
+  await expect(rail).toBeHidden();
+  await page.locator("#y2024").evaluate((el) => el.scrollIntoView());
+  await expect(nav.locator('[aria-current="true"]')).toHaveText("2024");
+  if (!phone) {
+    await expect(rail).toHaveCSS("left", "16px");
+    await expect(nav.locator('[aria-current="true"] .tick-label')).toHaveCSS("opacity", "1");
+    await rail.hover();
+    await expect(rail.locator('[href="#top"] .tick-label')).toHaveCSS("opacity", "1");
+  }
+  await nav.locator('[data-year-link="2025"]').click();
+  await expect(nav.locator('[aria-current="true"]')).toHaveText("2025");
+  await expect(page.locator("body")).toHaveClass(/has-dock/);
+  const y = await page.locator("#y2025 h2").evaluate((el) => el.getBoundingClientRect().top);
+  expect(y).toBeGreaterThan(phone ? 114 : 57);
+  await nav.locator('[data-year-link="2023"]').click();
+  await expect(nav.locator('[aria-current="true"]')).toHaveText("2023");
+});
+
+test("Year in review is shareable, months first, and links to the full entry", async ({ page }) => {
+  await page.goto("/timeline");
+  await page.locator('[data-view="review"]').click();
+  await page.locator('[data-review-link="2024"]').click();
+  await expect(page).toHaveURL(/timeline\?view=review&year=2024$/);
+  await page.reload();
+  const year = page.locator('[data-review-year="2024"]');
+  await expect(year).toBeVisible();
+  await expect(page.locator("[data-chronology]")).toBeHidden();
+  await expect(year.locator("h3").first()).toHaveText("June");
+  await expect(year.locator("h3").last()).toHaveText("Highlights");
+  const august = year.locator(".month").filter({ hasText: "August" });
+  await expect(august.locator("a")).toHaveCount(6);
+  const link = august.locator("a").first();
+  const href = await link.getAttribute("href");
+  await link.click();
+  await expect(page).toHaveURL(new URL(href ?? "", page.url()).href);
+  await expect(page.locator(".trow.hit")).toBeInViewport();
+  await page.goBack();
+  await expect(year).toBeVisible();
+  await page.locator('[data-view="list"]').click();
+  await expect(page.locator("[data-chronology]")).toBeVisible();
+  await page.goBack();
+  await expect(year).toBeVisible();
+});
+
+test("year review is accessible in the dark theme", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("wan-theme", "dark"));
+  await page.goto("/timeline?view=review&year=2024");
+  const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
+});

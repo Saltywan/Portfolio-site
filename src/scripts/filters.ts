@@ -95,6 +95,14 @@ function setState(next: TimelineFilterState): void {
 }
 
 function land(hash: string, smooth: boolean): void {
+  const year = sections.find((section) => hash === `#${section.id}`);
+  if (year) {
+    // Incoming "All of ..." links show a complete year. In-page rail jumps keep the filter.
+    if (year.hidden) setState(EMPTY_TIMELINE_FILTER);
+    for (const other of document.querySelectorAll(".trow.hit")) other.classList.remove("hit");
+    year.scrollIntoView({ block: "start" });
+    return;
+  }
   const result = resolveFilterForHash(entries, state, hash);
   if (!result.targetEntry) return;
   if (result.clearedFilter) setState(result.filter);
@@ -106,13 +114,24 @@ function land(hash: string, smooth: boolean): void {
   row.scrollIntoView({ block: "start", behavior: smooth && !reduce ? "smooth" : "auto" });
 }
 
-// Hash first, then the saved filter (land() clears the filter if it would hide the target).
+// A fresh year link takes precedence even when only some of its entries would be hidden.
+if (sections.some((section) => location.hash === `#${section.id}`)) state = EMPTY_TIMELINE_FILTER;
 apply(false);
 if (location.hash) land(location.hash, false);
 window.addEventListener("hashchange", () => land(location.hash, true));
 
 document.addEventListener("click", (event) => {
   const target = event.target instanceof Element ? event.target : null;
+  const jump = target?.closest<HTMLAnchorElement>("[data-year-link]");
+  if (jump) {
+    // On an upward jump the compact header slides back in after native anchor positioning.
+    const section = document.getElementById(jump.hash.slice(1));
+    if (section) {
+      const gap = parseFloat(getComputedStyle(section).getPropertyValue("--year-gap"));
+      section.toggleAttribute("data-jump-up", section.getBoundingClientRect().top < gap);
+    }
+    return;
+  }
   const tagButton = target?.closest<HTMLElement>("[data-filter-tag]");
   if (tagButton) {
     const tag = tagButton.dataset["filterTag"] ?? "";

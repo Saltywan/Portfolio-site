@@ -1,0 +1,179 @@
+---
+import Icon from "./Icon.astro";
+import { formatMonthRange, type YearInReview } from "../lib/timeline";
+
+interface Props {
+  reviews: readonly YearInReview[];
+}
+const { reviews } = Astro.props;
+const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
+---
+
+<div data-review hidden>
+  <nav aria-label="Review year">
+    {reviews.map(({ year }) => (
+      <a href={`/timeline?view=review&year=${year}`} data-review-link={year}>
+        {year}
+      </a>
+    ))}
+  </nav>
+  {reviews.map(({ year, totalEntries, months, highlights }) => (
+    <section aria-labelledby={`review-${year}`} data-review-year={year} hidden>
+      <header>
+        <h2 id={`review-${year}`}>{year}</h2>
+        <span>
+          {totalEntries} {totalEntries === 1 ? "entry" : "entries"} in {months.length}{" "}
+          {months.length === 1 ? "month" : "months"}
+        </span>
+      </header>
+      {months.map(({ month, entries }) => (
+        <div class="month">
+          <h3>
+            <time datetime={month}>{monthName.format(new Date(month))}</time>
+          </h3>
+          <ul>
+            {entries.map((entry) => (
+              <li>
+                <a href={`/timeline#${entry.id}`}>
+                  <span>
+                    {entry.title}
+                    {entry.placing && <small>{entry.placing}</small>}
+                  </span>
+                  <span class="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {highlights.length > 0 && (
+        <div class="month highlights">
+          <h3>
+            <Icon name="star" size={16} />
+            Highlights
+          </h3>
+          <ul>
+            {highlights.map((entry) => (
+              <li>
+                <a href={`/timeline#${entry.id}`}>
+                  <time datetime={entry.date}>{formatMonthRange(entry.date)}</time>
+                  <span>{entry.title}</span>
+                  <span class="arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  ))}
+</div>
+
+<style>
+  nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 clamp(7px, 2.6vw, 14px);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+    border-radius: 999px;
+  }
+  nav a[aria-current="page"] {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent-strong);
+  }
+  section {
+    padding-bottom: 72px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 24px 0 16px;
+    color: var(--muted);
+  }
+  h2 {
+    color: var(--text);
+    font-size: clamp(32px, 3.8vw, 44px);
+  }
+  .month {
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 20% 1fr;
+    gap: 16px;
+    padding: 14px 0;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    align-self: start;
+    min-height: 44px;
+    font-size: 22px;
+  }
+  .highlights h3 {
+    color: var(--accent-strong);
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li + li {
+    border-top: 1px solid color-mix(in srgb, var(--rule) 62%, transparent);
+  }
+  li a {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    min-height: 44px;
+    padding: 10px 0;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  li time,
+  small,
+  .arrow {
+    color: var(--muted);
+  }
+  li time {
+    flex: 0 0 34px;
+    font-size: 14px;
+  }
+  small {
+    margin-left: 10px;
+  }
+  .arrow {
+    margin-left: auto;
+  }
+  a:hover,
+  a:hover .arrow {
+    color: var(--accent-strong);
+  }
+  @media (max-width: 640px) {
+    .month {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    h3 {
+      min-height: 32px;
+    }
+    li a {
+      font-size: 17px;
+    }
+  }
+</style>
