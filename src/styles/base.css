@@ -630,7 +630,9 @@ html:not(.js) .needs-js {
   --fh: clamp(250px, 24vw, 340px);
 }
 .ftr.band .fx {
-  inset: 0;
+  /* 1px down, under the opaque top of the fade: at a fractional page height the sky's
+     top edge otherwise shows through as a thin seam. */
+  inset: 1px 0 0;
 }
 .ftr .fphoto {
   position: absolute;
