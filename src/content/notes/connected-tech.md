@@ -1,5 +1,6 @@
 ---
 title: "Connected Tech"
+timeline: 2023-connected-tech-intern
 company: "Connected Tech"
 role: Data Scientist Intern
 start: "2023-04"

@@ -88,7 +88,7 @@ test("year review is accessible in the dark theme", async ({ page }) => {
 
 test("review from a year heading keeps the right year", async ({ page }) => {
   await page.goto("/timeline#y2024");
-  await page.locator("#y2024 [data-open-review]").click();
+  await page.getByRole("link", { name: "Review 2024" }).click();
   await expect(page.locator('[data-review-year="2024"]')).toBeVisible();
   await page.goBack();
   await expect(page.locator("#y2024 h2")).toBeInViewport();
@@ -106,4 +106,55 @@ test("the picker handles arrow keys and Escape without changing the filter", asy
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveText("Filters");
+});
+
+test("the illustration, title and keyboard open the same entry and keep tags independent", async ({
+  page,
+}) => {
+  await page.goto("/timeline");
+  const row = page.locator('[id="2026-ais-jump-hackathon"]');
+  const details = row.locator("[data-entry]");
+  const art = row.locator(".tlogo");
+  await art.scrollIntoViewIfNeeded();
+  const box = await art.boundingBox();
+  if (!box) throw new Error("Missing timeline art");
+  expect(box.width).toBeGreaterThanOrEqual(48);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(details).toHaveAttribute("open", "");
+  await expect(details.getByRole("link", { name: /View project/ })).toHaveAttribute(
+    "href",
+    "/projects/ais-jump-2026",
+  );
+  await row.locator("summary").click();
+  await expect(details).not.toHaveAttribute("open", "");
+  const tag = row.getByRole("button", { name: "Filter by Hackathon" });
+  await tag.click();
+  await expect(details).not.toHaveAttribute("open", "");
+  await expect(tag).toHaveAttribute("aria-pressed", "true");
+  await expect(row).toBeInViewport();
+  await row.locator("summary").press("Enter");
+  await expect(details).toHaveAttribute("open", "");
+  await details.getByRole("link", { name: /View project/ }).click();
+  await expect(page).toHaveURL(/projects\/ais-jump-2026$/);
+});
+
+test("direct links expand work notes, share the entry and lead to the starting month", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/timeline#2026-lmwn-intern");
+  const row = page.locator(".trow.hit");
+  await expect(row.locator("[data-entry]")).toHaveAttribute("open", "");
+  await expect(row.getByRole("link", { name: /Read work note/ })).toHaveAttribute(
+    "href",
+    "/notes/line-man-wongnai",
+  );
+  await row.locator("[data-copy-entry]").click();
+  await expect(row.locator("[data-copy-entry]")).toHaveText("Copied");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  await row.getByRole("link", { name: /See Jun 2026/ }).click();
+  await expect(page.locator('[data-period="2026-06"]')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".trow.hit")).toBeInViewport();
 });

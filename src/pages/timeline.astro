@@ -1,6 +1,8 @@
 ---
 // Timeline: every entry from src/data/timeline.yaml, newest first, grouped by year.
 import { getCollection, getEntry } from "astro:content";
+import EntryArt from "../components/EntryArt.astro";
+import EntryScenes from "../components/EntryScenes.astro";
 import Icon from "../components/Icon.astro";
 import YearReview from "../components/YearReview.astro";
 import TagPicker from "../components/TagPicker.astro";
@@ -11,7 +13,7 @@ import {
   availableReviewYears,
   deriveYearInReview,
   deriveMedalTone,
-  entryMark,
+  formatEntryDate,
   findUniDividerPosition,
   formatMonthRange,
   getVisibleRowTags,
@@ -24,6 +26,8 @@ const site = (await getEntry("site", "site"))?.data;
 if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
 const raw = (await getCollection("timeline")).map((entry) => entry.data);
 const entries = filterPublished(validateTimelineEntries(raw), { showDrafts });
+const notes = filterPublished(await getCollection("notes"), { showDrafts });
+const projects = filterPublished(await getCollection("projects"), { showDrafts });
 const years = groupEntriesByYear(entries);
 const reviews = availableReviewYears(entries).map((year) => deriveYearInReview(entries, year));
 const divider = findUniDividerPosition(entries);
@@ -54,6 +58,7 @@ const art = {
   current="timeline"
   art={art}
 >
+  <EntryScenes />
   <div class="tools needs-js">
     <nav class="views" aria-label="Timeline view">
       <a href="/timeline" data-view="list" aria-current="page">
@@ -116,7 +121,11 @@ const art = {
         </div>
         {group.entries.map((entry) => {
           const tone = deriveMedalTone(entry.placing);
-          const mark = entryMark(entry, site.hosts);
+          const note = notes.find((n) => n.data.timeline === entry.id);
+          const project = projects.find((p) => p.data.timeline === entry.id);
+          const paper = entry.research;
+          const host = entry.host === "[host?]" ? undefined : entry.host;
+          const monthLink = `/timeline?view=review&year=${group.year}&month=${entry.date}`;
           return (
             <>
               {divider?.beforeEntryId === entry.id && (
@@ -127,21 +136,46 @@ const art = {
               )}
               <div class="trow" id={entry.id} data-tags={entry.tags.join("|")} data-star={String(entry.star)}>
                 <span class="td">{formatMonthRange(entry.date, entry.end)}</span>
-                <span class="logo tlogo" role="img" aria-label={`${entry.host ?? mark} logo placeholder`}>
-                  {mark}
+                <span class="tlogo">
+                  <EntryArt entry={entry} />
                 </span>
-                <span class="tt">
-                  {entry.title}
-                  {entry.research && (
-                    <span class="venue">
-                      , {entry.research.status} at {entry.research.venue}
-                    </span>
-                  )}
-                  {entry.placing && tone && (
-                    <span class="rank tpill" data-m={MEDAL[tone]}>
-                      {entry.placing}
-                    </span>
-                  )}
+                <div class="tt">
+                  <details data-entry>
+                    <summary>
+                      {entry.title}
+                      {entry.placing && tone && (
+                        <span class="rank tpill" data-m={MEDAL[tone]}>
+                          {entry.placing}
+                        </span>
+                      )}
+                      {paper && (
+                        <span class="venue">
+                          {paper.status} at {paper.venue}
+                        </span>
+                      )}
+                      <svg class="expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="m5 9 7 7 7-7" />
+                      </svg>
+                    </summary>
+                    <div class="extra">
+                      {paper?.title && paper.title !== entry.title && <p>{paper.title}</p>}
+                      {note && <p>{note.data.summary}</p>}
+                      {project && <p>{project.data.lede ?? project.data.summary}</p>}
+                      {entry.competition?.blurb && <p>{entry.competition.blurb}</p>}
+                      <div class="related">
+                        {note && <a href={`/notes/${note.id}`}>Read work note →</a>}
+                        {project && <a href={`/projects/${project.id}`}>View project →</a>}
+                        {paper?.url?.startsWith("https://") && <a href={paper.url}>View paper ↗</a>}
+                        <a href={monthLink} class="needs-js" data-open-review>
+                          See {formatEntryDate(entry.date)} →
+                        </a>
+                        <a href={`/timeline#${entry.id}`} data-copy-entry aria-live="polite">
+                          Entry link
+                        </a>
+                      </div>
+                    </div>
+                  </details>
+
                   <span class="rtags">
                     {entry.star && (
                       <svg
@@ -161,8 +195,8 @@ const art = {
                       </button>
                     ))}
                   </span>
-                </span>
-                <span class="th">{entry.host?.replace(/^\[host\?\]$/, "")}</span>
+                </div>
+                {host && <span class="th">{host}</span>}
               </div>
             </>
           );
@@ -386,58 +420,160 @@ const art = {
     background: var(--accent);
   }
   .trow {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 20px;
-    padding: 12px 0;
+    --pad: 17px;
+    --size: 56px;
+    display: grid;
+    grid-template-columns: 86px var(--size) minmax(0, 1fr) 148px 24px;
+    grid-template-areas: "date image text host toggle";
+    gap: 0 18px;
+    position: relative;
+    padding: var(--pad) 0;
     border-top: 1px solid var(--rule);
-    scroll-margin-top: 72px;
+    scroll-margin-top: 124px;
   }
-  .trow.hit {
-    --hv: color-mix(in srgb, var(--accent) 12%, transparent);
+  .trow:not(:has(.th)) .tt {
+    grid-column-end: -2;
+  }
+  .trow.hit,
+  .trow:has(details[open]) {
+    --hv: color-mix(in srgb, var(--accent) 8%, transparent);
     background: var(--hv);
     box-shadow:
-      -14px 0 0 var(--hv),
-      14px 0 0 var(--hv);
+      -12px 0 0 var(--hv),
+      12px 0 0 var(--hv);
+  }
+  .td,
+  .th {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+    padding-top: 2px;
   }
   .td {
-    flex: 0 0 96px;
-    color: var(--muted);
-    font-size: 14px;
+    grid-area: date;
     font-variant-numeric: tabular-nums;
   }
-  .logo {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-start;
-    width: 32px;
-    height: 32px;
-    margin-top: -3px;
-    border-radius: 8px;
-    background: var(--tile);
-    color: var(--muted);
-    font-size: 8.5px;
-    font-weight: 700;
+  .th {
+    grid-area: host;
+    text-align: right;
+    text-wrap: balance;
+  }
+  .tlogo {
+    grid-area: image;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 11px;
+    overflow: hidden;
+    pointer-events: none;
   }
   .tt {
-    flex: 999 1 320px;
+    grid-area: text;
     min-width: 0;
+  }
+  summary {
+    display: block;
+    cursor: pointer;
     font-size: 18px;
-    line-height: 1.4;
+    font-weight: 600;
+    line-height: 1.38;
     text-wrap: pretty;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Stretch the native disclosure over the illustration, date and host. */
+  summary::after {
+    content: "";
+    position: absolute;
+    inset: 0 -10px;
+    border-radius: 8px;
+  }
+  summary:focus-visible {
+    outline: none;
+  }
+  summary:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .expand {
+    position: absolute;
+    top: calc(var(--pad) + 3px);
+    right: 2px;
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  details[open] .expand {
+    transform: rotate(180deg);
+  }
+  .trow:has(summary:is(:hover, :focus-visible)) summary,
+  details[open] summary {
+    color: var(--accent-strong);
+  }
+  .trow:has(summary:is(:hover, :focus-visible)) .expand,
+  details[open] .expand {
+    stroke: var(--accent-strong);
+  }
+  .extra,
+  .tag {
+    position: relative;
+  }
+  .extra p,
+  .venue {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.45;
   }
   .venue {
-    color: var(--muted);
+    display: block;
+    font-weight: 400;
   }
-  .th {
-    flex: 0 1 170px;
-    min-width: 0;
+  .venue::first-letter {
+    text-transform: uppercase;
+  }
+  .related {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
+  }
+  .related a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
     font-size: 15px;
-    line-height: 1.35;
-    color: var(--muted);
+    color: var(--accent-strong);
+  }
+  .related a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .expand {
+      transition: transform 175ms ease-out;
+    }
+    summary {
+      transition: color 140ms;
+    }
+    .tlogo {
+      transition: transform 165ms ease-out;
+    }
+    .trow:has(summary:hover) .tlogo {
+      transform: translateY(-2px);
+    }
+    details[open] .extra {
+      animation: show-entry 170ms ease-out;
+    }
+    @keyframes show-entry {
+      from {
+        opacity: 0;
+        translate: 0 -3px;
+      }
+    }
   }
   .rank {
     display: inline-block;
@@ -467,41 +603,30 @@ const art = {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    margin-top: 2px;
+    gap: 0 4px;
+    margin: 2px 0 -4px -7px;
   }
   .hstar {
-    margin: 0 8px 0 0;
+    margin-left: 7px;
     fill: var(--accent);
   }
   .tag {
-    appearance: none;
-    margin: 0 8px 0 -6px;
-    padding: 4px 6px;
+    padding: 6px 7px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 7px;
     background: transparent;
-    font: inherit;
-    font-size: 13px;
+    font: 500 14px var(--body);
     color: var(--muted);
     cursor: pointer;
   }
-  .tag:hover {
-    color: var(--accent);
+  .tag:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent-strong);
   }
-  .hstar + .tag {
-    margin-left: 0;
-  }
-  @media (min-width: 641px) {
-    .rtags .hstar {
-      margin: 0 4px 0 -17px;
-    }
-  }
-  @media (min-width: 641px) and (max-width: 1087px) {
-    .td {
-      flex-basis: 64px;
-    }
-    .th {
-      flex-basis: 140px;
+  @media (max-width: 1087px) {
+    .trow {
+      grid-template-columns: 72px var(--size) minmax(0, 1fr) 120px 20px;
+      gap: 0 14px;
     }
   }
   @media (min-width: 1360px) {
@@ -509,7 +634,7 @@ const art = {
       --year-gap: 16px;
     }
     .trow {
-      scroll-margin-top: 24px;
+      scroll-margin-top: 74px;
     }
   }
 
@@ -528,49 +653,47 @@ const art = {
     .ysec {
       --year-gap: 68px;
     }
-    .trow {
-      align-items: flex-start;
-      gap: 2px 10px;
-    }
-    .trow::before {
-      content: "";
-      order: 1;
-      flex: 0 0 100%;
-      height: 0;
-    }
-    .td {
-      order: 0;
-      flex: 1 1 auto;
-      font-size: 15px;
-    }
-    .th {
-      order: 0;
-      flex: 0 1 auto;
-      max-width: 62%;
-      text-align: right;
-      font-size: 14px;
-    }
-    .logo {
-      order: 1;
-      width: 34px;
-      height: 34px;
-      margin-top: 0;
-      font-size: 9px;
-    }
-    .tt {
-      order: 2;
-      flex: 1 1 0;
-    }
-    .tag {
-      position: relative;
-      padding: 8px;
-      margin: -4px 8px -4px -8px;
-    }
     :global(.s-timeline .hdr) {
       padding-bottom: 20px;
     }
   }
 
+  @media (max-width: 759px) {
+    .trow {
+      --size: 48px;
+      --pad: 16px;
+      grid-template-columns: var(--size) auto minmax(0, 1fr) 18px;
+      grid-template-areas:
+        "image date host toggle"
+        "image text text toggle";
+      gap: 4px 12px;
+    }
+    .td,
+    .th {
+      padding-top: 0;
+      font-size: 14px;
+    }
+    .th {
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .expand {
+      top: var(--pad);
+      right: 0;
+    }
+    summary {
+      font-size: 17px;
+    }
+    .tt {
+      margin-right: -24px;
+    }
+    .tag {
+      padding-block: 9px;
+    }
+    .related {
+      column-gap: 14px;
+    }
+  }
   /* The filter script hides rows with the hidden attribute; these rules set display, so restate it. */
   .trow[hidden],
   .unidiv[hidden],

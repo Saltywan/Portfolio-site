@@ -1,5 +1,6 @@
 ---
 title: "LINE MAN Wongnai"
+timeline: 2026-lmwn-intern
 company: "LINE MAN Wongnai"
 role: Machine Learning Engineer Intern
 start: "2026-06"

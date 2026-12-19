@@ -1,5 +1,6 @@
 ---
 title: "SCBX R&D and Innovation Lab"
+timeline: 2025-scbx-intern
 company: "SCBX R&D and Innovation Lab"
 role: AI Engineer Intern
 start: "2025-06"

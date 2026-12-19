@@ -133,6 +133,7 @@ const notes = defineCollection({
   schema: z.object({
     title: z.string(),
     company: z.string(),
+    timeline: z.string().optional(),
     role: z.string(),
     start: yearMonth,
     end: yearMonth.optional(),
