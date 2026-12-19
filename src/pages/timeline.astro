@@ -106,7 +106,14 @@ const art = {
 
     {years.map((group) => (
       <section class="ysec" id={`y${group.year}`} data-year={group.year}>
-        <h2 class="yh">{group.year}</h2>
+        <div class="era">
+          <h2 class="yh">{group.year}</h2>
+          {reviews.some(({ year }) => year === group.year) && (
+            <a class="needs-js" data-open-review href={`/timeline?view=review&year=${group.year}`}>
+              Review {group.year} <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
         {group.entries.map((entry) => {
           const tone = deriveMedalTone(entry.placing);
           const mark = entryMark(entry, site.hosts);
@@ -338,6 +345,24 @@ const art = {
   }
   .ysec[data-jump-up] {
     scroll-margin-top: calc(var(--year-gap) + 57px);
+  }
+  .era {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .era a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .era a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .yh {
     margin: 0 0 10px;

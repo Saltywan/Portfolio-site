@@ -51,9 +51,15 @@ test("Year in review is shareable, months first, and links to the full entry", a
   const year = page.locator('[data-review-year="2024"]');
   await expect(year).toBeVisible();
   await expect(page.locator("[data-chronology]")).toBeHidden();
-  await expect(year.locator("h3").first()).toHaveText("June");
-  await expect(year.locator("h3").last()).toHaveText("Highlights");
-  const august = year.locator(".month").filter({ hasText: "August" });
+  await expect(year.locator("h3:visible")).toHaveText("Highlights");
+  await expect(year.locator("[data-review-month]")).toHaveCount(12);
+  await expect(year.locator(".stack i")).toHaveCount(13);
+  const stack = year.locator('[data-review-month="2024-08"]');
+  await expect(stack.locator("i")).toHaveCount(6);
+  await stack.click();
+  await expect(stack).toHaveAttribute("aria-pressed", "true");
+  const august = year.locator('[data-period="2024-08"]');
+  await expect(august.locator("h3")).toHaveText("August");
   await expect(august.locator("a")).toHaveCount(6);
   const link = august.locator("a").first();
   const href = await link.getAttribute("href");
@@ -62,7 +68,12 @@ test("Year in review is shareable, months first, and links to the full entry", a
   await expect(page.locator(".trow.hit")).toBeInViewport();
   await page.goBack();
   await expect(year).toBeVisible();
+  await expect(august).toBeVisible();
+  await year.locator("[data-month-reset]:visible").click();
+  await expect(stack).toBeFocused();
+  await expect(august).toBeHidden();
   await page.locator('[data-view="list"]').click();
+  await expect(page.locator("#y2024 h2")).toBeInViewport();
   await expect(page.locator("[data-chronology]")).toBeVisible();
   await page.goBack();
   await expect(year).toBeVisible();
@@ -73,6 +84,14 @@ test("year review is accessible in the dark theme", async ({ page }) => {
   await page.goto("/timeline?view=review&year=2024");
   const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(scan.violations.map((v) => v.id)).toEqual([]);
+});
+
+test("review from a year heading keeps the right year", async ({ page }) => {
+  await page.goto("/timeline#y2024");
+  await page.locator("#y2024 [data-open-review]").click();
+  await expect(page.locator('[data-review-year="2024"]')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator("#y2024 h2")).toBeInViewport();
 });
 
 test("the picker handles arrow keys and Escape without changing the filter", async ({ page }) => {

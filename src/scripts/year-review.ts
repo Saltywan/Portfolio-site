@@ -1,4 +1,4 @@
-// The two views share the same static page. Real entry links always return to the full timeline.
+// The review shares the Timeline URL. History keeps the selected month on a trip to an entry.
 const chronology = document.querySelector<HTMLElement>("[data-chronology]");
 const review = document.querySelector<HTMLElement>("[data-review]");
 const filters = document.querySelector<HTMLElement>("[data-filters]");
@@ -10,32 +10,65 @@ function update(): void {
   if (!chronology || !review || !filters) return;
   const params = new URLSearchParams(location.search);
   const year = years.find((item) => item.dataset["reviewYear"] === params.get("year")) ?? years[0];
-  const reviewing =
-    params.get("view") === "review" && !!year && !document.querySelector("[data-chronology] :target");
+  // pushState can leave :target pointing at the previous year after the hash is gone.
+  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  const reviewing = params.get("view") === "review" && !!year && !chronology.contains(target);
   review.hidden = !reviewing;
   chronology.hidden = reviewing;
   filters.hidden = reviewing;
   for (const view of views) {
     const active = view.dataset["view"] === (reviewing ? "review" : "list");
     view.setAttribute("aria-current", active ? "page" : "false");
+    if (view.dataset["view"] === "list")
+      view.href = reviewing ? `/timeline#y${year.dataset["reviewYear"]}` : "/timeline";
   }
   for (const section of years) section.hidden = section !== year;
   for (const link of links) {
     const active = link.dataset["reviewLink"] === year?.dataset["reviewYear"];
     link.setAttribute("aria-current", active ? "page" : "false");
   }
+  if (reviewing) {
+    const months = year.querySelectorAll<HTMLButtonElement>("[data-review-month]");
+    let period = "highlights";
+    for (const month of months) {
+      const key = month.dataset["reviewMonth"];
+      const selected = !month.disabled && key === params.get("month");
+      month.setAttribute("aria-pressed", String(selected));
+      if (selected && key) period = key;
+    }
+    for (const panel of year.querySelectorAll<HTMLElement>("[data-period]"))
+      panel.hidden = panel.dataset["period"] !== period;
+  }
   document.dispatchEvent(new Event("timeline:filtered"));
 }
 
-for (const link of [...views, ...links]) {
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+  '[data-view="review"], [data-review-link], [data-open-review]',
+)) {
   link.addEventListener("click", (event) => {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.getAttribute("aria-current") === "page") return;
     history.pushState(null, "", link.href);
     update();
+    if (link.hasAttribute("data-open-review")) {
+      document.querySelector<HTMLElement>('[data-view="review"]')?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
   });
 }
+review?.addEventListener("click", (event) => {
+  const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button") : null;
+  if (!button) return;
+  const url = new URL(location.href);
+  const month = button.dataset["reviewMonth"];
+  const active = review.querySelector<HTMLElement>('[data-review-year]:not([hidden]) [aria-pressed="true"]');
+  if (month && button !== active) url.searchParams.set("month", month);
+  else url.searchParams.delete("month");
+  history.replaceState(history.state, "", url);
+  update();
+  if (!month) active?.focus({ preventScroll: true });
+});
 window.addEventListener("popstate", update);
 update();
 
