@@ -1,0 +1,233 @@
+---
+// About: intro and facts, a story, an event photo, and life outside of computers.
+// Text comes from src/data/site.yaml (opening line, facts, contact) and src/data/about.yaml.
+import { getEntry } from "astro:content";
+import AboutSky from "../components/AboutSky.astro";
+import Page from "../layouts/Page.astro";
+
+const site = (await getEntry("site", "site"))?.data;
+if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
+const about = (await getEntry("about", "about"))?.data;
+if (!about) throw new Error("src/data/about.yaml needs an entry with id: about");
+
+// "[Like this]" is text the owner hasn't written yet: shown in muted italics, as on the board.
+const isPlaceholder = (text: string) => /^\[.*\]$/.test(text.trim());
+const tbd = (text: string) => ({ tbd: isPlaceholder(text) });
+
+const art = {
+  left: [{ art: "fern", top: 620, flip: true }],
+  right: [{ art: "aloe5", top: 1500 }],
+  mid: [
+    { art: "aloe4_xl", top: 60, side: "right" as const, width: 660 },
+    { art: "fern_xl", top: 1300, side: "left" as const, width: 720 },
+  ],
+};
+---
+
+<Page title="About" description={site.about.blurb} sky="about" current="about" art={art}>
+  <AboutSky slot="hero" site={site} title="About" current="about" />
+
+  <div class="row opening">
+    <div class="txt bio">
+      <p class="first">{site.about.blurb}</p>
+      {about.intro.map((line) => (
+        <p class:list={tbd(line)}>{line}</p>
+      ))}
+    </div>
+    <dl class="facts">
+      {site.about.facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd class:list={tbd(fact.value)}>{fact.value}</dd>
+        </div>
+      ))}
+      <div>
+        <dt>Contact</dt>
+        <dd>
+          {isPlaceholder(site.email) ? (
+            <span class="tbd">{site.email}</span>
+          ) : (
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          )}
+          <br />
+          {site.elsewhere.map((link, i) => (
+            <>
+              {i > 0 && " · "}
+              <a href={link.href}>{link.label}</a>
+            </>
+          ))}
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <section class="txt story">
+    <h2 class:list={tbd(about.story.heading)}>{about.story.heading}</h2>
+    {about.story.paragraphs.map((para) => (
+      <p class:list={tbd(para)}>{para}</p>
+    ))}
+  </section>
+
+  <section class="row event">
+    <div class="shot">
+      <figure class="aprint">
+        <div class="photo-ph">{about.event.photo.label}</div>
+        {about.event.photo.caption && <figcaption>{about.event.photo.caption}</figcaption>}
+      </figure>
+    </div>
+    <div class="txt side">
+      <h2 class:list={tbd(about.event.heading)}>{about.event.heading}</h2>
+      {about.event.paragraphs.map((para) => (
+        <p class:list={tbd(para)}>{para}</p>
+      ))}
+    </div>
+  </section>
+
+  <section class="outside">
+    <div class="txt">
+      <h2 class:list={tbd(about.outside.heading)}>{about.outside.heading}</h2>
+      {about.outside.paragraphs.map((para) => (
+        <p class:list={tbd(para)}>{para}</p>
+      ))}
+    </div>
+    <figure class="aprint wide">
+      <div class="photo-ph">{about.outside.photo.label}</div>
+      {about.outside.photo.caption && <figcaption>{about.outside.photo.caption}</figcaption>}
+    </figure>
+  </section>
+</Page>
+
+<style>
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+    padding-bottom: 80px;
+  }
+  .row > * {
+    min-width: 0;
+  }
+  .opening > .bio,
+  .event > .shot {
+    flex: 3 1 400px;
+  }
+  .opening > .facts,
+  .event > .side {
+    flex: 2 1 280px;
+  }
+  /* A text block: 14px between lines, and 14px after the last one, as on the board. */
+  .txt {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    padding-bottom: 14px;
+  }
+  .txt p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+  .txt .first {
+    font-size: 20px;
+    line-height: 1.55;
+  }
+  .txt h2 {
+    font-size: clamp(32px, 3.8vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+  .tbd {
+    font-style: italic;
+    color: var(--muted);
+  }
+  .facts {
+    /* The board uses the stronger blue for links in the page body. */
+    --accent: var(--accent-strong);
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .facts dt {
+    font-weight: 600;
+  }
+  .facts dd {
+    margin: 0;
+  }
+  .story {
+    max-width: 36rem;
+    padding-bottom: 94px;
+  }
+  .event {
+    flex-wrap: wrap-reverse;
+    align-items: center;
+  }
+  .outside {
+    display: grid;
+    gap: 16px;
+  }
+  .outside .txt {
+    padding-bottom: 38px;
+  }
+  .outside .txt p {
+    max-width: 36rem;
+  }
+  .aprint {
+    margin: 0;
+    padding: 10px 10px 12px;
+    background: var(--print);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: 0 8px 22px var(--card-shadow);
+    transform: rotate(var(--r, 0deg));
+  }
+  .event .aprint {
+    --r: -2.5deg;
+    max-width: 542px; /* 520px photo, as on the board */
+  }
+  .wide {
+    --r: 0.6deg;
+  }
+  .photo-ph {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 4 / 3;
+    padding: 16px;
+    text-align: center;
+    background: var(--dsky);
+    font-size: 16px;
+    font-style: italic;
+  }
+  .wide .photo-ph {
+    aspect-ratio: 21 / 9;
+  }
+  .aprint figcaption {
+    padding: 10px 4px 0;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--print-muted);
+  }
+  @media (max-width: 759px) {
+    .wide .photo-ph {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  @media (max-width: 640px) {
+    .event .aprint,
+    .aprint.wide {
+      --r: 0deg;
+    }
+    /* 44px touch targets for the contact links */
+    .facts a {
+      position: relative;
+    }
+    .facts a::after {
+      content: "";
+      position: absolute;
+      inset: -13px -5px;
+    }
+  }
+</style>
