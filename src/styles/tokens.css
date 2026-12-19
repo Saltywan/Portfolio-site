@@ -114,3 +114,18 @@
   --page-accent: #8ccbee;
   --print-muted: #c3d0da;
 }
+
+/* Fixed inks for the project illustrations. They keep their own paper and sky in either theme. */
+:root {
+  --cover-ink: #152b43;
+  --cover-paper: #fff8e7;
+  --cover-sky: #8fbcd4;
+  --cover-peach: #ffcfaa;
+  --cover-sun: #ed7758;
+  --cover-mist: #788ca6;
+  --cover-ridge: #365878;
+  --cover-lilac: #bbb9fb;
+  --cover-mint: #86d8c1;
+  --cover-spruce: #164f4d;
+  --cover-gold: #ffd376;
+}

@@ -38,6 +38,17 @@ test.describe("projects list", () => {
     await expect(page.locator("[data-project-backlog] .plink")).toHaveText([/^Thai Binoculars/]);
   });
 
+  test("illustrated covers use the full card link", async ({ page }) => {
+    const covers = page.locator(".pcard .shot svg");
+    await expect(covers).toHaveCount(5);
+    const card = page.locator("[data-project-list] .pcard").last();
+    const box = await card.locator(".shot").boundingBox();
+    expect(box && Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.01);
+    await card.click();
+    await expect(page).toHaveURL(/projects\/ais-jump-2026$/);
+    await expect(page.locator(".pshot .trajectory")).toBeVisible();
+  });
+
   test("a project with a page links to it, others link out", async ({ page }) => {
     await expect(page.getByRole("link", { name: /\[Project name\]/ })).toHaveAttribute(
       "href",
@@ -110,7 +121,7 @@ test.describe("project page", () => {
       "href",
       "https://github.com/Saltywan/AISJump26-Jumbo37",
     );
-    await expect(page.locator(".shot2")).toHaveText("[Main screenshot, 16:9]");
+    await expect(page.locator(".pshot svg.trajectory")).toBeVisible();
   });
 
   test("the body renders and the Journal backlink lists its post", async ({ page }) => {

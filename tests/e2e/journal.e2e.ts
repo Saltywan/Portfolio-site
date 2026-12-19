@@ -33,6 +33,7 @@ test.describe("journal list", () => {
 
   test("lists posts and notes newest first", async ({ page }) => {
     const rows = page.locator(".rrow");
+    await expect(page.locator("[data-scope] .total")).toHaveText(["5", "2", "3"]);
     await expect(rows).toHaveCount(5);
     await expect(rows.first()).toContainText("Nov 2026");
     await expect(rows.first()).toContainText("Post");

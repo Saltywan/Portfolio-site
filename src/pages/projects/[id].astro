@@ -1,7 +1,7 @@
 ---
 // A project page: /projects/<id> for every published project with a Markdown body.
 import type { GetStaticPaths } from "astro";
-import { Image } from "astro:assets";
+import ProjectCover from "../../components/ProjectCover.astro";
 import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
 import Reading from "../../layouts/Reading.astro";
 import { hasProjectPage, isExternalHref, isPlaceholder } from "../../lib/projects";
@@ -20,7 +20,7 @@ interface Props {
   project: CollectionEntry<"projects">;
 }
 const { project } = Astro.props;
-const { name, summary, lede, tags, when, team, timeline, links, image, imageAlt } = project.data;
+const { name, summary, lede, tags, when, team, timeline, links } = project.data;
 const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
 const { Content } = await render(project);
 
@@ -79,11 +79,9 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
       ))}
     </div>
   )}
-  {image ? (
-    <Image class="pshot" src={image} alt={imageAlt ?? ""} width={1320} height={743} />
-  ) : (
-    <div class="shot2 pshot">[Main screenshot, 16:9]</div>
-  )}
+  <div class="pshot">
+    <ProjectCover project={project} large />
+  </div>
   <div class="prose">
     <Content />
   </div>
@@ -123,15 +121,13 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
   }
   .pshot {
     margin-top: 24px;
-  }
-  img.pshot {
-    display: block;
+    overflow: hidden;
     width: 100%;
     height: auto;
     aspect-ratio: 16 / 9;
     margin-bottom: 32px;
     border-radius: 12px;
-    object-fit: cover;
+    background: var(--tile);
   }
   .jback a:hover .go {
     color: var(--accent);

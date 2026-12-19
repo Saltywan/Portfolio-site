@@ -2,8 +2,8 @@
 // One project card on /projects: name with → (own page) or ↗ (external), a 16:9 image
 // slot, the one-line summary and the tags. The whole card is the link.
 import type { CollectionEntry } from "astro:content";
-import { Image } from "astro:assets";
-import { isExternalHref, projectHref, shotPlaceholder } from "../lib/projects";
+import ProjectCover from "./ProjectCover.astro";
+import { isExternalHref, projectHref } from "../lib/projects";
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -11,7 +11,7 @@ interface Props {
   level?: 2 | 3;
 }
 const { project, level = 2 } = Astro.props;
-const { name, summary, tags, image, imageAlt } = project.data;
+const { name, summary, tags } = project.data;
 const href = projectHref(project);
 const Heading = level === 2 ? "h2" : "h3";
 ---
@@ -26,7 +26,7 @@ const Heading = level === 2 ? "h2" : "h3";
     </a>
   </Heading>
   <div class="shot">
-    {image ? <Image src={image} alt={imageAlt ?? ""} width={800} height={450} /> : shotPlaceholder(name)}
+    <ProjectCover project={project} />
   </div>
   <p class="psum">{summary}</p>
   {tags.length > 0 && (
@@ -56,6 +56,7 @@ const Heading = level === 2 ? "h2" : "h3";
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
   }
   .go {
     display: inline-block;
@@ -65,11 +66,11 @@ const Heading = level === 2 ? "h2" : "h3";
     color: var(--muted);
     transition: transform 0.15s;
   }
-  .pcard:hover .plink,
-  .pcard:hover .go {
+  .pcard:is(:hover, :focus-within) .plink,
+  .pcard:is(:hover, :focus-within) .go {
     color: var(--accent);
   }
-  .pcard:hover .go {
+  .pcard:is(:hover, :focus-within) .go {
     transform: translateX(3px);
   }
   .shot {
@@ -86,13 +87,14 @@ const Heading = level === 2 ? "h2" : "h3";
     font-size: 16px;
     font-style: italic;
   }
-  .pcard:hover .shot {
-    color: var(--accent);
-  }
-  .shot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  @media (prefers-reduced-motion: no-preference) {
+    .shot :global(svg),
+    .shot :global(img) {
+      transition: transform 0.32s ease-out;
+    }
+    .pcard:is(:hover, :focus-within) .shot :global(:is(svg, img)) {
+      transform: scale(1.025);
+    }
   }
   .psum {
     margin: 0;
