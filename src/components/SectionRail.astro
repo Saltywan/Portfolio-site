@@ -11,6 +11,7 @@ const { sections } = Astro.props;
 
 // Ink stamps from the Front board, one per section (24×24, stroked unless "fill").
 const STAMPS: Record<string, readonly [string, ("fill" | undefined)?]> = {
+  Top: ["M3.8 11.6 12 4.4l8.3 7.3M6.4 9.6l.2 9.9 10.9-.1-.1-9.8M10.3 19.4v-5.1h3.4v5.1"],
   Activity: ["M4.6 18.6V12.4M11.8 18.6V5.3M19 18.4V9.8"],
   Latest: [
     "M12 2.6c1.3 6 2.5 7.5 8.9 9.2-6.4 1.4-7.7 2.9-9 9.6-1.4-6.3-2.9-7.9-8.8-9.5 5.9-1.5 7.5-3 8.9-9.3Z",

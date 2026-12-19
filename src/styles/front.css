@@ -1156,7 +1156,7 @@
   --rail-marker-inset: 12px;
   --rail-label-inset: 22px;
   position: fixed;
-  left: max(16px, calc(50% - 640px));
+  left: 16px;
   top: 50%;
   z-index: 5;
   display: none;
