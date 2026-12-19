@@ -45,7 +45,9 @@ const projects = filterPublished(await getCollection("projects"), { showDrafts }
   .filter((p) => p.data.featured !== undefined && !p.data.backlog)
   .sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0))
   .slice(0, 3);
-const toolbox = (await getCollection("toolbox")).filter((g) => g.id !== "postponed");
+const toolbox = (await getCollection("toolbox"))
+  .filter((g) => g.id !== "postponed")
+  .sort((a, b) => a.data.order - b.data.order);
 
 const MEDAL = { gold: "g", silver: "s", bronze: "b", plain: "" } as const;
 const medal = (placing: string | undefined) => {

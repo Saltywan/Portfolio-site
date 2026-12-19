@@ -29,7 +29,7 @@ for await (const file of new Glob("**/*.html").scan("dist")) {
 
 const assetExists = (path: string): boolean => existsSync(`dist${decodeURIComponent(path)}`);
 // Pages that are linked but not built yet. Remove each one as its page lands.
-const PLANNED = ["/projects", "/toolbox", "/about", "/journal", "/notes/"];
+const PLANNED = ["/journal", "/notes/", "/posts/"];
 const isPlanned = (route: string): boolean =>
   PLANNED.some((p) => (p.endsWith("/") ? route.startsWith(p) : route === p));
 

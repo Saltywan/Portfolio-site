@@ -1,7 +1,8 @@
-# Toolbox groups, in page order. The id is the anchor (/toolbox#speech) and never changes.
+# Toolbox groups. `order` sets the page order; the id is the anchor (/toolbox#speech) and never changes.
 # The group with id "postponed" is the list of things wanted but not learned yet.
 
 - id: speech
+  order: 1
   name: "Speech"
   note: "Mostly Thai Whisper: fine-tuning, distillation, joint enhancement and recognition. Also dialects, end-of-turn detection, a speech-to-speech benchmark"
   tools:
@@ -17,6 +18,7 @@
     - "Google Cloud TTS"
 
 - id: llms
+  order: 2
   name: "LLMs"
   note: "Fine-tunes for Thai translation and table question answering, RAG, running models locally"
   tools:
@@ -40,6 +42,7 @@
     - "QwenGuard"
 
 - id: llm-apis
+  order: 3
   name: "LLM APIs"
   note: "LLM API blackhole"
   tools:
@@ -54,6 +57,7 @@
     - "Copilot in VS Code"
 
 - id: nlp
+  order: 4
   name: "NLP"
   note: "NER, dialects, course tags, summarization, retrieval, topic modelling, review ratings"
   tools:
@@ -71,6 +75,7 @@
     - "Bag of words"
 
 - id: images
+  order: 5
   name: "Images"
   note: "OCR, captioning, image search, classification"
   tools:
@@ -98,6 +103,7 @@
     - "Diffusion models"
 
 - id: signals
+  order: 6
   name: "Signals"
   note: "UWB radar, fast radio bursts, EEG, wrist sensors, accelerometers"
   tools:
@@ -109,6 +115,7 @@
     - "TSFEL"
 
 - id: forecasting-and-tabular
+  order: 7
   name: "Forecasting and tabular"
   note: "Wind power, PM2.5, electricity, rainfall, sugar prices, poverty rate, light pollution"
   tools:
@@ -126,6 +133,7 @@
     - "Google Earth Engine"
 
 - id: reinforcement-learning
+  order: 8
   name: "Reinforcement learning"
   note: "TurtleBot in Gazebo, CartPole, a simulated robot for a class"
   tools:
@@ -139,6 +147,7 @@
     - "Fuzzy logic"
 
 - id: libraries
+  order: 9
   name: "Libraries"
   tools:
     - "PyTorch"
@@ -162,6 +171,7 @@
     - "TensorBoard"
 
 - id: machines-i-ve-used
+  order: 10
   name: "Machines I've used"
   note: "Used at some point, not what I have now"
   tools:
@@ -180,6 +190,7 @@
     - "RunPod"
 
 - id: systems
+  order: 11
   name: "Systems"
   tools:
     - "VMware"
@@ -192,6 +203,7 @@
     - "Cloudflare Tunnel"
 
 - id: mlops
+  order: 12
   name: "MLOps"
   tools:
     - "MLflow"
@@ -201,6 +213,7 @@
     - "k6"
 
 - id: code
+  order: 13
   name: "Code"
   note: "C for data structures and OS classes, C++ for algorithms, a tiny bit of CUDA, Rust as far as hello world"
   tools:
@@ -218,6 +231,7 @@
     - "LaTeX"
 
 - id: hardware
+  order: 14
   name: "Hardware"
   note: "AVR C from the embedded class, some Verilog"
   tools:
@@ -230,6 +244,7 @@
     - "Verilog"
 
 - id: cybersecurity
+  order: 15
   name: "Cybersecurity"
   tools:
     - "Kali Linux"
@@ -260,7 +275,8 @@
     - "secplayground"
 
 - id: postponed
-  name: Postponed
+  order: 16
+  name: Postponed till the end of time
   tools:
     - "Fine-tuning SBERT models for specific tasks"
     - "Reinforcement learning, including the newer methods for LLMs"

@@ -281,6 +281,10 @@ html:not(.js) .needs-js {
 .hdr {
   padding-bottom: clamp(36px, 5vw, 64px);
 }
+/* Reading pages (posts, notes, project pages) have no title in the band. */
+body:has(main.reading) .hdr {
+  padding-bottom: 24px;
+}
 .hdr .orb {
   position: absolute;
   left: 68%;
@@ -665,6 +669,8 @@ html:not(.js) .needs-js {
   );
 }
 .ftr .wrap {
+  /* The boards' footer row is 1040px including its padding (the sea footer: 1088px). */
+  box-sizing: border-box;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;

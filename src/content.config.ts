@@ -95,6 +95,8 @@ const about = defineCollection({
 const toolbox = defineCollection({
   loader: file("src/data/toolbox.yaml"),
   schema: z.object({
+    /** Page order. Astro returns file() entries sorted by id, not in file order. */
+    order: z.number().int(),
     name: z.string(),
     note: z.string().default(""),
     tools: z.array(z.string()).min(1),

@@ -5,20 +5,12 @@
 import { getCollection, getEntry } from "astro:content";
 import Page from "../layouts/Page.astro";
 import { formatEntryDate, type YearMonth } from "../lib/timeline";
-import toolboxYaml from "../data/toolbox.yaml?raw";
 
 const POSTPONED_ID = "postponed";
 
 const site = (await getEntry("site", "site"))?.data;
 if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
-// Astro's data store sorts entries by id, so take the page order from the file itself.
-const fileOrder = [...toolboxYaml.matchAll(/^- id: *["']?([^"'\s#]+)/gm)].map((m) => m[1]);
-const position = (id: string): number => {
-  const index = fileOrder.indexOf(id);
-  if (index < 0) throw new Error(`Toolbox group "${id}" not found in src/data/toolbox.yaml order`);
-  return index;
-};
-const all = (await getCollection("toolbox")).sort((a, b) => position(a.id) - position(b.id));
+const all = (await getCollection("toolbox")).sort((a, b) => a.data.order - b.data.order);
 const groups = all.filter((g) => g.id !== POSTPONED_ID);
 const postponed = all.find((g) => g.id === POSTPONED_ID);
 const patched = formatEntryDate(site.lastPatched as YearMonth);
@@ -68,7 +60,7 @@ const art = {
 
   {postponed && (
     <section class="later" id={postponed.id}>
-      <h2 class="big">Postponed till the end of time</h2>
+      <h2 class="big">{postponed.data.name}</h2>
       {postponed.data.note && <p class="note">{postponed.data.note}</p>}
       <ul class="pills">
         {postponed.data.tools.map((tool) => (
