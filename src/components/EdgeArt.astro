@@ -13,7 +13,17 @@ const { left = [], right = [], mid } = Astro.props;
 ---
 
 <div class="edges" aria-hidden="true">
-  <div class="ecol l">{left.map((p) => <div class={`art m-${p.art}`} style={`top: ${p.top}px`} />)}</div>
-  <div class="ecol r">{right.map((p) => <div class={`art m-${p.art}`} style={`top: ${p.top}px`} />)}</div>
-  {mid && <div class={`art mid m-${mid.art}`} style={`top: ${mid.top}px; right: -8%; width: min(760px, 118%)`} />}
+  <div class="ecol l">
+    {left.map((p) => (
+      <div class={`art m-${p.art}`} style={`top: ${p.top}px`} />
+    ))}
+  </div>
+  <div class="ecol r">
+    {right.map((p) => (
+      <div class={`art m-${p.art}`} style={`top: ${p.top}px`} />
+    ))}
+  </div>
+  {mid && (
+    <div class={`art mid m-${mid.art}`} style={`top: ${mid.top}px; right: -8%; width: min(760px, 118%)`} />
+  )}
 </div>

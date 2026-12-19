@@ -20,7 +20,12 @@ export const GET: APIRoute = async () => {
       ...(entry.host ? { summary: entry.host } : {}),
       ...(entry.draft ? { draft: true } : {}),
     })),
-    { kind: "page", title: "Timeline", href: "/timeline", summary: "Papers, work, awards, competitions and events" },
+    {
+      kind: "page",
+      title: "Timeline",
+      href: "/timeline",
+      summary: "Papers, work, awards, competitions and events",
+    },
   ];
   const index = buildIndex(records, { isPublished: (record) => isPublished(record, { showDrafts }) });
   return new Response(JSON.stringify(index), { headers: { "Content-Type": "application/json" } });

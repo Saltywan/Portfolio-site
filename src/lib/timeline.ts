@@ -21,24 +21,13 @@ export type TimelineTag = (typeof TIMELINE_TAGS)[number];
 /** Tag used for filtering and the uni divider, never shown as a chip on Timeline rows. */
 export const HIDDEN_ROW_TAG: TimelineTag = "Before uni";
 
-export const CATEGORY_ORDER = [
-  "research",
-  "work",
-  "cyber",
-  "ai",
-  "other",
-] as const;
+export const CATEGORY_ORDER = ["research", "work", "cyber", "ai", "other"] as const;
 
 export type Category = (typeof CATEGORY_ORDER)[number];
 
 export type MedalTone = "gold" | "silver" | "bronze" | "plain";
 
-export const RESEARCH_STATUSES = [
-  "published",
-  "accepted",
-  "preprint",
-  "submitted",
-] as const;
+export const RESEARCH_STATUSES = ["published", "accepted", "preprint", "submitted"] as const;
 
 export type ResearchStatus = (typeof RESEARCH_STATUSES)[number];
 
@@ -131,10 +120,7 @@ export interface YearInReview {
   readonly months: readonly YearReviewMonth[];
   readonly highlights: readonly TimelineEntry[];
   readonly categoryCounts: Readonly<Record<Category, number>>;
-  readonly sections: readonly [
-    YearReviewMonthsSection,
-    YearReviewHighlightsSection,
-  ];
+  readonly sections: readonly [YearReviewMonthsSection, YearReviewHighlightsSection];
 }
 
 export interface TimelineFilterState {
@@ -160,7 +146,9 @@ export class TimelineValidationError extends Error {
   readonly issues: readonly string[];
 
   constructor(issues: readonly string[]) {
-    super(`Invalid timeline data (${issues.length} issue${issues.length === 1 ? "" : "s"}):\n- ${issues.join("\n- ")}`);
+    super(
+      `Invalid timeline data (${issues.length} issue${issues.length === 1 ? "" : "s"}):\n- ${issues.join("\n- ")}`,
+    );
     this.name = "TimelineValidationError";
     this.issues = issues;
   }
@@ -311,9 +299,7 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
           `${label}: invalid "end" (${String(item.end)}); expected quoted "YYYY-MM" with month 01-12.`,
         );
       } else if (date !== null && item.end < date) {
-        issues.push(
-          `${label}: "end" (${item.end}) cannot be earlier than "date" (${date}).`,
-        );
+        issues.push(`${label}: "end" (${item.end}) cannot be earlier than "date" (${date}).`);
       } else {
         end = item.end;
       }
@@ -409,7 +395,12 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
           validResearch = false;
         }
 
-        if (validResearch && typeof venue === "string" && typeof status === "string" && isResearchStatus(status)) {
+        if (
+          validResearch &&
+          typeof venue === "string" &&
+          typeof status === "string" &&
+          isResearchStatus(status)
+        ) {
           const trimmedUrl = typeof url === "string" && url.trim() !== "" ? url.trim() : undefined;
           research = {
             venue: venue.trim(),
@@ -582,9 +573,7 @@ export function formatMonthRange(date: YearMonth, end?: YearMonth): string {
 /**
  * Stably sorts entries newest-first by end month (or start month when single-month).
  */
-export function sortEntriesNewestFirst(
-  entries: readonly TimelineEntry[],
-): TimelineEntry[] {
+export function sortEntriesNewestFirst(entries: readonly TimelineEntry[]): TimelineEntry[] {
   return [...entries].sort((a, b) => compareYearMonth(effectiveDate(b), effectiveDate(a)));
 }
 
@@ -593,10 +582,7 @@ export function sortEntriesNewestFirst(
  * from the earliest entry start month to max(latest entry start month, current Bangkok month).
  * Every entry is counted ONCE in its START month (`entry.date`).
  */
-export function chartMonths(
-  entries: readonly TimelineEntry[],
-  now: Date,
-): ChartMonth[] {
+export function chartMonths(entries: readonly TimelineEntry[], now: Date): ChartMonth[] {
   const currentMonth = toBangkokYearMonth(now);
   if (entries.length === 0) {
     return [];
@@ -653,10 +639,7 @@ export function chartMonths(
 /**
  * Returns entries whose start month matches `month`, newest-first.
  */
-export function entriesInMonth(
-  entries: readonly TimelineEntry[],
-  month: YearMonth,
-): TimelineEntry[] {
+export function entriesInMonth(entries: readonly TimelineEntry[], month: YearMonth): TimelineEntry[] {
   return sortEntriesNewestFirst(entries).filter((entry) => entry.date === month);
 }
 
@@ -714,10 +697,7 @@ export function newestBusyMonth(entries: readonly TimelineEntry[]): YearMonth | 
 /**
  * Returns the newest N entries for the Front's Latest section (default 4).
  */
-export function deriveLatest(
-  entries: readonly TimelineEntry[],
-  limit = 4,
-): TimelineEntry[] {
+export function deriveLatest(entries: readonly TimelineEntry[], limit = 4): TimelineEntry[] {
   if (limit <= 0) {
     return [];
   }
@@ -728,9 +708,7 @@ export function deriveLatest(
  * Returns entries with `research` metadata for the Front's Research section, newest-first.
  */
 export function deriveResearch(entries: readonly TimelineEntry[]): TimelineEntry[] {
-  return sortEntriesNewestFirst(entries).filter(
-    (entry) => entry.research !== undefined,
-  );
+  return sortEntriesNewestFirst(entries).filter((entry) => entry.research !== undefined);
 }
 
 /**
@@ -742,9 +720,7 @@ export function deriveCompetitions(
   entries: readonly TimelineEntry[],
   sortBy: CompetitionSort = "featured",
 ): TimelineEntry[] {
-  const competitions = sortEntriesNewestFirst(entries).filter(
-    (entry) => entry.competition !== undefined,
-  );
+  const competitions = sortEntriesNewestFirst(entries).filter((entry) => entry.competition !== undefined);
 
   if (sortBy === "date") {
     return competitions;
@@ -795,9 +771,7 @@ export function groupEntriesByYear(entries: readonly TimelineEntry[]): YearGroup
  * Locates where the "Started at KMUTT" divider goes:
  * directly above the newest entry tagged "Before uni" in newest-first order.
  */
-export function findUniDividerPosition(
-  entries: readonly TimelineEntry[],
-): UniDividerPosition | null {
+export function findUniDividerPosition(entries: readonly TimelineEntry[]): UniDividerPosition | null {
   const sorted = sortEntriesNewestFirst(entries);
   for (let index = 0; index < sorted.length; index += 1) {
     const entry = sorted[index];
@@ -828,14 +802,9 @@ export function availableReviewYears(entries: readonly TimelineEntry[]): number[
  * Builds the Year in review data for a single year.
  * Ordered with months first (chronological ascending), then highlights (starred entries).
  */
-export function deriveYearInReview(
-  entries: readonly TimelineEntry[],
-  year: number,
-): YearInReview {
+export function deriveYearInReview(entries: readonly TimelineEntry[], year: number): YearInReview {
   const yearPrefix = `${String(year).padStart(4, "0")}-`;
-  const yearEntries = sortEntriesNewestFirst(entries).filter((entry) =>
-    entry.date.startsWith(yearPrefix),
-  );
+  const yearEntries = sortEntriesNewestFirst(entries).filter((entry) => entry.date.startsWith(yearPrefix));
 
   const byMonth = new Map<YearMonth, TimelineEntry[]>();
   const categoryCounts: Record<Category, number> = {
@@ -886,19 +855,14 @@ export function deriveYearInReview(
 /**
  * One tag at a time: clicking the active tag clears it; clicking another swaps to it.
  */
-export function toggleTagFilter(
-  state: TimelineFilterState,
-  tag: TimelineTag,
-): TimelineFilterState {
+export function toggleTagFilter(state: TimelineFilterState, tag: TimelineTag): TimelineFilterState {
   return {
     tag: state.tag === tag ? null : tag,
     highlightsOnly: state.highlightsOnly,
   };
 }
 
-export function toggleHighlightsFilter(
-  state: TimelineFilterState,
-): TimelineFilterState {
+export function toggleHighlightsFilter(state: TimelineFilterState): TimelineFilterState {
   return {
     tag: state.tag,
     highlightsOnly: !state.highlightsOnly,
@@ -917,10 +881,7 @@ export function activeFilterCount(state: TimelineFilterState): number {
   return (state.tag !== null ? 1 : 0) + (state.highlightsOnly ? 1 : 0);
 }
 
-export function matchesTimelineFilter(
-  entry: FilterableEntry,
-  state: TimelineFilterState,
-): boolean {
+export function matchesTimelineFilter(entry: FilterableEntry, state: TimelineFilterState): boolean {
   if (state.highlightsOnly && !entry.star) {
     return false;
   }
@@ -996,10 +957,7 @@ export function resolveFilterForHash<T extends FilterableEntry>(
 /**
  * Accessible result-count text for the Timeline filter live region.
  */
-export function formatFilterAnnouncement(
-  count: number,
-  state: TimelineFilterState,
-): string {
+export function formatFilterAnnouncement(count: number, state: TimelineFilterState): string {
   const noun = count === 1 ? "entry" : "entries";
   if (count === 0) {
     return "No entries match the current filter";

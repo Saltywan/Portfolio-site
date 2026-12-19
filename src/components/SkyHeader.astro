@@ -13,7 +13,9 @@ const { title, intro, current } = Astro.props;
 
 <div class="band hdr">
   <div class="fx" aria-hidden="true">
-    <div class="ssky"><div class="drift"></div></div>
+    <div class="ssky">
+      <div class="drift"></div>
+    </div>
     <div class="hfade"></div>
     <div class="orb"></div>
     <svg class="flock" viewBox="0 0 160 50">
@@ -24,16 +26,17 @@ const { title, intro, current } = Astro.props;
     </svg>
   </div>
   <header class="wrap top" data-menu>
-    <a class="brand" href="/"><span class="alo" aria-hidden="true"></span>{BRAND}</a>
+    <a class="brand" href="/">
+      <span class="alo" aria-hidden="true"></span>
+      {BRAND}
+    </a>
     <nav class="nav" aria-label="Main">
       <div class="navl" id="mainmenu">
-        {
-          NAV.map((item) => (
-            <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
-              {item.label}
-            </a>
-          ))
-        }
+        {NAV.map((item) => (
+          <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
+            {item.label}
+          </a>
+        ))}
       </div>
       <HeaderButtons menuId="mainmenu" />
     </nav>

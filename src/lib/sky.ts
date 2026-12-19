@@ -338,11 +338,7 @@ function linearizeChannel(channel255: number): number {
 
 export function relativeLuminance(hex: HexColor): number {
   const [r, g, b] = parseHex(hex);
-  return (
-    0.2126 * linearizeChannel(r) +
-    0.7152 * linearizeChannel(g) +
-    0.0722 * linearizeChannel(b)
-  );
+  return 0.2126 * linearizeChannel(r) + 0.7152 * linearizeChannel(g) + 0.0722 * linearizeChannel(b);
 }
 
 export function contrastRatio(a: HexColor, b: HexColor): number {
@@ -674,8 +670,7 @@ export function skyAt(instant: Date, opts?: SkyOptions): SkyState {
   const foregroundBand = multiplyHex(FOREGROUND_BASE_COLOR, tint);
   const cloudTint = mixHex(tint, LIGHT_POLE, 0.5 * (1 - stars));
 
-  const isLightText =
-    contrastRatio(LIGHT_POLE, background) >= contrastRatio(DARK_POLE, background);
+  const isLightText = contrastRatio(LIGHT_POLE, background) >= contrastRatio(DARK_POLE, background);
   const text: TextTone = isLightText ? "light" : "dark";
   const pole = isLightText ? LIGHT_POLE : DARK_POLE;
   const baseTokens = isLightText ? LIGHT_TEXT_TOKENS : DARK_TEXT_TOKENS;

@@ -6,7 +6,9 @@ import Icon from "./Icon.astro";
 <dialog class="srbox" aria-label="Search" data-search>
   <div class="srhead">
     <Icon name="search" />
-    <label class="sr-only" for="srq">Search the site</label>
+    <label class="sr-only" for="srq">
+      Search the site
+    </label>
     <input
       id="srq"
       class="srin"
@@ -20,18 +22,25 @@ import Icon from "./Icon.astro";
       aria-autocomplete="list"
     />
     <button class="srx" type="button" data-search-close>
-      <span class="kc">Esc</span><span class="tx">Cancel</span>
+      <span class="kc">Esc</span>
+      <span class="tx">Cancel</span>
     </button>
   </div>
   <div class="srres" id="srlist" role="listbox" aria-label="Results"></div>
-  <p class="srhint" data-search-hint>Try “thai”, “guardrail” or “CTF”.</p>
+  <p class="srhint" data-search-hint>
+    Try “thai”, “guardrail” or “CTF”.
+  </p>
   <div class="srnone" data-search-none hidden>
-    <p>Nothing found for “<span data-search-q></span>”.</p>
+    <p>
+      Nothing found for “<span data-search-q></span>”.
+    </p>
     <p>
       Try a shorter word, or browse <a href="/timeline">Timeline</a>, <a href="/projects">Projects</a> or{" "}
       <a href="/journal">Journal</a>.
     </p>
   </div>
   <p class="sr-only" aria-live="polite" data-search-count></p>
-  <p class="srkeys" aria-hidden="true">↑ ↓ to move · Enter to open · Esc to close</p>
+  <p class="srkeys" aria-hidden="true">
+    ↑ ↓ to move · Enter to open · Esc to close
+  </p>
 </dialog>

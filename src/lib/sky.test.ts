@@ -104,15 +104,9 @@ describe("skyAt WCAG AA contrast across 24 hours", () => {
   test("all text tokens (text, muted, accent) meet >= 4.5:1 at every single minute", () => {
     for (let m = 0; m < 1440; m++) {
       const state = skyAt(bangkokInstant("2026-06-15", Math.floor(m / 60), m % 60));
-      expect(contrastRatio(state.tokens.text, state.background)).toBeGreaterThanOrEqual(
-        MIN_TEXT_CONTRAST,
-      );
-      expect(contrastRatio(state.tokens.muted, state.background)).toBeGreaterThanOrEqual(
-        MIN_TEXT_CONTRAST,
-      );
-      expect(contrastRatio(state.tokens.accent, state.background)).toBeGreaterThanOrEqual(
-        MIN_TEXT_CONTRAST,
-      );
+      expect(contrastRatio(state.tokens.text, state.background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      expect(contrastRatio(state.tokens.muted, state.background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      expect(contrastRatio(state.tokens.accent, state.background)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
     }
   });
 
@@ -363,8 +357,8 @@ describe("meteor schedule", () => {
     expect(() => evaluateMeteorNight("2026-13-01")).toThrow(RangeError);
     expect(() => evaluateMeteorNight("2026-02-30")).toThrow(RangeError);
     expect(() => seededMeteorDaysForMonth(2026, 6, "s", -1)).toThrow(RangeError);
-    expect(() =>
-      skyAt(bangkokInstant("2026-08-12", 23, 0), { meteor: { minStars: 1.5 } }),
-    ).toThrow(RangeError);
+    expect(() => skyAt(bangkokInstant("2026-08-12", 23, 0), { meteor: { minStars: 1.5 } })).toThrow(
+      RangeError,
+    );
   });
 });

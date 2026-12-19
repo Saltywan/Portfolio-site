@@ -118,8 +118,7 @@ const VALID_KINDS: ReadonlySet<string> = new Set<SearchRecordKind>([
 ]);
 
 /** Matches YYYY, YYYY-MM, YYYY-MM-DD, or ISO-8601 datetime strings. */
-const ISO_DATE_PREFIX =
-  /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?(?:T.*)?$/;
+const ISO_DATE_PREFIX = /^(\d{4})(?:-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?)?(?:T.*)?$/;
 
 const LATIN_COMBINING_MARKS = /[\u0300-\u036f]/g;
 const DASH_VARIANTS = /[\u2010-\u2015\u2212]/g;
@@ -162,7 +161,7 @@ function normalizeWithMap(raw: string): NormalizedMap {
   const starts: number[] = [];
   const ends: number[] = [];
 
-  for (let i = 0; i < raw.length; ) {
+  for (let i = 0; i < raw.length;) {
     const cp = raw.codePointAt(i);
     if (cp === undefined) break;
     const step = cp > 0xffff ? 2 : 1;
@@ -188,9 +187,7 @@ function parseDateSortKey(date: string | undefined, href?: string): number {
   const match = ISO_DATE_PREFIX.exec(date);
   if (!match) {
     const context = href ? ` for "${href}"` : "";
-    throw new Error(
-      `Invalid search record date "${date}"${context}: expected YYYY, YYYY-MM, or ISO date.`,
-    );
+    throw new Error(`Invalid search record date "${date}"${context}: expected YYYY, YYYY-MM, or ISO date.`);
   }
   const year = Number(match[1]);
   const month = match[2] !== undefined ? Number(match[2]) : 0;
@@ -435,11 +432,7 @@ export function splitHighlightSegments(
  * unspaced Thai substring matching, multi-word AND, fixed group ordering,
  * ranking, per-group truncation, and flat keyboard-navigation order.
  */
-export function search(
-  index: SearchIndex,
-  query: string,
-  options: SearchOptions = {},
-): SearchResult {
+export function search(index: SearchIndex, query: string, options: SearchOptions = {}): SearchResult {
   if (index.v !== 1) {
     throw new Error(`Unsupported search index version: ${String(index.v)}.`);
   }

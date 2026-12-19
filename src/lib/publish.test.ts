@@ -15,35 +15,23 @@ describe("isPublished", () => {
     expect(isPublished({ draft: true }, {})).toBe(false);
     expect(isPublished({ draft: true }, { showDrafts: false })).toBe(false);
     expect(isPublished({ data: { draft: true } })).toBe(false);
-    expect(
-      isPublished({ data: { draft: true } }, { showDrafts: false }),
-    ).toBe(false);
+    expect(isPublished({ data: { draft: true } }, { showDrafts: false })).toBe(false);
   });
 
   test("includes drafts only when showDrafts is explicitly true", () => {
     expect(isPublished({ draft: true }, { showDrafts: true })).toBe(true);
-    expect(isPublished({ data: { draft: true } }, { showDrafts: true })).toBe(
-      true,
-    );
+    expect(isPublished({ data: { draft: true } }, { showDrafts: true })).toBe(true);
     expect(isPublished({ draft: false }, { showDrafts: true })).toBe(true);
   });
 });
 
 describe("filterPublished", () => {
   test("filters plain items and preserves item types", () => {
-    const items = [
-      { id: "a", draft: false },
-      { id: "b", draft: true },
-      { id: "c" },
-    ];
+    const items = [{ id: "a", draft: false }, { id: "b", draft: true }, { id: "c" }];
 
     expect(filterPublished(items).map((item) => item.id)).toEqual(["a", "c"]);
-    expect(
-      filterPublished(items, { showDrafts: false }).map((item) => item.id),
-    ).toEqual(["a", "c"]);
-    expect(
-      filterPublished(items, { showDrafts: true }).map((item) => item.id),
-    ).toEqual(["a", "b", "c"]);
+    expect(filterPublished(items, { showDrafts: false }).map((item) => item.id)).toEqual(["a", "c"]);
+    expect(filterPublished(items, { showDrafts: true }).map((item) => item.id)).toEqual(["a", "b", "c"]);
   });
 
   test("filters Astro-shaped collection entries", () => {
@@ -53,13 +41,12 @@ describe("filterPublished", () => {
       { id: "post-3", data: { title: "Default" } },
     ];
 
-    expect(filterPublished(entries).map((entry) => entry.id)).toEqual([
+    expect(filterPublished(entries).map((entry) => entry.id)).toEqual(["post-1", "post-3"]);
+    expect(filterPublished(entries, { showDrafts: true }).map((entry) => entry.id)).toEqual([
       "post-1",
+      "post-2",
       "post-3",
     ]);
-    expect(
-      filterPublished(entries, { showDrafts: true }).map((entry) => entry.id),
-    ).toEqual(["post-1", "post-2", "post-3"]);
   });
 });
 

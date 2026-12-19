@@ -41,7 +41,9 @@ const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
     <Font cssVariable="--font-thai" />
   </head>
   <body class={`s-${sky}`}>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
     <Dock current={current} />
     <SearchDialog />
     <SkyHeader title={heading} intro={intro} current={current} />

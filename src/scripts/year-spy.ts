@@ -20,7 +20,8 @@ function update(): void {
 
   let current = list[0]?.dataset["year"];
   if (window.scrollY > 1) {
-    for (const section of list) if (section.getBoundingClientRect().top <= line) current = section.dataset["year"];
+    for (const section of list)
+      if (section.getBoundingClientRect().top <= line) current = section.dataset["year"];
   }
   const doc = document.documentElement;
   if (list.length && window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {

@@ -70,9 +70,7 @@ describe("src/data/timeline.yaml", () => {
     const starred = timelineEntries.filter((entry) => entry.star);
     expect(starred).toHaveLength(13);
 
-    const guardrails = timelineEntries.find(
-      (entry) => entry.id === "2026-thai-llm-guardrails",
-    );
+    const guardrails = timelineEntries.find((entry) => entry.id === "2026-thai-llm-guardrails");
     expect(guardrails?.research?.venue).toBe("iSAI\u2011NLP");
     expect(guardrails?.research?.status).toBe("accepted");
   });
@@ -88,56 +86,42 @@ describe("validateTimelineEntries", () => {
   };
 
   test("rejects non-array root", () => {
-    expect(() => validateTimelineEntries({ id: "2026-a" })).toThrow(
-      TimelineValidationError,
-    );
+    expect(() => validateTimelineEntries({ id: "2026-a" })).toThrow(TimelineValidationError);
   });
 
   test("rejects duplicate ids with a clear error", () => {
-    expect(() =>
-      validateTimelineEntries([validEntry, { ...validEntry, title: "Second" }]),
-    ).toThrow(/duplicate id/i);
+    expect(() => validateTimelineEntries([validEntry, { ...validEntry, title: "Second" }])).toThrow(
+      /duplicate id/i,
+    );
   });
 
   test("rejects malformed ids", () => {
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, id: "Sample_Event" }]),
-    ).toThrow(/<year>-<short-name>/);
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, id: "no-year-prefix" }]),
-    ).toThrow(/<year>-<short-name>/);
+    expect(() => validateTimelineEntries([{ ...validEntry, id: "Sample_Event" }])).toThrow(
+      /<year>-<short-name>/,
+    );
+    expect(() => validateTimelineEntries([{ ...validEntry, id: "no-year-prefix" }])).toThrow(
+      /<year>-<short-name>/,
+    );
   });
 
   test("rejects bad start and end months and inverted ranges", () => {
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, date: "2026-13" }]),
-    ).toThrow(/invalid "date"/i);
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, date: "2026-00" }]),
-    ).toThrow(/invalid "date"/i);
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, date: "2026-7" }]),
-    ).toThrow(/invalid "date"/i);
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, end: "2026-99" }]),
-    ).toThrow(/invalid "end"/i);
-    expect(() =>
-      validateTimelineEntries([
-        { ...validEntry, date: "2026-07", end: "2026-05" },
-      ]),
-    ).toThrow(/cannot be earlier/i);
+    expect(() => validateTimelineEntries([{ ...validEntry, date: "2026-13" }])).toThrow(/invalid "date"/i);
+    expect(() => validateTimelineEntries([{ ...validEntry, date: "2026-00" }])).toThrow(/invalid "date"/i);
+    expect(() => validateTimelineEntries([{ ...validEntry, date: "2026-7" }])).toThrow(/invalid "date"/i);
+    expect(() => validateTimelineEntries([{ ...validEntry, end: "2026-99" }])).toThrow(/invalid "end"/i);
+    expect(() => validateTimelineEntries([{ ...validEntry, date: "2026-07", end: "2026-05" }])).toThrow(
+      /cannot be earlier/i,
+    );
   });
 
   test("rejects unknown tags and duplicate tags on an entry", () => {
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, tags: ["AI", "Space"] }]),
-    ).toThrow(/unknown tag "Space"/i);
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, tags: ["AI", "AI"] }]),
-    ).toThrow(/duplicate tag "AI"/i);
-    expect(() =>
-      validateTimelineEntries([{ ...validEntry, tags: [] }]),
-    ).toThrow(/non-empty array/i);
+    expect(() => validateTimelineEntries([{ ...validEntry, tags: ["AI", "Space"] }])).toThrow(
+      /unknown tag "Space"/i,
+    );
+    expect(() => validateTimelineEntries([{ ...validEntry, tags: ["AI", "AI"] }])).toThrow(
+      /duplicate tag "AI"/i,
+    );
+    expect(() => validateTimelineEntries([{ ...validEntry, tags: [] }])).toThrow(/non-empty array/i);
   });
 
   test("rejects duplicate competition featured ranks and bad research status", () => {
@@ -182,9 +166,7 @@ describe("validateTimelineEntries", () => {
 
 describe("deriveCategory", () => {
   test("follows Research > Work > Cybersecurity > AI > Other", () => {
-    expect(deriveCategory(["Research", "Work", "Cybersecurity", "AI"])).toBe(
-      "research",
-    );
+    expect(deriveCategory(["Research", "Work", "Cybersecurity", "AI"])).toBe("research");
     expect(deriveCategory(["AI", "Research"])).toBe("research");
     expect(deriveCategory(["Work", "Cybersecurity", "AI"])).toBe("work");
     expect(deriveCategory(["AI", "Work", "Before uni"])).toBe("work");
@@ -278,19 +260,13 @@ describe("chartMonths, busyMonths and entriesInMonth", () => {
     const apr2023 = series.find((item) => item.month === "2023-04");
     const jul2023 = series.find((item) => item.month === "2023-07");
     expect(apr2023?.count).toBe(1);
-    expect(apr2023?.blocks).toEqual([
-      { entryId: "2023-connected-tech-intern", category: "work" },
-    ]);
+    expect(apr2023?.blocks).toEqual([{ entryId: "2023-connected-tech-intern", category: "work" }]);
     expect(jul2023?.count).toBe(1);
-    expect(jul2023?.blocks.map((block) => block.entryId)).toEqual([
-      "2023-ai-text-detection",
-    ]);
+    expect(jul2023?.blocks.map((block) => block.entryId)).toEqual(["2023-ai-text-detection"]);
 
     // LINE MAN Wongnai is 2026-06..2026-07: counted once in 2026-06
     const jun2026 = series.find((item) => item.month === "2026-06");
-    expect(jun2026?.blocks).toEqual([
-      { entryId: "2026-lmwn-intern", category: "work" },
-    ]);
+    expect(jun2026?.blocks).toEqual([{ entryId: "2026-lmwn-intern", category: "work" }]);
 
     // August 2024 has 6 blocks
     const aug2024 = series.find((item) => item.month === "2024-08");
@@ -433,17 +409,12 @@ describe("Timeline grouping, uni divider and visible row tags", () => {
       index: 32,
     });
 
-    const onlyUniEntries = timelineEntries.filter(
-      (entry) => !entry.tags.includes("Before uni"),
-    );
+    const onlyUniEntries = timelineEntries.filter((entry) => !entry.tags.includes("Before uni"));
     expect(findUniDividerPosition(onlyUniEntries)).toBeNull();
   });
 
   test("hides Before uni from row tag buttons", () => {
-    expect(getVisibleRowTags(["Work", "AI", "Before uni"])).toEqual([
-      "Work",
-      "AI",
-    ]);
+    expect(getVisibleRowTags(["Work", "AI", "Before uni"])).toEqual(["Work", "AI"]);
     expect(getVisibleRowTags(["Before uni"])).toEqual([]);
   });
 });
@@ -456,10 +427,7 @@ describe("deriveYearInReview", () => {
     expect(review2024.totalEntries).toBe(13);
 
     // Sections order: months first, then highlights
-    expect(review2024.sections.map((section) => section.kind)).toEqual([
-      "months",
-      "highlights",
-    ]);
+    expect(review2024.sections.map((section) => section.kind)).toEqual(["months", "highlights"]);
     expect(review2024.sections[0].months).toEqual(review2024.months);
     expect(review2024.sections[1].entries).toEqual(review2024.highlights);
 
@@ -482,18 +450,13 @@ describe("deriveYearInReview", () => {
   });
 
   test("lists available review years descending and handles empty years", () => {
-    expect(availableReviewYears(timelineEntries)).toEqual([
-      2026, 2025, 2024, 2023, 2022,
-    ]);
+    expect(availableReviewYears(timelineEntries)).toEqual([2026, 2025, 2024, 2023, 2022]);
 
     const emptyYear = deriveYearInReview(timelineEntries, 2021);
     expect(emptyYear.totalEntries).toBe(0);
     expect(emptyYear.months).toEqual([]);
     expect(emptyYear.highlights).toEqual([]);
-    expect(emptyYear.sections.map((section) => section.kind)).toEqual([
-      "months",
-      "highlights",
-    ]);
+    expect(emptyYear.sections.map((section) => section.kind)).toEqual(["months", "highlights"]);
   });
 });
 
@@ -532,32 +495,20 @@ describe("Timeline filters and hash landing", () => {
     const savedCyber = { tag: "Cybersecurity" as const, highlightsOnly: false };
 
     // Conflicting tag -> cleared
-    const conflictTag = resolveFilterForHash(
-      timelineEntries,
-      savedCyber,
-      "#2026-ai-benchmark-guardrail",
-    );
+    const conflictTag = resolveFilterForHash(timelineEntries, savedCyber, "#2026-ai-benchmark-guardrail");
     expect(conflictTag.clearedFilter).toBe(true);
     expect(conflictTag.filter).toEqual(EMPTY_TIMELINE_FILTER);
     expect(conflictTag.targetEntry?.id).toBe("2026-ai-benchmark-guardrail");
 
     // Conflicting highlightsOnly -> cleared
     const savedHighlights = { tag: "AI" as const, highlightsOnly: true };
-    const conflictStar = resolveFilterForHash(
-      timelineEntries,
-      savedHighlights,
-      "#2026-ais-jump-hackathon",
-    );
+    const conflictStar = resolveFilterForHash(timelineEntries, savedHighlights, "#2026-ais-jump-hackathon");
     expect(conflictStar.clearedFilter).toBe(true);
     expect(conflictStar.filter).toEqual(EMPTY_TIMELINE_FILTER);
     expect(conflictStar.targetEntry?.id).toBe("2026-ais-jump-hackathon");
 
     // Compatible saved filter -> kept
-    const compatible = resolveFilterForHash(
-      timelineEntries,
-      savedHighlights,
-      "#2026-ai-benchmark-guardrail",
-    );
+    const compatible = resolveFilterForHash(timelineEntries, savedHighlights, "#2026-ai-benchmark-guardrail");
     expect(compatible.clearedFilter).toBe(false);
     expect(compatible.filter).toEqual(savedHighlights);
     expect(compatible.targetEntry?.id).toBe("2026-ai-benchmark-guardrail");
@@ -592,21 +543,12 @@ describe("draft exclusion across Timeline views", () => {
 
     expect(deriveLatest(published).some((e) => e.id === draftEntry.id)).toBe(false);
     expect(deriveResearch(published).some((e) => e.id === draftEntry.id)).toBe(false);
-    expect(deriveCompetitions(published).some((e) => e.id === draftEntry.id)).toBe(
-      false,
-    );
+    expect(deriveCompetitions(published).some((e) => e.id === draftEntry.id)).toBe(false);
     expect(entriesInMonth(published, "2026-11")).toEqual([]);
     expect(
-      chartMonths(published, new Date("2026-12-19T12:00:00Z")).reduce(
-        (sum, m) => sum + m.count,
-        0,
-      ),
+      chartMonths(published, new Date("2026-12-19T12:00:00Z")).reduce((sum, m) => sum + m.count, 0),
     ).toBe(45);
-    expect(
-      deriveYearInReview(published, 2026).highlights.some(
-        (e) => e.id === draftEntry.id,
-      ),
-    ).toBe(false);
+    expect(deriveYearInReview(published, 2026).highlights.some((e) => e.id === draftEntry.id)).toBe(false);
 
     // Preview build with showDrafts: true includes it
     expect(deriveLatest(preview)[0]?.id).toBe(draftEntry.id);

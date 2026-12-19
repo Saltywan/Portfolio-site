@@ -48,18 +48,24 @@ const art = {
   art={art}
 >
   <div class="filters needs-js" data-filters>
-    <button class="chip filter-toggle" type="button" aria-expanded="false" aria-controls="tl-tags" data-filters-toggle>
+    <button
+      class="chip filter-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="tl-tags"
+      data-filters-toggle
+    >
       Filters
     </button>
     <div id="tl-tags" class="tagbar" role="group" aria-label="Filter by tag" data-open="false">
-      {
-        TIMELINE_TAGS.map((tag) => (
-          <button class="chip" type="button" aria-pressed="false" data-filter-tag={tag}>
-            {tag}
-          </button>
-        ))
-      }
-      <button class="fclear" type="button" data-filter-clear hidden>Clear</button>
+      {TIMELINE_TAGS.map((tag) => (
+        <button class="chip" type="button" aria-pressed="false" data-filter-tag={tag}>
+          {tag}
+        </button>
+      ))}
+      <button class="fclear" type="button" data-filter-clear hidden>
+        Clear
+      </button>
     </div>
     <button class="chip hl" type="button" aria-pressed="false" data-filter-highlights>
       <Icon name="star" size={14} />
@@ -68,83 +74,87 @@ const art = {
   </div>
 
   <nav class="rail needs-js" aria-label="Years" data-rail>
-    {
-      years.map((group) => (
-        <a class="tick" href={`#y${group.year}`} data-year-link={group.year}>
-          <span class="tick-bar" aria-hidden="true" />
-          <span class="tick-label">{group.year}</span>
-        </a>
-      ))
-    }
+    {years.map((group) => (
+      <a class="tick" href={`#y${group.year}`} data-year-link={group.year}>
+        <span class="tick-bar" aria-hidden="true" />
+        <span class="tick-label">{group.year}</span>
+      </a>
+    ))}
   </nav>
   <nav class="yjump" aria-label="Jump to year" data-yjump>
-    {
-      years.map((group) => (
-        <a href={`#y${group.year}`} data-year-link={group.year}>
-          {group.year}
-        </a>
-      ))
-    }
+    {years.map((group) => (
+      <a href={`#y${group.year}`} data-year-link={group.year}>
+        {group.year}
+      </a>
+    ))}
   </nav>
 
   <p class="sr-only" aria-live="polite" data-filter-count></p>
   <p class="fempty" data-filter-empty hidden>
-    Nothing matches this filter. <button class="fclear" type="button" data-filter-clear>Clear filters</button>
+    Nothing matches this filter.{" "}
+    <button class="fclear" type="button" data-filter-clear>
+      Clear filters
+    </button>
   </p>
 
-  {
-    years.map((group) => (
-      <section class="ysec" id={`y${group.year}`} data-year={group.year}>
-        <h2 class="yh">{group.year}</h2>
-        {group.entries.map((entry) => {
-          const tone = deriveMedalTone(entry.placing);
-          const mark = entryMark(entry);
-          return (
-            <>
-              {divider?.beforeEntryId === entry.id && (
-                <div class="unidiv" data-divider>
-                  <span>Started at KMUTT, 2023</span>
-                  <span class="line" aria-hidden="true" />
-                </div>
-              )}
-              <div class="trow" id={entry.id} data-tags={entry.tags.join("|")} data-star={String(entry.star)}>
-                <span class="td">{formatMonthRange(entry.date, entry.end)}</span>
-                <span class="logo tlogo" role="img" aria-label={`${entry.host ?? mark} logo placeholder`}>
-                  {mark}
-                </span>
-                <span class="tt">
-                  {entry.title}
-                  {entry.research && (
-                    <span class="venue">
-                      , {entry.research.status} at {entry.research.venue}
-                    </span>
-                  )}
-                  {entry.placing && tone && (
-                    <span class="rank tpill" data-m={MEDAL[tone]}>
-                      {entry.placing}
-                    </span>
-                  )}
-                  <span class="rtags">
-                    {entry.star && (
-                      <svg class="hstar" role="img" aria-label="Highlight" width="13" height="13" viewBox="0 0 24 24">
-                        <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.1L12 17.6 5.7 21.4l1.6-7.1L2 9.6 9 9z" />
-                      </svg>
-                    )}
-                    {getVisibleRowTags(entry.tags).map((tag) => (
-                      <button class="tag" type="button" data-filter-tag={tag} aria-label={`Filter by ${tag}`}>
-                        {tag}
-                      </button>
-                    ))}
-                  </span>
-                </span>
-                <span class="th">{entry.host?.replace(/^\[host\?\]$/, "")}</span>
+  {years.map((group) => (
+    <section class="ysec" id={`y${group.year}`} data-year={group.year}>
+      <h2 class="yh">{group.year}</h2>
+      {group.entries.map((entry) => {
+        const tone = deriveMedalTone(entry.placing);
+        const mark = entryMark(entry);
+        return (
+          <>
+            {divider?.beforeEntryId === entry.id && (
+              <div class="unidiv" data-divider>
+                <span>Started at KMUTT, 2023</span>
+                <span class="line" aria-hidden="true" />
               </div>
-            </>
-          );
-        })}
-      </section>
-    ))
-  }
+            )}
+            <div class="trow" id={entry.id} data-tags={entry.tags.join("|")} data-star={String(entry.star)}>
+              <span class="td">{formatMonthRange(entry.date, entry.end)}</span>
+              <span class="logo tlogo" role="img" aria-label={`${entry.host ?? mark} logo placeholder`}>
+                {mark}
+              </span>
+              <span class="tt">
+                {entry.title}
+                {entry.research && (
+                  <span class="venue">
+                    , {entry.research.status} at {entry.research.venue}
+                  </span>
+                )}
+                {entry.placing && tone && (
+                  <span class="rank tpill" data-m={MEDAL[tone]}>
+                    {entry.placing}
+                  </span>
+                )}
+                <span class="rtags">
+                  {entry.star && (
+                    <svg
+                      class="hstar"
+                      role="img"
+                      aria-label="Highlight"
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.1L12 17.6 5.7 21.4l1.6-7.1L2 9.6 9 9z" />
+                    </svg>
+                  )}
+                  {getVisibleRowTags(entry.tags).map((tag) => (
+                    <button class="tag" type="button" data-filter-tag={tag} aria-label={`Filter by ${tag}`}>
+                      {tag}
+                    </button>
+                  ))}
+                </span>
+              </span>
+              <span class="th">{entry.host?.replace(/^\[host\?\]$/, "")}</span>
+            </div>
+          </>
+        );
+      })}
+    </section>
+  ))}
 </Page>
 
 <script>

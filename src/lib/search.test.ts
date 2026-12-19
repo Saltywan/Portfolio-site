@@ -119,10 +119,9 @@ describe("buildIndex", () => {
     ).toThrow(/duplicate/i);
 
     expect(() =>
-      buildIndex(
-        [{ kind: "timeline", title: "Bad Date", href: "/timeline#bad", date: "Oct 2026" }],
-        { isPublished: onlyPublished },
-      ),
+      buildIndex([{ kind: "timeline", title: "Bad Date", href: "/timeline#bad", date: "Oct 2026" }], {
+        isPublished: onlyPublished,
+      }),
     ).toThrow(/invalid search record date/i);
   });
 
@@ -137,9 +136,7 @@ describe("buildIndex", () => {
     ];
 
     const forward = JSON.stringify(buildIndex(records, { isPublished: onlyPublished }));
-    const reversed = JSON.stringify(
-      buildIndex([...records].reverse(), { isPublished: onlyPublished }),
-    );
+    const reversed = JSON.stringify(buildIndex([...records].reverse(), { isPublished: onlyPublished }));
     const rotated = JSON.stringify(
       buildIndex([...records.slice(3), ...records.slice(0, 3)], { isPublished: onlyPublished }),
     );
@@ -438,11 +435,7 @@ describe("search — ranking within a group", () => {
     );
 
     const result = search(index, "guardrail");
-    expect(result.flat.map((h) => h.href)).toEqual([
-      "/projects/2026",
-      "/projects/2025",
-      "/projects/undated",
-    ]);
+    expect(result.flat.map((h) => h.href)).toEqual(["/projects/2026", "/projects/2025", "/projects/undated"]);
   });
 
   test("matches date field at rank 0 below title/tag/summary matches", () => {
@@ -529,9 +522,7 @@ describe("search — Latin accents, punctuation, Thai, emoji, and highlight rang
     const byAccented = search(index, "résumé");
     const accentedHit = requireHit(byAccented);
     expect(accentedHit.href).toBe("/posts/nfd");
-    expect(extractHighlighted(accentedHit.title, accentedHit.highlights)).toEqual([
-      "Re\u0301sume\u0301",
-    ]);
+    expect(extractHighlighted(accentedHit.title, accentedHit.highlights)).toEqual(["Re\u0301sume\u0301"]);
   });
 
   test("folds non-breaking hyphens, en-dashes, and typographic quotes", () => {
@@ -598,10 +589,9 @@ describe("search — Latin accents, punctuation, Thai, emoji, and highlight rang
   });
 
   test("keeps Thai combining vowel/tone clusters intact when highlighting partial prefixes", () => {
-    const index = buildIndex(
-      [{ kind: "post", title: "การกินข้าว", href: "/posts/eat", date: "2026-05-01" }],
-      { isPublished: onlyPublished },
-    );
+    const index = buildIndex([{ kind: "post", title: "การกินข้าว", href: "/posts/eat", date: "2026-05-01" }], {
+      isPublished: onlyPublished,
+    });
 
     // Searching "ก" in "กิน" must not split base consonant from combining vowel "ิ".
     const hit = requireHit(search(index, "ก"));
@@ -639,9 +629,7 @@ describe("search — Latin accents, punctuation, Thai, emoji, and highlight rang
 
     // Emoji surrogate pair before matched word doesn't shift UTF-16 highlight indices
     const afterEmojiHit = requireHit(search(index, "hackathon"));
-    expect(extractHighlighted(afterEmojiHit.title, afterEmojiHit.highlights)).toEqual([
-      "Hackathon",
-    ]);
+    expect(extractHighlighted(afterEmojiHit.title, afterEmojiHit.highlights)).toEqual(["Hackathon"]);
 
     // Emoji itself can be searched and highlighted cleanly
     const emojiHit = requireHit(search(index, "💩"));

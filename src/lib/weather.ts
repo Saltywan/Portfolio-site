@@ -66,9 +66,7 @@ export const MONSOON_MONTH_END = 10;
 export const AFTERNOON_STORM_START_HOUR = 13;
 export const AFTERNOON_STORM_END_HOUR = 21;
 
-export const DEFAULT_RAINY_DAYS: MonthlyRainyDays = [
-  1, 3, 4, 7, 16, 17, 18, 20, 21, 17, 6, 1,
-];
+export const DEFAULT_RAINY_DAYS: MonthlyRainyDays = [1, 3, 4, 7, 16, 17, 18, 20, 21, 17, 6, 1];
 
 export const DEFAULT_WEATHER_CONFIG: WeatherConfig = {
   mode: "calendar",
@@ -77,9 +75,7 @@ export const DEFAULT_WEATHER_CONFIG: WeatherConfig = {
   rainyDays: DEFAULT_RAINY_DAYS,
 };
 
-const NON_LEAP_MONTH_LENGTHS: MonthlyRainyDays = [
-  31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
-];
+const NON_LEAP_MONTH_LENGTHS: MonthlyRainyDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 const MONTH_NAMES = [
   "January",
@@ -110,17 +106,13 @@ function pad4(value: number): string {
 
 function validateYear(year: number): void {
   if (!Number.isInteger(year) || year < 1 || year > 9999) {
-    throw new RangeError(
-      `Invalid year "${String(year)}": expected an integer between 1 and 9999.`,
-    );
+    throw new RangeError(`Invalid year "${String(year)}": expected an integer between 1 and 9999.`);
   }
 }
 
 function validateMonth(month: number): void {
   if (!Number.isInteger(month) || month < 1 || month > 12) {
-    throw new RangeError(
-      `Invalid month "${String(month)}": expected an integer between 1 and 12.`,
-    );
+    throw new RangeError(`Invalid month "${String(month)}": expected an integer between 1 and 12.`);
   }
 }
 
@@ -182,9 +174,7 @@ export function toBangkokDateTime(instant: Date): BangkokDateTime {
   };
 }
 
-function parseOverrideDateKey(
-  dateKey: string,
-): { year: number; month: number; day: number } | null {
+function parseOverrideDateKey(dateKey: string): { year: number; month: number; day: number } | null {
   const match = DATE_KEY_PATTERN.exec(dateKey);
   if (!match) {
     return null;
@@ -192,11 +182,7 @@ function parseOverrideDateKey(
   const yearStr = match[1];
   const monthStr = match[2];
   const dayStr = match[3];
-  if (
-    yearStr === undefined ||
-    monthStr === undefined ||
-    dayStr === undefined
-  ) {
+  if (yearStr === undefined || monthStr === undefined || dayStr === undefined) {
     return null;
   }
 
@@ -229,9 +215,7 @@ export function validateWeatherConfig(config: WeatherConfig): void {
   }
 
   if (typeof config.seed !== "string" || config.seed.trim().length === 0) {
-    throw new WeatherConfigError(
-      "Weather seed must be a non-empty string.",
-    );
+    throw new WeatherConfigError("Weather seed must be a non-empty string.");
   }
 
   if (typeof config.afternoonStorms !== "boolean") {
@@ -255,11 +239,7 @@ export function validateWeatherConfig(config: WeatherConfig): void {
       const maxDays = NON_LEAP_MONTH_LENGTHS[i];
       const monthName = MONTH_NAMES[i] ?? `month ${String(i + 1)}`;
 
-      if (
-        typeof count !== "number" ||
-        !Number.isInteger(count) ||
-        count < 0
-      ) {
+      if (typeof count !== "number" || !Number.isInteger(count) || count < 0) {
         throw new WeatherConfigError(
           `Invalid rainyDays[${String(i)}] (${monthName}): expected a non-negative integer, got ${String(count)}.`,
         );
@@ -281,7 +261,7 @@ export function validateWeatherConfig(config: WeatherConfig): void {
       Array.isArray(config.overrides)
     ) {
       throw new WeatherConfigError(
-        "Invalid overrides: expected a record of YYYY-MM-DD dates to \"sunny\" | \"storm\".",
+        'Invalid overrides: expected a record of YYYY-MM-DD dates to "sunny" | "storm".',
       );
     }
 
@@ -333,12 +313,7 @@ function hashSeed128(input: string): [number, number, number, number] {
 /**
  * Small Fast Counter (sfc32) deterministic 32-bit PRNG returning unsigned uint32 values.
  */
-function createSfc32(
-  a: number,
-  b: number,
-  c: number,
-  d: number,
-): () => number {
+function createSfc32(a: number, b: number, c: number, d: number): () => number {
   let s0 = a >>> 0;
   let s1 = b >>> 0;
   let s2 = c >>> 0;
@@ -376,12 +351,7 @@ function nextUintBelow(nextUint32: () => number, bound: number): number {
  * Picks exactly `rainyCount` distinct days in `1..totalDays` using a seeded
  * Fisher-Yates shuffle keyed by `seed` + `"YYYY-MM"`.
  */
-function pickCalendarStormDays(
-  year: number,
-  month: number,
-  seed: string,
-  rainyCount: number,
-): number[] {
+function pickCalendarStormDays(year: number, month: number, seed: string, rainyCount: number): number[] {
   const totalDays = daysInMonth(year, month);
   if (rainyCount <= 0) {
     return [];
@@ -424,11 +394,7 @@ function isInAfternoonWindow(hour: number): boolean {
  * Returns the sorted list of 1-based storm days for a given Bangkok year and month.
  * Respects `mode: "off"` (returns `[]`) and any `overrides` falling in that month.
  */
-export function stormDaysOf(
-  year: number,
-  month: number,
-  config: WeatherConfig,
-): number[] {
+export function stormDaysOf(year: number, month: number, config: WeatherConfig): number[] {
   validateYear(year);
   validateMonth(month);
   validateWeatherConfig(config);
@@ -439,9 +405,7 @@ export function stormDaysOf(
 
   const rainyDays = config.rainyDays ?? DEFAULT_RAINY_DAYS;
   const rainyCount = rainyDays[month - 1] ?? 0;
-  const stormSet = new Set(
-    pickCalendarStormDays(year, month, config.seed, rainyCount),
-  );
+  const stormSet = new Set(pickCalendarStormDays(year, month, config.seed, rainyCount));
 
   if (config.overrides !== undefined) {
     const monthPrefix = `${pad4(year)}-${pad2(month)}-`;
@@ -468,10 +432,7 @@ export function stormDaysOf(
  * Computes the deterministic sky condition ("sunny" or "storm") for the given
  * UTC instant in Bangkok time (UTC+7).
  */
-export function weatherAt(
-  instant: Date,
-  config: WeatherConfig,
-): WeatherResult {
+export function weatherAt(instant: Date, config: WeatherConfig): WeatherResult {
   validateWeatherConfig(config);
   const bangkok = toBangkokDateTime(instant);
 
@@ -501,12 +462,7 @@ export function weatherAt(
 
   const rainyDays = config.rainyDays ?? DEFAULT_RAINY_DAYS;
   const rainyCount = rainyDays[bangkok.month - 1] ?? 0;
-  const stormDays = pickCalendarStormDays(
-    bangkok.year,
-    bangkok.month,
-    config.seed,
-    rainyCount,
-  );
+  const stormDays = pickCalendarStormDays(bangkok.year, bangkok.month, config.seed, rainyCount);
   const isStormDay = stormDays.includes(bangkok.day);
 
   if (!isStormDay) {

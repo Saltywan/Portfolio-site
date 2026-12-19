@@ -8,14 +8,7 @@ interface Props {
 const { name, size = 20, class: className } = Astro.props;
 ---
 
-<svg
-  class={className}
-  aria-hidden="true"
-  width={size}
-  height={size}
-  viewBox="0 0 24 24"
-  data-icon={name}
->
+<svg class={className} aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" data-icon={name}>
   {name === "search" && (
     <>
       <circle cx="10.5" cy="10.5" r="6.5" />

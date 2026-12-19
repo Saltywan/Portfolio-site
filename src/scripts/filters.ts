@@ -127,7 +127,9 @@ document.addEventListener("click", (event) => {
     setState(EMPTY_TIMELINE_FILTER);
     // Focus goes back to the filter controls (BEHAVIOUR.md "Filters").
     const first =
-      toggle && toggle.offsetParent !== null ? toggle : bar?.querySelector<HTMLElement>(".chip[data-filter-tag]");
+      toggle && toggle.offsetParent !== null
+        ? toggle
+        : bar?.querySelector<HTMLElement>(".chip[data-filter-tag]");
     first?.focus();
   }
 });
