@@ -1,12 +1,13 @@
 ---
 // Frame for every inner page: head, dock, search, sky header, body with margin art, footer.
 import { Font } from "astro:assets";
+import { getEntry } from "astro:content";
 import Dock from "../components/Dock.astro";
 import EdgeArt, { type ArtPiece } from "../components/EdgeArt.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SkyHeader from "../components/SkyHeader.astro";
-import { SITE_NAME, type NavKey } from "../lib/site";
+import { canonicalPath } from "../lib/urls";
 import "../styles/tokens.css";
 import "../styles/skies.css";
 import "../styles/base.css";
@@ -17,12 +18,15 @@ interface Props {
   heading?: string;
   intro?: string;
   sky: string;
-  current?: NavKey;
+  current?: string;
   art?: { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: ArtPiece };
 }
 const { title, description, heading = title, intro, sky, current, art = {} } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
+const entry = await getEntry("site", "site");
+if (!entry) throw new Error("src/data/site.yaml needs an entry with id: site");
+const site = entry.data;
+const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
 ---
 
 <!doctype html>
@@ -40,20 +44,20 @@ const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
     <Font cssVariable="--font-body" preload />
     <Font cssVariable="--font-thai" />
   </head>
-  <body class={`s-${sky}`}>
+  <body class={`s-${sky}`} data-weather={JSON.stringify(site.weather)}>
     <a class="skip" href="#main">
       Skip to content
     </a>
-    <Dock current={current} />
+    <Dock site={site} current={current} />
     <SearchDialog />
-    <SkyHeader title={heading} intro={intro} current={current} />
+    <SkyHeader site={site} title={heading} intro={intro} current={current} />
     <div class="edgebox">
       <EdgeArt left={art.left} right={art.right} mid={art.mid} />
       <main id="main" class="wrap">
         <slot />
       </main>
     </div>
-    <SiteFooter />
+    <SiteFooter site={site} />
     <script>
       import "../scripts/theme";
       import "../scripts/menu";

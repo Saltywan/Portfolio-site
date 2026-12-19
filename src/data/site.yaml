@@ -1,0 +1,58 @@
+# Site-wide settings and text. One entry (id: site), loaded as the "site" collection.
+# Personal details are the owner's call: never add a birthday or phone number (AGENTS.md).
+- id: site
+  name: Thanapol Popit
+  brand: Wan
+  description: Work and life of Thanapol Popit.
+  # Shown in the footer as "Last patched Nov 2026". Update it when the site changes.
+  lastPatched: "2026-11"
+  email: "[public email]"
+
+  nav:
+    - { key: timeline, label: Timeline, href: /timeline }
+    - { key: projects, label: Projects, href: /projects }
+    - { key: toolbox, label: Toolbox, href: /toolbox }
+    - { key: about, label: About, href: /about }
+    - { key: journal, label: Journal, href: /journal }
+
+  elsewhere:
+    - { label: GitHub, href: "https://github.com/Saltywan/" }
+    - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
+    - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit" }
+
+  # Timeline: label of the divider above the newest "Before uni" entry.
+  uniDivider: Started at KMUTT, 2023
+
+  # Initials in a Timeline row's logo tile, by host, until real logos exist.
+  hosts:
+    NECTEC: NT
+    NCSA: NCSA
+    KMUTT: KMUTT
+    "2600 Thailand": "2600"
+    NRCT: NRCT
+    "SuperAI, CMU": CMU
+    CP ALL: CPA
+    "[host?]": "?"
+    "AI / Robotics for All, CMU": CMU
+    AIS: AIS
+    SuperAI: SAI
+    APICTA: APICTA
+    ATCI: ATCI
+    "Krungsri, KMITL": KMITL
+    Thai Parliament: TP
+    KMUTT CPE: KMUTT
+    ExxonMobil Thailand: XOM
+    AIAT: AIAT
+    "AI / Robotics for All, KKU": KKU
+    SIT KMUTT: SIT
+    ICT Mahidol: ICT
+    42 Bangkok: "42"
+    KMITL CS: KMITL
+    KMITL IT: KMITL
+
+  # Sky clouds come from a local calendar, never a weather API (alpha-docs/ARCHITECTURE.md).
+  weather:
+    mode: calendar
+    seed: saltywan
+    afternoonStorms: true
+    # overrides: { "2026-12-31": sunny }

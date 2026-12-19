@@ -1,14 +1,15 @@
 ---
 // The sky band at the top of an inner page: header bar, page title and intro.
-import { BRAND, NAV, type NavKey } from "../lib/site";
+import type { CollectionEntry } from "astro:content";
 import HeaderButtons from "./HeaderButtons.astro";
 
 interface Props {
+  site: CollectionEntry<"site">["data"];
   title: string;
   intro?: string | undefined;
-  current?: NavKey | undefined;
+  current?: string | undefined;
 }
-const { title, intro, current } = Astro.props;
+const { site, title, intro, current } = Astro.props;
 ---
 
 <div class="band hdr">
@@ -28,11 +29,11 @@ const { title, intro, current } = Astro.props;
   <header class="wrap top" data-menu>
     <a class="brand" href="/">
       <span class="alo" aria-hidden="true"></span>
-      {BRAND}
+      {site.brand}
     </a>
     <nav class="nav" aria-label="Main">
       <div class="navl" id="mainmenu">
-        {NAV.map((item) => (
+        {site.nav.map((item) => (
           <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
             {item.label}
           </a>

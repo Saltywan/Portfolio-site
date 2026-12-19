@@ -37,6 +37,7 @@ import {
 const yamlPath = new URL("../data/timeline.yaml", import.meta.url);
 const rawTimelineYaml = await Bun.file(yamlPath).text();
 const timelineEntries = validateTimelineEntries(Bun.YAML.parse(rawTimelineYaml));
+const siteYamlText = await Bun.file(new URL("../data/site.yaml", import.meta.url)).text();
 
 describe("src/data/timeline.yaml", () => {
   test("parses natively via Bun.YAML and validates all 45 entries", () => {
@@ -557,15 +558,19 @@ describe("draft exclusion across Timeline views", () => {
 });
 
 describe("entryMark", () => {
+  const hosts = { NECTEC: "NT" };
+
   test("uses the host first, then research, then known employers", () => {
-    expect(entryMark({ host: "NECTEC", tags: ["AI"], title: "x" })).toBe("NT");
-    expect(entryMark({ tags: ["Research", "AI"], title: "Paper" })).toBe("PDF");
-    expect(entryMark({ tags: ["Work"], title: "LINE MAN Wongnai, intern" })).toBe("LMWN");
-    expect(entryMark({ host: "Somewhere new", tags: ["AI"], title: "x" })).toBe("");
+    expect(entryMark({ host: "NECTEC", tags: ["AI"], title: "x" }, hosts)).toBe("NT");
+    expect(entryMark({ tags: ["Research", "AI"], title: "Paper" }, hosts)).toBe("PDF");
+    expect(entryMark({ tags: ["Work"], title: "LINE MAN Wongnai, intern" }, hosts)).toBe("LMWN");
+    expect(entryMark({ host: "Somewhere new", tags: ["AI"], title: "x" }, hosts)).toBe("");
   });
 
-  test("every host in the data has initials", () => {
-    const missing = timelineEntries.filter((e) => e.host !== undefined && entryMark(e) === "");
+  test("every host in timeline.yaml has initials in site.yaml", () => {
+    const siteYaml = Bun.YAML.parse(siteYamlText) as { hosts: Record<string, string> }[];
+    const siteHosts = siteYaml[0]?.hosts ?? {};
+    const missing = timelineEntries.filter((e) => e.host !== undefined && entryMark(e, siteHosts) === "");
     expect(missing.map((e) => e.id)).toEqual([]);
   });
 });

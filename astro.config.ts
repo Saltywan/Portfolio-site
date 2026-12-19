@@ -1,3 +1,4 @@
+import sitemap from "@astrojs/sitemap";
 import { defineConfig, fontProviders } from "astro/config";
 
 // Static site. URL rules: no trailing slash, one .html file per page
@@ -6,6 +7,8 @@ export default defineConfig({
   site: "https://saltywan.com",
   trailingSlash: "never",
   build: { format: "file" },
+  // Drafts never build on production, so the sitemap only lists published pages.
+  integrations: [sitemap({ filter: (page) => !page.endsWith("/404") })],
   fonts: [
     {
       provider: fontProviders.fontsource(),

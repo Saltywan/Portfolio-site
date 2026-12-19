@@ -974,44 +974,22 @@ export function formatFilterAnnouncement(count: number, state: TimelineFilterSta
   return `${count} ${noun}`;
 }
 
-/** Initials shown in a row's logo tile until real logos exist (from the Timeline board). */
-const HOST_MARKS: Readonly<Record<string, string>> = {
-  NECTEC: "NT",
-  NCSA: "NCSA",
-  KMUTT: "KMUTT",
-  "2600 Thailand": "2600",
-  NRCT: "NRCT",
-  "SuperAI, CMU": "CMU",
-  "CP ALL": "CPA",
-  "[host?]": "?",
-  "AI / Robotics for All, CMU": "CMU",
-  AIS: "AIS",
-  SuperAI: "SAI",
-  APICTA: "APICTA",
-  ATCI: "ATCI",
-  "Krungsri, KMITL": "KMITL",
-  "Thai Parliament": "TP",
-  "KMUTT CPE": "KMUTT",
-  "ExxonMobil Thailand": "XOM",
-  AIAT: "AIAT",
-  "AI / Robotics for All, KKU": "KKU",
-  "SIT KMUTT": "SIT",
-  "ICT Mahidol": "ICT",
-  "42 Bangkok": "42",
-  "KMITL CS": "KMITL",
-  "KMITL IT": "KMITL",
-};
-
 const TITLE_MARKS: readonly (readonly [RegExp, string])[] = [
   [/^LINE MAN/, "LMWN"],
   [/^SCBX/, "SCBX"],
   [/^Connected/, "CT"],
 ];
 
-export function entryMark(entry: Pick<TimelineEntry, "host" | "tags" | "title">): string {
-  if (entry.host !== undefined && HOST_MARKS[entry.host] !== undefined) {
-    return HOST_MARKS[entry.host] ?? "";
-  }
+/**
+ * Initials for a row's logo tile until real logos exist: the host's initials from
+ * site.yaml's `hosts` map, else "PDF" for papers, else a known employer.
+ */
+export function entryMark(
+  entry: Pick<TimelineEntry, "host" | "tags" | "title">,
+  hosts: Readonly<Record<string, string>>,
+): string {
+  const fromHost = entry.host === undefined ? undefined : hosts[entry.host];
+  if (fromHost !== undefined) return fromHost;
   if (entry.tags.includes("Research")) return "PDF";
   return TITLE_MARKS.find(([pattern]) => pattern.test(entry.title))?.[1] ?? "";
 }

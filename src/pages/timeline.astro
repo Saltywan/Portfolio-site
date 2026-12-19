@@ -1,6 +1,6 @@
 ---
 // Timeline: every entry from src/data/timeline.yaml, newest first, grouped by year.
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import Icon from "../components/Icon.astro";
 import Page from "../layouts/Page.astro";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
@@ -16,6 +16,8 @@ import {
 } from "../lib/timeline";
 
 const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const site = (await getEntry("site", "site"))?.data;
+if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
 const raw = (await getCollection("timeline")).map((entry) => entry.data);
 const entries = filterPublished(validateTimelineEntries(raw), { showDrafts });
 const years = groupEntriesByYear(entries);
@@ -102,12 +104,12 @@ const art = {
       <h2 class="yh">{group.year}</h2>
       {group.entries.map((entry) => {
         const tone = deriveMedalTone(entry.placing);
-        const mark = entryMark(entry);
+        const mark = entryMark(entry, site.hosts);
         return (
           <>
             {divider?.beforeEntryId === entry.id && (
               <div class="unidiv" data-divider>
-                <span>Started at KMUTT, 2023</span>
+                <span>{site.uniDivider}</span>
                 <span class="line" aria-hidden="true" />
               </div>
             )}

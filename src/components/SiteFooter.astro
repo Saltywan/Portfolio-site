@@ -1,8 +1,13 @@
 ---
 // Footer over the landscape photo: name, last update, page links and elsewhere links.
-import { ELSEWHERE, NAV, SITE_NAME, patchedLabel } from "../lib/site";
+import type { CollectionEntry } from "astro:content";
+import { formatEntryDate, type YearMonth } from "../lib/timeline";
 
-const patched = patchedLabel(new Date());
+interface Props {
+  site: CollectionEntry<"site">["data"];
+}
+const { site } = Astro.props;
+const patched = formatEntryDate(site.lastPatched as YearMonth);
 ---
 
 <footer class="ftr band">
@@ -14,22 +19,22 @@ const patched = patchedLabel(new Date());
   <div class="fphoto" aria-hidden="true"></div>
   <div class="wrap">
     <div class="who">
-      <p class="name">{SITE_NAME}</p>
+      <p class="name">{site.name}</p>
       <p class="t2">Last patched {patched}</p>
       <p class="contact">
-        <em>[public email]</em>
+        <em>{site.email}</em>
       </p>
     </div>
     <nav class="lists" aria-label="Footer">
       <ul aria-label="Pages">
-        {NAV.map((item) => (
+        {site.nav.map((item) => (
           <li>
             <a href={item.href}>{item.label}</a>
           </li>
         ))}
       </ul>
       <ul aria-label="Elsewhere">
-        {ELSEWHERE.map((link) => (
+        {site.elsewhere.map((link) => (
           <li>
             <a href={link.href} rel="me">
               {link.label}

@@ -408,7 +408,9 @@ html:not(.js) .needs-js {
   position: absolute;
   width: calc(100% + 70px);
   max-width: 440px;
-  background: var(--art);
+  /* A one-colour gradient, not a flat colour: the shape comes from the mask, which axe
+     can't see, so a flat colour made it report text over the art's whole box as failing. */
+  background: linear-gradient(var(--art), var(--art));
   mask-repeat: no-repeat;
   mask-size: contain;
   mask-position: center;

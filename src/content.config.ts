@@ -1,9 +1,10 @@
-import { defineCollection } from "astro:content";
-import { file } from "astro/loaders";
+import { defineCollection, reference } from "astro:content";
+import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { RESEARCH_STATUSES, TIMELINE_TAGS } from "./lib/timeline";
 
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a quoted "YYYY-MM" month');
+const link = z.object({ label: z.string().min(1), href: z.string().min(1) });
 
 // Field shapes only. Cross-entry rules (unique ids, end after start) live in
 // validateTimelineEntries() in src/lib/timeline.ts, which every page calls.
@@ -33,4 +34,75 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { timeline };
+const site = defineCollection({
+  loader: file("src/data/site.yaml"),
+  schema: z.object({
+    name: z.string(),
+    brand: z.string(),
+    description: z.string(),
+    lastPatched: yearMonth,
+    email: z.string(),
+    nav: z.array(z.object({ key: z.string(), label: z.string(), href: z.string() })).min(1),
+    elsewhere: z.array(link),
+    uniDivider: z.string(),
+    hosts: z.record(z.string(), z.string()),
+    weather: z.object({
+      mode: z.enum(["calendar", "off"]),
+      seed: z.string().min(1),
+      afternoonStorms: z.boolean(),
+      rainyDays: z.array(z.number().int().min(0)).length(12).optional(),
+      overrides: z.record(z.string(), z.enum(["sunny", "storm"])).optional(),
+    }),
+  }),
+});
+
+// Projects: a file with a body gets /projects/<id>; without one the card links to `url`.
+const projects = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "src/content/projects" }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      summary: z.string(),
+      tags: z.array(z.string()).default([]),
+      when: z.string().optional(),
+      url: z.url().optional(),
+      links: z.array(link).default([]),
+      image: image().optional(),
+      imageAlt: z.string().optional(),
+      featured: z.number().int().positive().optional(),
+      backlog: z.boolean().default(false),
+      draft: z.boolean().optional(),
+    }),
+});
+
+// Notes: one per job. They feed the Front's Work rows, the Journal and /notes/<id>.
+const notes = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "src/content/notes" }),
+  schema: z.object({
+    title: z.string(),
+    company: z.string(),
+    role: z.string(),
+    start: yearMonth,
+    end: yearMonth.optional(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    logo: z.string().optional(),
+    summary: z.string(),
+    draft: z.boolean().optional(),
+  }),
+});
+
+// Posts: the Journal's writing. Drafts build only when SHOW_DRAFTS=true.
+const posts = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "src/content/posts" }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    summary: z.string().optional(),
+    project: reference("projects").optional(),
+    draft: z.boolean().optional(),
+  }),
+});
+
+export const collections = { timeline, site, projects, notes, posts };
