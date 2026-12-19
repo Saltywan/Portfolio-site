@@ -78,6 +78,19 @@ const site = defineCollection({
   }),
 });
 
+// About page: the owner's own words. Photos show their label as a placeholder for now.
+const aboutSection = z.object({ heading: z.string().min(1), paragraphs: z.array(z.string()).min(1) });
+const aboutPhoto = z.object({ label: z.string().min(1), caption: z.string().optional() });
+const about = defineCollection({
+  loader: file("src/data/about.yaml"),
+  schema: z.object({
+    intro: z.array(z.string()),
+    story: aboutSection,
+    event: aboutSection.extend({ photo: aboutPhoto }),
+    outside: aboutSection.extend({ photo: aboutPhoto }),
+  }),
+});
+
 // Toolbox: groups of tools, plus what is "postponed" (wanted, not learned yet).
 const toolbox = defineCollection({
   loader: file("src/data/toolbox.yaml"),
@@ -142,4 +155,4 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { timeline, site, toolbox, projects, notes, posts };
+export const collections = { timeline, site, about, toolbox, projects, notes, posts };
