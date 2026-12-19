@@ -1,0 +1,270 @@
+---
+// Journal: posts and work notes together, newest first, with a scope switch and tag filter.
+import { getCollection } from "astro:content";
+import Page from "../layouts/Page.astro";
+import { JOURNAL_SCOPES, SCOPE_LABELS, buildJournalList, isPlaceholder, journalTags } from "../lib/journal";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+import { formatEntryDate } from "../lib/timeline";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const posts = filterPublished(await getCollection("posts"), { showDrafts });
+const notes = filterPublished(await getCollection("notes"), { showDrafts });
+const items = buildJournalList(posts, notes);
+const tags = journalTags(items);
+
+const art = {
+  left: [{ art: "geese", top: 20 }],
+  mid: { art: "crane_xl", top: -30, width: 620 },
+};
+---
+
+<Page
+  title="Journal"
+  description="Posts and work notes, newest first."
+  sky="journal"
+  current="journal"
+  art={art}
+>
+  <div class="jfilters needs-js" data-journal-filters>
+    <div class="rscope" role="group" aria-label="Show">
+      <span class="csl">Show</span>
+      {JOURNAL_SCOPES.map((scope) => (
+        <button
+          class="fchip"
+          type="button"
+          aria-pressed={scope === "all" ? "true" : "false"}
+          data-scope={scope}
+        >
+          {SCOPE_LABELS[scope]}
+        </button>
+      ))}
+    </div>
+    <div class="tagbar" role="group" aria-label="Filter posts by tag">
+      {tags.map((tag) => (
+        <button class="fchip" type="button" aria-pressed="false" data-filter-tag={tag}>
+          {tag}
+        </button>
+      ))}
+      <button class="fclear" type="button" data-filter-clear hidden>
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-filter-count></p>
+  <p class="fempty" data-filter-empty hidden>
+    Nothing matches all of these tags.{" "}
+    <button class="fclear" type="button" data-filter-clear>
+      Clear filters
+    </button>
+  </p>
+
+  <section aria-label="Posts and notes">
+    {items.map((item) => (
+      <div class="rrow" data-kind={item.kind} data-tags={item.tags.join("|")}>
+        <span class="rd">{formatEntryDate(item.month)}</span>
+        <span class="rt">
+          <span class="rtitle">
+            <a class:list={["rlink", { ph: isPlaceholder(item.title) }]} href={item.href}>
+              {item.title}
+              <span class="go" aria-hidden="true">
+                →
+              </span>
+            </a>{" "}
+            <span class="jkind">{item.kind === "post" ? "Post" : "Note"}</span>
+          </span>
+          {item.tags.length > 0 && (
+            <span class="rtags">
+              {item.tags.map((tag) => (
+                <button class="tag" type="button" data-filter-tag={tag} aria-label={`Filter by ${tag}`}>
+                  {tag}
+                </button>
+              ))}
+            </span>
+          )}
+        </span>
+      </div>
+    ))}
+  </section>
+</Page>
+
+<script>
+  import "../scripts/journal-filters";
+</script>
+
+<style>
+  /* ---------- scope switch and tag chips ---------- */
+  .rscope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+  .csl {
+    margin-right: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .tagbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-bottom: 12px;
+  }
+  .fchip {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--muted);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fchip:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+  }
+  .fchip[aria-pressed="true"] {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .fclear {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fclear:hover {
+    text-decoration: underline;
+  }
+  .fempty {
+    margin: 0 0 32px;
+    padding: 20px 0;
+    border-top: 1px solid var(--rule);
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  /* ---------- rows ---------- */
+  .rrow {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 20px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule);
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .rrow:hover {
+    --hv: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: var(--hv);
+    box-shadow:
+      -14px 0 0 var(--hv),
+      14px 0 0 var(--hv);
+  }
+  .rd {
+    flex: 0 0 96px;
+    color: var(--muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rt {
+    flex: 999 1 360px;
+    min-width: 0;
+  }
+  .rtitle {
+    display: block;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+  .rlink {
+    color: var(--text);
+  }
+  /* The whole row is the link; the tag buttons sit above it. */
+  .rlink::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .rlink.ph {
+    font-style: italic;
+  }
+  .rrow:hover .rlink,
+  .rrow:hover .go {
+    color: var(--accent);
+  }
+  .go {
+    display: inline-block;
+    margin-left: 0.3em;
+    color: var(--muted);
+    font-weight: 400;
+    transition: transform 0.15s;
+  }
+  .rrow:hover .go {
+    transform: translateX(3px);
+  }
+  .jkind {
+    margin-left: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rtags {
+    display: block;
+    margin-top: 2px;
+  }
+  .tag {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    margin: 0 8px 0 -6px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tag:hover {
+    color: var(--accent);
+  }
+  @media (max-width: 640px) {
+    .tag {
+      padding: 8px;
+      margin: -4px 6px -4px -8px;
+    }
+    .tag::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+  }
+
+  /* The filter script hides rows with the hidden attribute; .rrow sets display, so restate it. */
+  .rrow[hidden],
+  .fchip[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rrow,
+    .go {
+      transition: none;
+    }
+  }
+</style>

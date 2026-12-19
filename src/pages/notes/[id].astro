@@ -1,0 +1,107 @@
+---
+// One page per published work note: /notes/<id>. Boards: Note-alpha and R42-Note.
+import type { GetStaticPaths } from "astro";
+import { getCollection, render } from "astro:content";
+import Reading from "../../layouts/Reading.astro";
+import { filterPublished, parseShowDraftsEnv } from "../../lib/publish";
+import { formatEntryDate, isValidYearMonth } from "../../lib/timeline";
+
+export const getStaticPaths = (async () => {
+  const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+  const notes = filterPublished(await getCollection("notes"), { showDrafts });
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}) satisfies GetStaticPaths;
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const { company, role, start, end, logo, summary } = note.data;
+if (!isValidYearMonth(start) || (end !== undefined && !isValidYearMonth(end))) {
+  throw new Error(`notes/${note.id}: start and end must be YYYY-MM`);
+}
+const when = formatEntryDate(start, end);
+const mark = logo ?? company.slice(0, 2).toUpperCase();
+
+const art = {
+  left: [{ art: "swdance", top: 90 }],
+  mid: { art: "geese2", top: 20, width: 480 },
+};
+---
+
+<Reading title={company} description={summary} sky="note" current="journal" art={art}>
+  <a class="back" href="/journal" data-journal-back>
+    ← Journal
+  </a>
+  <div class="nhead">
+    <span class="nlogo" role="img" aria-label={`${company} logo placeholder`}>
+      {mark}
+    </span>
+    <div class="ntext">
+      <h1>{company}</h1>
+      <p class="nrole">{role}</p>
+      <p class="nwhen">
+        {when} · Note · <a href="/journal">Journal</a>
+      </p>
+    </div>
+  </div>
+  <div class="prose nbody">
+    <Content />
+  </div>
+  <div class="plinks">
+    <a href="/journal" data-journal-back>
+      ← Journal
+    </a>
+    <a href="/#work">Work on the front page</a>
+  </div>
+</Reading>
+
+<script>
+  import "../../scripts/journal-back";
+</script>
+
+<style>
+  .nhead {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .nlogo {
+    flex: 0 0 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: var(--tile);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .ntext {
+    min-width: 0;
+  }
+  .nhead h1 {
+    margin: 0 0 4px;
+    font-size: clamp(32px, 5vw, 44px);
+    line-height: 1.15;
+  }
+  .nrole {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .nwhen {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nbody {
+    padding-top: 24px;
+  }
+  .nbody :global(p) {
+    margin: 0 0 14px;
+    line-height: 1.6;
+  }
+</style>

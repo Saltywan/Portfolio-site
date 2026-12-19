@@ -1,0 +1,144 @@
+---
+// One page per published post: /posts/<id>. Picked layout: Post A (Round 42).
+import type { GetStaticPaths } from "astro";
+import { getCollection, getEntry, render } from "astro:content";
+import Reading from "../../layouts/Reading.astro";
+import { formatPostDate, isLongPost, isPlaceholder, readingMinutes } from "../../lib/journal";
+import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
+
+export const getStaticPaths = (async () => {
+  const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+  const posts = filterPublished(await getCollection("posts"), { showDrafts });
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const { Content, headings } = await render(post);
+const { title, date, tags, summary } = post.data;
+
+const projectEntry = post.data.project ? await getEntry(post.data.project) : undefined;
+if (post.data.project && !projectEntry) throw new Error(`posts/${post.id}: unknown project`);
+const project = projectEntry && isPublished(projectEntry, { showDrafts }) ? projectEntry : undefined;
+const eventEntry = project?.data.timeline ? await getEntry("timeline", project.data.timeline) : undefined;
+const team = project?.data.team;
+// "AIS JUMP THAILAND Hackathon 2026 (Jumbo37)" reads "Team Jumbo37 · AIS JUMP THAILAND Hackathon 2026".
+const eventTitle = team ? eventEntry?.data.title.replace(` (${team})`, "") : eventEntry?.data.title;
+const projectLine = [team && `Team ${team}`, eventTitle].filter(Boolean).join(" · ");
+
+const sections = headings.filter((heading) => heading.depth === 2);
+const showToc = isLongPost(headings);
+const minutes = readingMinutes(post.body ?? "");
+
+const art = {
+  left: [
+    { art: "flyer", top: 90 },
+    { art: "branchbird", top: 900 },
+  ],
+  mid: { art: "wisteria", top: 20, width: 420 },
+};
+---
+
+<Reading title={title} description={summary ?? title} sky="note" current="journal" art={art}>
+  <a class="back" href="/journal" data-journal-back>
+    ← Journal
+  </a>
+  <div class="phead">
+    <h1 class:list={{ ph: isPlaceholder(title) }}>{title}</h1>
+    <p class="pmeta">
+      <span>{formatPostDate(date)}</span>
+      <span>Post</span>
+      {tags.length > 0 && (
+        <span>
+          Tags:{" "}
+          {tags.map((tag, i) => (
+            <>
+              {i > 0 && ", "}
+              <a href={`/journal?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+            </>
+          ))}
+        </span>
+      )}
+      <span>{minutes} min read</span>
+    </p>
+    {project && (
+      <p class="pref">
+        <span>From the project</span>
+        <a href={`/projects/${project.id}`}>{project.data.name} →</a>
+      </p>
+    )}
+  </div>
+  {summary && <p class:list={["lede", "plede", { ph: isPlaceholder(summary) }]}>{summary}</p>}
+  {showToc && (
+    <details class="toc">
+      <summary>
+        Contents <span>{sections.length} sections</span>
+      </summary>
+      <ol>
+        {sections.map((heading) => (
+          <li>
+            <a class:list={{ ph: isPlaceholder(heading.text) }} href={`#${heading.slug}`} data-toc-link>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )}
+  <div class="prose pbody">
+    <Content />
+  </div>
+  {project && (
+    <div class="endref">
+      <p class="k">Project</p>
+      <p>
+        <a href={`/projects/${project.id}`}>{project.data.name} →</a>
+      </p>
+      {projectLine && <p class="t2 eline">{projectLine}</p>}
+    </div>
+  )}
+  <p class="sr-only" aria-live="polite" data-copy-status></p>
+  <div class="plinks">
+    <a href="/journal" data-journal-back>
+      ← Journal
+    </a>
+    <a href="#main">Back to top ↑</a>
+  </div>
+</Reading>
+
+<script>
+  import "../../scripts/journal-back";
+  import "../../scripts/post-headings";
+  import "../../scripts/copy";
+</script>
+
+<style>
+  .plede {
+    margin-top: 24px;
+  }
+  .pbody {
+    margin-top: 20px;
+  }
+  .eline {
+    margin-top: 4px;
+  }
+  .toc .ph {
+    font-style: italic;
+  }
+  .pbody :global(.shot2) {
+    margin: 0;
+  }
+  /* Shiki writes its dark theme as inline styles; the board shows plain code on the tile.
+     !important is the only way past inline styles (until markdown.syntaxHighlight is off). */
+  .pbody :global(pre.astro-code) {
+    background-color: var(--tile) !important;
+    color: var(--text) !important;
+  }
+  .pbody :global(pre.astro-code span) {
+    color: inherit !important;
+  }
+  /* --muted on the button's fill over the tile is 4.27:1 in light mode; --text passes AA. */
+  .pbody :global(.codebox .copy) {
+    color: var(--text);
+  }
+</style>

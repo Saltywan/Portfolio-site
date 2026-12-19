@@ -10,6 +10,6 @@ logo: SCBX
 summary: "Worked on Thai speech recognition and turn detection for a conversational pipeline."
 ---
 
-[Rough notes in your own words. What you worked on, what was hard, what you would do differently. It does not need to be polished.]
+*[Rough notes in your own words. What you worked on, what was hard, what you would do differently. It does not need to be polished.]*
 
-[Add a screenshot or a diagram only if it helps, and only what you are allowed to share.]
+*[Add a screenshot or a diagram only if it helps, and only what you are allowed to share.]*

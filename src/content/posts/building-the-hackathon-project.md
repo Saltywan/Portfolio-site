@@ -38,6 +38,11 @@ video = animate(steps)
 
 *[A paragraph in your words. Long posts get a contents list; short ones stay plain. This line is a placeholder so the page has a realistic length.]*
 
+<figure>
+  <div class="shot2">[Photo from demo day]</div>
+  <figcaption><em>[Caption]</em></figcaption>
+</figure>
+
 ## [What I'd change]
 
 *[A paragraph in your words. Long posts get a contents list; short ones stay plain. This line is a placeholder so the page has a realistic length.]*
