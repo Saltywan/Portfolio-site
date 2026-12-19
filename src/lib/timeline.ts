@@ -1,0 +1,1014 @@
+/**
+ * Pure Timeline domain logic. No DOM, no Astro virtual imports, no hidden clocks.
+ * Every view (Front chart, month panel, Latest, Research, Competitions, Timeline, Year in review)
+ * derives from the same validated TimelineEntry list.
+ */
+
+export const TIMELINE_TAGS = [
+  "Research",
+  "Work",
+  "AI",
+  "Cybersecurity",
+  "Hackathon",
+  "Award",
+  "Program",
+  "Uni",
+  "Before uni",
+] as const;
+
+export type TimelineTag = (typeof TIMELINE_TAGS)[number];
+
+/** Tag used for filtering and the uni divider, never shown as a chip on Timeline rows. */
+export const HIDDEN_ROW_TAG: TimelineTag = "Before uni";
+
+export const CATEGORY_ORDER = [
+  "research",
+  "work",
+  "cyber",
+  "ai",
+  "other",
+] as const;
+
+export type Category = (typeof CATEGORY_ORDER)[number];
+
+export type MedalTone = "gold" | "silver" | "bronze" | "plain";
+
+export const RESEARCH_STATUSES = [
+  "published",
+  "accepted",
+  "preprint",
+  "submitted",
+] as const;
+
+export type ResearchStatus = (typeof RESEARCH_STATUSES)[number];
+
+export type YearMonth = `${number}-${string}`;
+
+export interface ResearchMeta {
+  readonly venue: string;
+  readonly status: ResearchStatus;
+  readonly url?: string;
+}
+
+export interface CompetitionMeta {
+  readonly featured?: number;
+  readonly blurb?: string;
+  readonly photo?: string;
+  readonly alt?: string;
+}
+
+export interface TimelineEntry {
+  readonly id: string;
+  readonly date: YearMonth;
+  readonly end?: YearMonth;
+  readonly title: string;
+  readonly placing?: string;
+  readonly tags: readonly TimelineTag[];
+  readonly star: boolean;
+  readonly host?: string;
+  readonly competition?: CompetitionMeta;
+  readonly research?: ResearchMeta;
+  readonly draft?: boolean;
+}
+
+export interface ChartBlock {
+  readonly entryId: string;
+  readonly category: Category;
+}
+
+export interface ChartMonth {
+  readonly month: YearMonth;
+  readonly year: number;
+  readonly monthNumber: number;
+  readonly count: number;
+  readonly blocks: readonly ChartBlock[];
+}
+
+export interface BusyMonth {
+  readonly month: YearMonth;
+  readonly count: number;
+  readonly prev: YearMonth | null;
+  readonly next: YearMonth | null;
+}
+
+export interface BusyMonthNeighbors {
+  readonly prev: YearMonth | null;
+  readonly next: YearMonth | null;
+}
+
+export type CompetitionSort = "featured" | "date";
+
+export interface YearGroup {
+  readonly year: number;
+  readonly entries: readonly TimelineEntry[];
+}
+
+export interface UniDividerPosition {
+  readonly beforeEntryId: string;
+  readonly year: number;
+  readonly index: number;
+}
+
+export interface YearReviewMonth {
+  readonly month: YearMonth;
+  readonly monthNumber: number;
+  readonly entries: readonly TimelineEntry[];
+}
+
+export interface YearReviewMonthsSection {
+  readonly kind: "months";
+  readonly months: readonly YearReviewMonth[];
+}
+
+export interface YearReviewHighlightsSection {
+  readonly kind: "highlights";
+  readonly entries: readonly TimelineEntry[];
+}
+
+export interface YearInReview {
+  readonly year: number;
+  readonly totalEntries: number;
+  readonly months: readonly YearReviewMonth[];
+  readonly highlights: readonly TimelineEntry[];
+  readonly categoryCounts: Readonly<Record<Category, number>>;
+  readonly sections: readonly [
+    YearReviewMonthsSection,
+    YearReviewHighlightsSection,
+  ];
+}
+
+export interface TimelineFilterState {
+  readonly tag: TimelineTag | null;
+  readonly highlightsOnly: boolean;
+}
+
+export const EMPTY_TIMELINE_FILTER: TimelineFilterState = {
+  tag: null,
+  highlightsOnly: false,
+};
+
+export interface HashFilterResolution {
+  readonly filter: TimelineFilterState;
+  readonly targetEntry: TimelineEntry | null;
+  readonly clearedFilter: boolean;
+}
+
+export class TimelineValidationError extends Error {
+  readonly issues: readonly string[];
+
+  constructor(issues: readonly string[]) {
+    super(`Invalid timeline data (${issues.length} issue${issues.length === 1 ? "" : "s"}):\n- ${issues.join("\n- ")}`);
+    this.name = "TimelineValidationError";
+    this.issues = issues;
+  }
+}
+
+const VALID_TAG_SET: ReadonlySet<string> = new Set(TIMELINE_TAGS);
+const VALID_RESEARCH_STATUS_SET: ReadonlySet<string> = new Set(RESEARCH_STATUSES);
+
+const ID_PATTERN = /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const YEAR_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+const CATEGORY_TAG_ORDER: ReadonlyArray<readonly [tag: TimelineTag, category: Category]> = [
+  ["Research", "research"],
+  ["Work", "work"],
+  ["Cybersecurity", "cyber"],
+  ["AI", "ai"],
+];
+
+const GOLD_PATTERN = /\b(1st|gold|winner)\b/i;
+const SILVER_PATTERN = /\b(2nd|silver)\b/i;
+const BRONZE_PATTERN = /\b(3rd|bronze)\b/i;
+
+const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+export function isValidYearMonth(value: string): value is YearMonth {
+  return YEAR_MONTH_PATTERN.test(value);
+}
+
+export function isTimelineTag(value: string): value is TimelineTag {
+  return VALID_TAG_SET.has(value);
+}
+
+function isResearchStatus(value: string): value is ResearchStatus {
+  return VALID_RESEARCH_STATUS_SET.has(value);
+}
+
+function compareYearMonth(a: YearMonth, b: YearMonth): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseYearMonthParts(month: YearMonth): { year: number; monthNumber: number } {
+  return {
+    year: Number(month.slice(0, 4)),
+    monthNumber: Number(month.slice(5, 7)),
+  };
+}
+
+function formatYearMonth(year: number, monthNumber: number): YearMonth {
+  const paddedYear = String(year).padStart(4, "0");
+  const paddedMonth = String(monthNumber).padStart(2, "0");
+  return `${paddedYear}-${paddedMonth}` as YearMonth;
+}
+
+function nextYearMonth(month: YearMonth): YearMonth {
+  const { year, monthNumber } = parseYearMonthParts(month);
+  if (monthNumber === 12) {
+    return formatYearMonth(year + 1, 1);
+  }
+  return formatYearMonth(year, monthNumber + 1);
+}
+
+function shortMonthName(monthNumber: number): string {
+  return SHORT_MONTHS[monthNumber - 1] ?? "";
+}
+
+function effectiveDate(entry: TimelineEntry): YearMonth {
+  return entry.end ?? entry.date;
+}
+
+/**
+ * Validates raw parsed YAML/JSON records into typed TimelineEntry values.
+ * Collects every problem and throws TimelineValidationError on any bad data.
+ */
+export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
+  if (!Array.isArray(raw)) {
+    throw new TimelineValidationError(["Timeline data must be an array of entries."]);
+  }
+
+  const issues: string[] = [];
+  const entries: TimelineEntry[] = [];
+  const seenIds = new Map<string, number>();
+  const seenFeatured = new Map<number, string>();
+
+  for (let index = 0; index < raw.length; index += 1) {
+    const item = raw[index];
+    const rowLabel = `Entry #${index}`;
+
+    if (!isPlainRecord(item)) {
+      issues.push(`${rowLabel}: must be an object.`);
+      continue;
+    }
+
+    const rawId = item.id;
+    let id = "";
+    if (typeof rawId !== "string" || rawId.trim() === "") {
+      issues.push(`${rowLabel}: missing required "id".`);
+    } else if (!ID_PATTERN.test(rawId)) {
+      issues.push(
+        `${rowLabel} (${rawId}): id must match "<year>-<short-name>" (lowercase letters, digits and hyphens).`,
+      );
+    } else {
+      id = rawId;
+      const previousIndex = seenIds.get(id);
+      if (previousIndex !== undefined) {
+        issues.push(`${rowLabel} (${id}): duplicate id (already used at entry #${previousIndex}).`);
+      } else {
+        seenIds.set(id, index);
+      }
+    }
+
+    const label = id !== "" ? `Entry "${id}"` : rowLabel;
+
+    const rawDate = item.date;
+    let date: YearMonth | null = null;
+    if (typeof rawDate !== "string" || !isValidYearMonth(rawDate)) {
+      issues.push(
+        `${label}: invalid "date" (${String(rawDate)}); expected quoted "YYYY-MM" with month 01-12.`,
+      );
+    } else {
+      date = rawDate;
+    }
+
+    let end: YearMonth | undefined;
+    if (item.end !== undefined) {
+      if (typeof item.end !== "string" || !isValidYearMonth(item.end)) {
+        issues.push(
+          `${label}: invalid "end" (${String(item.end)}); expected quoted "YYYY-MM" with month 01-12.`,
+        );
+      } else if (date !== null && item.end < date) {
+        issues.push(
+          `${label}: "end" (${item.end}) cannot be earlier than "date" (${date}).`,
+        );
+      } else {
+        end = item.end;
+      }
+    }
+
+    const rawTitle = item.title;
+    let title = "";
+    if (typeof rawTitle !== "string" || rawTitle.trim() === "") {
+      issues.push(`${label}: missing required non-empty "title".`);
+    } else {
+      title = rawTitle;
+    }
+
+    let placing: string | undefined;
+    if (item.placing !== undefined) {
+      if (typeof item.placing !== "string" || item.placing.trim() === "") {
+        issues.push(`${label}: "placing" must be a non-empty string when provided.`);
+      } else {
+        placing = item.placing.trim();
+      }
+    }
+
+    const tags: TimelineTag[] = [];
+    if (!Array.isArray(item.tags) || item.tags.length === 0) {
+      issues.push(`${label}: "tags" must be a non-empty array.`);
+    } else {
+      const seenEntryTags = new Set<string>();
+      for (const rawTag of item.tags) {
+        if (typeof rawTag !== "string" || !isTimelineTag(rawTag)) {
+          issues.push(
+            `${label}: unknown tag "${String(rawTag)}". Allowed tags: ${TIMELINE_TAGS.join(", ")}.`,
+          );
+          continue;
+        }
+        if (seenEntryTags.has(rawTag)) {
+          issues.push(`${label}: duplicate tag "${rawTag}".`);
+          continue;
+        }
+        seenEntryTags.add(rawTag);
+        tags.push(rawTag);
+      }
+    }
+
+    let star = false;
+    if (item.star !== undefined) {
+      if (typeof item.star !== "boolean") {
+        issues.push(`${label}: "star" must be a boolean.`);
+      } else {
+        star = item.star;
+      }
+    }
+
+    let host: string | undefined;
+    if (item.host !== undefined) {
+      if (typeof item.host !== "string") {
+        issues.push(`${label}: "host" must be a string.`);
+      } else if (item.host.trim() !== "") {
+        host = item.host.trim();
+      }
+    }
+
+    let draft: boolean | undefined;
+    if (item.draft !== undefined) {
+      if (typeof item.draft !== "boolean") {
+        issues.push(`${label}: "draft" must be a boolean.`);
+      } else {
+        draft = item.draft;
+      }
+    }
+
+    let research: ResearchMeta | undefined;
+    if (item.research !== undefined) {
+      if (!isPlainRecord(item.research)) {
+        issues.push(`${label}: "research" must be an object.`);
+      } else {
+        const venue = item.research.venue;
+        const status = item.research.status;
+        const url = item.research.url;
+
+        let validResearch = true;
+        if (typeof venue !== "string" || venue.trim() === "") {
+          issues.push(`${label}: "research.venue" must be a non-empty string.`);
+          validResearch = false;
+        }
+        if (typeof status !== "string" || !isResearchStatus(status)) {
+          issues.push(
+            `${label}: invalid "research.status" (${String(status)}). Allowed: ${RESEARCH_STATUSES.join(", ")}.`,
+          );
+          validResearch = false;
+        }
+        if (url !== undefined && typeof url !== "string") {
+          issues.push(`${label}: "research.url" must be a string when provided.`);
+          validResearch = false;
+        }
+
+        if (validResearch && typeof venue === "string" && typeof status === "string" && isResearchStatus(status)) {
+          const trimmedUrl = typeof url === "string" && url.trim() !== "" ? url.trim() : undefined;
+          research = {
+            venue: venue.trim(),
+            status,
+            ...(trimmedUrl !== undefined ? { url: trimmedUrl } : {}),
+          };
+        }
+      }
+    }
+
+    let competition: CompetitionMeta | undefined;
+    if (item.competition !== undefined) {
+      if (!isPlainRecord(item.competition)) {
+        issues.push(`${label}: "competition" must be an object.`);
+      } else {
+        const { featured, blurb, photo, alt } = item.competition;
+        let validCompetition = true;
+
+        if (featured !== undefined) {
+          if (typeof featured !== "number" || !Number.isInteger(featured) || featured < 1) {
+            issues.push(`${label}: "competition.featured" must be a positive integer.`);
+            validCompetition = false;
+          } else {
+            const existing = seenFeatured.get(featured);
+            if (existing !== undefined) {
+              issues.push(
+                `${label}: duplicate "competition.featured" rank ${featured} (already used by "${existing}").`,
+              );
+              validCompetition = false;
+            } else if (id !== "") {
+              seenFeatured.set(featured, id);
+            }
+          }
+        }
+        if (blurb !== undefined && typeof blurb !== "string") {
+          issues.push(`${label}: "competition.blurb" must be a string.`);
+          validCompetition = false;
+        }
+        if (photo !== undefined && typeof photo !== "string") {
+          issues.push(`${label}: "competition.photo" must be a string.`);
+          validCompetition = false;
+        }
+        if (alt !== undefined && typeof alt !== "string") {
+          issues.push(`${label}: "competition.alt" must be a string.`);
+          validCompetition = false;
+        }
+
+        if (validCompetition) {
+          competition = {
+            ...(typeof featured === "number" ? { featured } : {}),
+            ...(typeof blurb === "string" ? { blurb } : {}),
+            ...(typeof photo === "string" && photo.trim() !== "" ? { photo: photo.trim() } : {}),
+            ...(typeof alt === "string" ? { alt } : {}),
+          };
+        }
+      }
+    }
+
+    if (id !== "" && date !== null && title !== "" && tags.length > 0) {
+      entries.push({
+        id,
+        date,
+        ...(end !== undefined ? { end } : {}),
+        title,
+        ...(placing !== undefined ? { placing } : {}),
+        tags,
+        star,
+        ...(host !== undefined ? { host } : {}),
+        ...(competition !== undefined ? { competition } : {}),
+        ...(research !== undefined ? { research } : {}),
+        ...(draft !== undefined ? { draft } : {}),
+      });
+    }
+  }
+
+  if (issues.length > 0) {
+    throw new TimelineValidationError(issues);
+  }
+
+  return entries;
+}
+
+/**
+ * First matching category in priority order: Research > Work > Cybersecurity > AI > Other.
+ */
+export function deriveCategory(tags: readonly string[]): Category {
+  return CATEGORY_TAG_ORDER.find(([tag]) => tags.includes(tag))?.[1] ?? "other";
+}
+
+/**
+ * Semantic medal colour for a placing pill.
+ * Gold: 1st, Gold, Winner. Silver: 2nd, Silver. Bronze: 3rd, Bronze.
+ * Any other non-empty placing gets a plain pill.
+ */
+export function deriveMedalTone(placing: string): MedalTone;
+export function deriveMedalTone(placing: string | undefined): MedalTone | null;
+export function deriveMedalTone(placing: string | undefined): MedalTone | null {
+  if (placing === undefined) {
+    return null;
+  }
+  const trimmed = placing.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  if (GOLD_PATTERN.test(trimmed)) {
+    return "gold";
+  }
+  if (SILVER_PATTERN.test(trimmed)) {
+    return "silver";
+  }
+  if (BRONZE_PATTERN.test(trimmed)) {
+    return "bronze";
+  }
+  return "plain";
+}
+
+/**
+ * Tags visible as buttons on Timeline rows ("Before uni" is a filter only).
+ */
+export function getVisibleRowTags(tags: readonly TimelineTag[]): TimelineTag[] {
+  return tags.filter((tag) => tag !== HIDDEN_ROW_TAG);
+}
+
+/**
+ * Computes the Bangkok (UTC+7) YYYY-MM month for an instant, independent of machine timezone.
+ */
+export function toBangkokYearMonth(now: Date): YearMonth {
+  const timestamp = now.getTime();
+  if (Number.isNaN(timestamp)) {
+    throw new RangeError("Invalid Date passed to toBangkokYearMonth.");
+  }
+  const bangkok = new Date(timestamp + BANGKOK_OFFSET_MS);
+  return formatYearMonth(bangkok.getUTCFullYear(), bangkok.getUTCMonth() + 1);
+}
+
+/**
+ * Formats an entry date for Front rows ("Oct 2026", "Jun–Jul 2026", "Nov 2025–Feb 2026").
+ */
+export function formatEntryDate(date: YearMonth, end?: YearMonth): string {
+  const start = parseYearMonthParts(date);
+  const startLabel = shortMonthName(start.monthNumber);
+  if (end === undefined || end === date) {
+    return `${startLabel} ${start.year}`;
+  }
+  const finish = parseYearMonthParts(end);
+  const finishLabel = shortMonthName(finish.monthNumber);
+  if (start.year === finish.year) {
+    return `${startLabel}–${finishLabel} ${start.year}`;
+  }
+  return `${startLabel} ${start.year}–${finishLabel} ${finish.year}`;
+}
+
+/**
+ * Formats a month or range for Timeline rows under a year heading ("Oct", "Jun–Jul").
+ */
+export function formatMonthRange(date: YearMonth, end?: YearMonth): string {
+  const start = parseYearMonthParts(date);
+  const startLabel = shortMonthName(start.monthNumber);
+  if (end === undefined || end === date) {
+    return startLabel;
+  }
+  const finish = parseYearMonthParts(end);
+  const finishLabel = shortMonthName(finish.monthNumber);
+  if (start.year === finish.year) {
+    return `${startLabel}–${finishLabel}`;
+  }
+  return `${startLabel} ${start.year}–${finishLabel} ${finish.year}`;
+}
+
+/**
+ * Stably sorts entries newest-first by end month (or start month when single-month).
+ */
+export function sortEntriesNewestFirst(
+  entries: readonly TimelineEntry[],
+): TimelineEntry[] {
+  return [...entries].sort((a, b) => compareYearMonth(effectiveDate(b), effectiveDate(a)));
+}
+
+/**
+ * Builds the contiguous month series for the Front activity chart:
+ * from the earliest entry start month to max(latest entry start month, current Bangkok month).
+ * Every entry is counted ONCE in its START month (`entry.date`).
+ */
+export function chartMonths(
+  entries: readonly TimelineEntry[],
+  now: Date,
+): ChartMonth[] {
+  const currentMonth = toBangkokYearMonth(now);
+  if (entries.length === 0) {
+    return [];
+  }
+
+  let firstMonth: YearMonth | null = null;
+  let lastEntryMonth: YearMonth | null = null;
+  const blocksByMonth = new Map<YearMonth, ChartBlock[]>();
+
+  for (const entry of sortEntriesNewestFirst(entries)) {
+    const startMonth = entry.date;
+    if (firstMonth === null || startMonth < firstMonth) {
+      firstMonth = startMonth;
+    }
+    if (lastEntryMonth === null || startMonth > lastEntryMonth) {
+      lastEntryMonth = startMonth;
+    }
+    const existing = blocksByMonth.get(startMonth);
+    const block: ChartBlock = {
+      entryId: entry.id,
+      category: deriveCategory(entry.tags),
+    };
+    if (existing !== undefined) {
+      existing.push(block);
+    } else {
+      blocksByMonth.set(startMonth, [block]);
+    }
+  }
+
+  if (firstMonth === null || lastEntryMonth === null) {
+    return [];
+  }
+
+  const endMonth = lastEntryMonth > currentMonth ? lastEntryMonth : currentMonth;
+  const result: ChartMonth[] = [];
+  let cursor: YearMonth = firstMonth;
+
+  while (cursor <= endMonth) {
+    const { year, monthNumber } = parseYearMonthParts(cursor);
+    const blocks = blocksByMonth.get(cursor) ?? [];
+    result.push({
+      month: cursor,
+      year,
+      monthNumber,
+      count: blocks.length,
+      blocks,
+    });
+    cursor = nextYearMonth(cursor);
+  }
+
+  return result;
+}
+
+/**
+ * Returns entries whose start month matches `month`, newest-first.
+ */
+export function entriesInMonth(
+  entries: readonly TimelineEntry[],
+  month: YearMonth,
+): TimelineEntry[] {
+  return sortEntriesNewestFirst(entries).filter((entry) => entry.date === month);
+}
+
+/**
+ * Returns all months that have at least one entry (by start month),
+ * ordered chronologically ascending (oldest -> newest) with prev/next links.
+ */
+export function busyMonths(entries: readonly TimelineEntry[]): BusyMonth[] {
+  const counts = new Map<YearMonth, number>();
+  for (const entry of entries) {
+    counts.set(entry.date, (counts.get(entry.date) ?? 0) + 1);
+  }
+
+  const months = [...counts.keys()].sort(compareYearMonth);
+  return months.map((month, index) => ({
+    month,
+    count: counts.get(month) ?? 0,
+    prev: months[index - 1] ?? null,
+    next: months[index + 1] ?? null,
+  }));
+}
+
+/**
+ * Finds the nearest earlier (`prev`) and later (`next`) busy months relative to any `month`.
+ */
+export function getBusyMonthNeighbors(
+  entries: readonly TimelineEntry[],
+  month: YearMonth,
+): BusyMonthNeighbors {
+  const busy = busyMonths(entries);
+  let prev: YearMonth | null = null;
+  let next: YearMonth | null = null;
+
+  for (const item of busy) {
+    if (item.month < month) {
+      prev = item.month;
+    } else if (item.month > month) {
+      next = item.month;
+      break;
+    }
+  }
+
+  return { prev, next };
+}
+
+/**
+ * Returns the newest month with entries (used by "Browse by month"), or null if empty.
+ */
+export function newestBusyMonth(entries: readonly TimelineEntry[]): YearMonth | null {
+  const busy = busyMonths(entries);
+  const last = busy[busy.length - 1];
+  return last?.month ?? null;
+}
+
+/**
+ * Returns the newest N entries for the Front's Latest section (default 4).
+ */
+export function deriveLatest(
+  entries: readonly TimelineEntry[],
+  limit = 4,
+): TimelineEntry[] {
+  if (limit <= 0) {
+    return [];
+  }
+  return sortEntriesNewestFirst(entries).slice(0, limit);
+}
+
+/**
+ * Returns entries with `research` metadata for the Front's Research section, newest-first.
+ */
+export function deriveResearch(entries: readonly TimelineEntry[]): TimelineEntry[] {
+  return sortEntriesNewestFirst(entries).filter(
+    (entry) => entry.research !== undefined,
+  );
+}
+
+/**
+ * Returns entries with `competition` metadata for the Front's Competitions section.
+ * - "featured": featured ranks ascending (1, 2, ...), then unfeatured newest-first.
+ * - "date": all competition entries newest-first.
+ */
+export function deriveCompetitions(
+  entries: readonly TimelineEntry[],
+  sortBy: CompetitionSort = "featured",
+): TimelineEntry[] {
+  const competitions = sortEntriesNewestFirst(entries).filter(
+    (entry) => entry.competition !== undefined,
+  );
+
+  if (sortBy === "date") {
+    return competitions;
+  }
+
+  return [...competitions].sort((a, b) => {
+    const aFeatured = a.competition?.featured;
+    const bFeatured = b.competition?.featured;
+    if (aFeatured !== undefined && bFeatured !== undefined) {
+      if (aFeatured !== bFeatured) {
+        return aFeatured - bFeatured;
+      }
+      return compareYearMonth(effectiveDate(b), effectiveDate(a));
+    }
+    if (aFeatured !== undefined) {
+      return -1;
+    }
+    if (bFeatured !== undefined) {
+      return 1;
+    }
+    return compareYearMonth(effectiveDate(b), effectiveDate(a));
+  });
+}
+
+/**
+ * Groups entries newest-first by year (descending).
+ */
+export function groupEntriesByYear(entries: readonly TimelineEntry[]): YearGroup[] {
+  const sorted = sortEntriesNewestFirst(entries);
+  const byYear = new Map<number, TimelineEntry[]>();
+
+  for (const entry of sorted) {
+    const { year } = parseYearMonthParts(effectiveDate(entry));
+    const list = byYear.get(year);
+    if (list !== undefined) {
+      list.push(entry);
+    } else {
+      byYear.set(year, [entry]);
+    }
+  }
+
+  return [...byYear.entries()]
+    .sort(([yearA], [yearB]) => yearB - yearA)
+    .map(([year, yearEntries]) => ({ year, entries: yearEntries }));
+}
+
+/**
+ * Locates where the "Started at KMUTT" divider goes:
+ * directly above the newest entry tagged "Before uni" in newest-first order.
+ */
+export function findUniDividerPosition(
+  entries: readonly TimelineEntry[],
+): UniDividerPosition | null {
+  const sorted = sortEntriesNewestFirst(entries);
+  for (let index = 0; index < sorted.length; index += 1) {
+    const entry = sorted[index];
+    if (entry !== undefined && entry.tags.includes(HIDDEN_ROW_TAG)) {
+      const { year } = parseYearMonthParts(effectiveDate(entry));
+      return {
+        beforeEntryId: entry.id,
+        year,
+        index,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Distinct start years present in the timeline, descending.
+ */
+export function availableReviewYears(entries: readonly TimelineEntry[]): number[] {
+  const years = new Set<number>();
+  for (const entry of entries) {
+    years.add(parseYearMonthParts(entry.date).year);
+  }
+  return [...years].sort((a, b) => b - a);
+}
+
+/**
+ * Builds the Year in review data for a single year.
+ * Ordered with months first (chronological ascending), then highlights (starred entries).
+ */
+export function deriveYearInReview(
+  entries: readonly TimelineEntry[],
+  year: number,
+): YearInReview {
+  const yearPrefix = `${String(year).padStart(4, "0")}-`;
+  const yearEntries = sortEntriesNewestFirst(entries).filter((entry) =>
+    entry.date.startsWith(yearPrefix),
+  );
+
+  const byMonth = new Map<YearMonth, TimelineEntry[]>();
+  const categoryCounts: Record<Category, number> = {
+    research: 0,
+    work: 0,
+    cyber: 0,
+    ai: 0,
+    other: 0,
+  };
+
+  for (const entry of yearEntries) {
+    const category = deriveCategory(entry.tags);
+    categoryCounts[category] += 1;
+
+    const existing = byMonth.get(entry.date);
+    if (existing !== undefined) {
+      existing.push(entry);
+    } else {
+      byMonth.set(entry.date, [entry]);
+    }
+  }
+
+  const months: YearReviewMonth[] = [...byMonth.entries()]
+    .sort(([monthA], [monthB]) => compareYearMonth(monthA, monthB))
+    .map(([month, monthEntries]) => ({
+      month,
+      monthNumber: parseYearMonthParts(month).monthNumber,
+      entries: monthEntries,
+    }));
+
+  const highlights = yearEntries.filter((entry) => entry.star);
+
+  const sections: readonly [YearReviewMonthsSection, YearReviewHighlightsSection] = [
+    { kind: "months", months },
+    { kind: "highlights", entries: highlights },
+  ];
+
+  return {
+    year,
+    totalEntries: yearEntries.length,
+    months,
+    highlights,
+    categoryCounts,
+    sections,
+  };
+}
+
+/**
+ * One tag at a time: clicking the active tag clears it; clicking another swaps to it.
+ */
+export function toggleTagFilter(
+  state: TimelineFilterState,
+  tag: TimelineTag,
+): TimelineFilterState {
+  return {
+    tag: state.tag === tag ? null : tag,
+    highlightsOnly: state.highlightsOnly,
+  };
+}
+
+export function toggleHighlightsFilter(
+  state: TimelineFilterState,
+): TimelineFilterState {
+  return {
+    tag: state.tag,
+    highlightsOnly: !state.highlightsOnly,
+  };
+}
+
+export function clearTimelineFilter(): TimelineFilterState {
+  return EMPTY_TIMELINE_FILTER;
+}
+
+export function isFilterActive(state: TimelineFilterState): boolean {
+  return state.tag !== null || state.highlightsOnly;
+}
+
+export function activeFilterCount(state: TimelineFilterState): number {
+  return (state.tag !== null ? 1 : 0) + (state.highlightsOnly ? 1 : 0);
+}
+
+export function matchesTimelineFilter(
+  entry: TimelineEntry,
+  state: TimelineFilterState,
+): boolean {
+  if (state.highlightsOnly && !entry.star) {
+    return false;
+  }
+  if (state.tag !== null && !entry.tags.includes(state.tag)) {
+    return false;
+  }
+  return true;
+}
+
+export function filterTimelineEntries(
+  entries: readonly TimelineEntry[],
+  state: TimelineFilterState,
+): TimelineEntry[] {
+  return entries.filter((entry) => matchesTimelineFilter(entry, state));
+}
+
+function normalizeHashId(hash: string): string {
+  const withoutPrefix = hash.startsWith("#") ? hash.slice(1) : hash;
+  const trimmed = withoutPrefix.trim();
+  if (trimmed === "") {
+    return "";
+  }
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+/**
+ * Resolves a direct `#<id>` link against a saved Timeline filter.
+ * If the hash targets a real entry that the saved filter would hide, the filter is cleared.
+ * Otherwise the saved filter is preserved.
+ */
+export function resolveFilterForHash(
+  entries: readonly TimelineEntry[],
+  savedFilter: TimelineFilterState,
+  hash: string,
+): HashFilterResolution {
+  const targetId = normalizeHashId(hash);
+  if (targetId === "") {
+    return {
+      filter: savedFilter,
+      targetEntry: null,
+      clearedFilter: false,
+    };
+  }
+
+  const targetEntry = entries.find((entry) => entry.id === targetId) ?? null;
+  if (targetEntry === null) {
+    return {
+      filter: savedFilter,
+      targetEntry: null,
+      clearedFilter: false,
+    };
+  }
+
+  if (matchesTimelineFilter(targetEntry, savedFilter)) {
+    return {
+      filter: savedFilter,
+      targetEntry,
+      clearedFilter: false,
+    };
+  }
+
+  return {
+    filter: EMPTY_TIMELINE_FILTER,
+    targetEntry,
+    clearedFilter: true,
+  };
+}
+
+/**
+ * Accessible result-count text for the Timeline filter live region.
+ */
+export function formatFilterAnnouncement(
+  count: number,
+  state: TimelineFilterState,
+): string {
+  const noun = count === 1 ? "entry" : "entries";
+  if (count === 0) {
+    return "No entries match the current filter";
+  }
+  if (state.highlightsOnly && state.tag !== null) {
+    return `${count} highlighted ${noun} tagged ${state.tag}`;
+  }
+  if (state.highlightsOnly) {
+    return `${count} highlighted ${noun}`;
+  }
+  if (state.tag !== null) {
+    return `${count} ${noun} tagged ${state.tag}`;
+  }
+  return `${count} ${noun}`;
+}
