@@ -1,6 +1,7 @@
 ---
 // Footer over the landscape photo: name, last update, page links and elsewhere links.
 import type { CollectionEntry } from "astro:content";
+import { isPlaceholder } from "../lib/projects";
 import { formatEntryDate, type YearMonth } from "../lib/timeline";
 
 interface Props {
@@ -29,11 +30,15 @@ const patched = formatEntryDate(site.lastPatched as YearMonth);
   )}
   <div class="wrap">
     <div class="who">
-      <p class="name">{site.name}</p>
-      <p class="t2">Last patched {patched}</p>
-      <p class="contact">
-        <em>{site.email}</em>
+      <p class="name">
+        <a href="/">{site.name}</a>
       </p>
+      <p class="t2">Last patched {patched}</p>
+      {!isPlaceholder(site.email) && (
+        <p class="contact">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </p>
+      )}
     </div>
     <nav class="lists" aria-label="Footer">
       <ul aria-label="Pages">
@@ -48,10 +53,18 @@ const patched = formatEntryDate(site.lastPatched as YearMonth);
           <li>
             <a href={link.href} rel="me">
               {link.label}
+              <span class="away" aria-hidden="true">
+                ↗
+              </span>
             </a>
           </li>
         ))}
       </ul>
     </nav>
+    <a class="to-top" href="#top" aria-label="Back to top">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 20V4m-7 7 7-7 7 7" />
+      </svg>
+    </a>
   </div>
 </footer>

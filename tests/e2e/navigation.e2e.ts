@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+test("the sky menu sends keyboard focus into the links and dismisses cleanly", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/projects");
+  const toggle = page.locator("header [data-menu-toggle]");
+  const menu = page.locator("#mainmenu");
+  await toggle.press("Enter");
+  await expect(menu.getByRole("link").first()).toBeFocused();
+  await expect(menu.locator(".menu-stamp:visible")).toHaveCount(5);
+  await expect(menu.locator('[aria-current="page"]')).toHaveText("Projects");
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(menu).toBeHidden();
+  await toggle.click();
+  await page.locator("h1").click();
+  await expect(menu).toBeHidden();
+  await toggle.click();
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(menu.locator("a").first()).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu).toBeHidden();
+});
+
+test("the compact menu fits a short screen and closes for search", async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 320 });
+  await page.goto("/timeline");
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await page.waitForFunction(() => window.scrollY > 1100);
+  await page.mouse.wheel(0, -180);
+  const dock = page.locator("[data-dock]");
+  await expect(dock).toBeVisible();
+  await dock.locator("[data-menu-toggle]").click();
+  const menu = dock.locator("#dockmenu");
+  await expect(menu).toBeVisible();
+  await menu.locator("a").last().focus();
+  await expect(menu.locator("a").last()).toBeInViewport();
+  await dock.locator("[data-search-open]").click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator("#srq")).toBeFocused();
+});
+
+test("the landscape footer takes the reader back to the top", async ({ page }) => {
+  for (const path of ["/", "/journal", "/timeline?view=review&year=2024"]) {
+    await page.goto(path);
+    const footer = page.locator("footer");
+    await expect(footer).not.toContainText("[public email]");
+    await footer.getByRole("link", { name: "Back to top" }).click();
+    await expect(page.locator("header .brand")).toBeInViewport();
+    if (path.includes("review")) await expect(page.locator('[data-review-year="2024"]')).toBeVisible();
+  }
+});

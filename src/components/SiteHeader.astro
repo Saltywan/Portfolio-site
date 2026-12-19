@@ -1,6 +1,7 @@
 ---
 // The header bar: brand, main nav, and the search, theme and menu buttons.
 import type { CollectionEntry } from "astro:content";
+import Stamp from "./Stamp.astro";
 import HeaderButtons from "./HeaderButtons.astro";
 
 interface Props {
@@ -19,7 +20,8 @@ const { site, current } = Astro.props;
     <div class="navl" id="mainmenu">
       {site.nav.map((item) => (
         <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
-          {item.label}
+          <Stamp class="menu-stamp" label={item.label} />
+          <span>{item.label}</span>
         </a>
       ))}
     </div>
