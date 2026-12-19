@@ -15,15 +15,22 @@ const timeline = defineCollection({
     date: yearMonth,
     end: yearMonth.optional(),
     title: z.string().min(1),
+    short: z.string().min(1).optional(),
     placing: z.string().optional(),
     tags: z.array(z.enum(TIMELINE_TAGS)).min(1),
     star: z.boolean().default(false),
     host: z.string().optional(),
     research: z
-      .object({ venue: z.string(), status: z.enum(RESEARCH_STATUSES), url: z.url().optional() })
+      .object({
+        title: z.string().min(1).optional(),
+        venue: z.string(),
+        status: z.enum(RESEARCH_STATUSES),
+        url: z.url().optional(),
+      })
       .optional(),
     competition: z
       .object({
+        name: z.string().min(1).optional(),
         featured: z.number().int().positive().optional(),
         blurb: z.string().optional(),
         photo: z.string().optional(),
@@ -44,6 +51,16 @@ const site = defineCollection({
     email: z.string(),
     nav: z.array(z.object({ key: z.string(), label: z.string(), href: z.string() })).min(1),
     elsewhere: z.array(link),
+    tagline: z.string(),
+    intros: z.array(z.string()).min(1),
+    heroPhotos: z.array(
+      z.object({ caption: z.string(), photo: z.string().optional(), alt: z.string().optional() }),
+    ),
+    facts: z.array(z.string()).min(1),
+    about: z.object({
+      blurb: z.string(),
+      facts: z.array(z.object({ label: z.string(), value: z.string() })),
+    }),
     uniDivider: z.string(),
     hosts: z.record(z.string(), z.string()),
     weather: z.object({
@@ -53,6 +70,16 @@ const site = defineCollection({
       rainyDays: z.array(z.number().int().min(0)).length(12).optional(),
       overrides: z.record(z.string(), z.enum(["sunny", "storm"])).optional(),
     }),
+  }),
+});
+
+// Toolbox: groups of tools, plus what is "postponed" (wanted, not learned yet).
+const toolbox = defineCollection({
+  loader: file("src/data/toolbox.yaml"),
+  schema: z.object({
+    name: z.string(),
+    note: z.string().default(""),
+    tools: z.array(z.string()).min(1),
   }),
 });
 
@@ -105,4 +132,4 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { timeline, site, projects, notes, posts };
+export const collections = { timeline, site, toolbox, projects, notes, posts };

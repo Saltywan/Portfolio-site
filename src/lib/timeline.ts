@@ -34,12 +34,16 @@ export type ResearchStatus = (typeof RESEARCH_STATUSES)[number];
 export type YearMonth = `${number}-${string}`;
 
 export interface ResearchMeta {
+  /** The paper's full title, when the Timeline row uses a shorter one. */
+  readonly title?: string;
   readonly venue: string;
   readonly status: ResearchStatus;
   readonly url?: string;
 }
 
 export interface CompetitionMeta {
+  /** A shorter name for the Front's Competitions section. */
+  readonly name?: string;
   readonly featured?: number;
   readonly blurb?: string;
   readonly photo?: string;
@@ -51,6 +55,8 @@ export interface TimelineEntry {
   readonly date: YearMonth;
   readonly end?: YearMonth;
   readonly title: string;
+  /** One-line wording for the Front's Latest list ("Guardrails paper accepted at iSAI-NLP"). */
+  readonly short?: string;
   readonly placing?: string;
   readonly tags: readonly TimelineTag[];
   readonly star: boolean;
@@ -402,7 +408,9 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
           isResearchStatus(status)
         ) {
           const trimmedUrl = typeof url === "string" && url.trim() !== "" ? url.trim() : undefined;
+          const fullTitle = item.research.title;
           research = {
+            ...(typeof fullTitle === "string" && fullTitle.trim() !== "" ? { title: fullTitle.trim() } : {}),
             venue: venue.trim(),
             status,
             ...(trimmedUrl !== undefined ? { url: trimmedUrl } : {}),
@@ -416,7 +424,10 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
       if (!isPlainRecord(item.competition)) {
         issues.push(`${label}: "competition" must be an object.`);
       } else {
-        const { featured, blurb, photo, alt } = item.competition;
+        const { name, featured, blurb, photo, alt } = item.competition;
+        if (name !== undefined && (typeof name !== "string" || name.trim() === "")) {
+          issues.push(`${label}: "competition.name" must be a non-empty string when provided.`);
+        }
         let validCompetition = true;
 
         if (featured !== undefined) {
@@ -450,6 +461,7 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
 
         if (validCompetition) {
           competition = {
+            ...(typeof name === "string" && name.trim() !== "" ? { name: name.trim() } : {}),
             ...(typeof featured === "number" ? { featured } : {}),
             ...(typeof blurb === "string" ? { blurb } : {}),
             ...(typeof photo === "string" && photo.trim() !== "" ? { photo: photo.trim() } : {}),
@@ -459,12 +471,22 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
       }
     }
 
+    let short: string | undefined;
+    if (item.short !== undefined) {
+      if (typeof item.short !== "string" || item.short.trim() === "") {
+        issues.push(`${label}: "short" must be a non-empty string when provided.`);
+      } else {
+        short = item.short.trim();
+      }
+    }
+
     if (id !== "" && date !== null && title !== "" && tags.length > 0) {
       entries.push({
         id,
         date,
         ...(end !== undefined ? { end } : {}),
         title,
+        ...(short !== undefined ? { short } : {}),
         ...(placing !== undefined ? { placing } : {}),
         tags,
         star,

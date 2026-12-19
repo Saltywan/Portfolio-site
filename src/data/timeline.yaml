@@ -8,15 +8,18 @@
 - id: 2026-thai-llm-guardrails
   date: "2026-10"
   title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
+  short: Guardrails paper accepted at iSAI‑NLP
   tags: [Research, AI]
   star: true
   research:
-    venue: iSAI‑NLP
+    title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
+    venue: iSAI‑NLP 2026
     status: accepted
 
 - id: 2026-ais-jump-hackathon
   date: "2026-09"
   title: AIS JUMP THAILAND Hackathon 2026 (Jumbo37)
+  short: Top 10 finalist at AIS JUMP THAILAND Hackathon
   placing: Top 10 finalist
   tags: [AI, Hackathon]
   host: AIS
@@ -24,15 +27,20 @@
 - id: 2026-ai-benchmark-guardrail
   date: "2026-07"
   title: AI Thailand Benchmark 2026, LLM Trustworthiness Safety Guardrail
+  short: 3rd place in LLM Trustworthiness Safety Guardrail, AI Thailand Benchmark 2026
   placing: 3rd
   tags: [AI]
   star: true
   host: NECTEC
+  competition:
+    name: AI Thailand Benchmark, Safety Guardrail
+    featured: 2
 
 - id: 2026-lmwn-intern
   date: "2026-06"
   end: "2026-07"
   title: LINE MAN Wongnai, Machine Learning Engineer Intern
+  short: ML engineering internship at LINE MAN Wongnai
   tags: [Work, AI]
   star: true
 
@@ -49,6 +57,7 @@
   tags: [Research, AI]
   star: true
   research:
+    title: "Thai-Duplex-Bench: Evaluating Conversational Dynamics and Role Adherence in Thai Full-Duplex Speech Models"
     venue: IEEE JCSSE 2026
     status: published
 
@@ -65,6 +74,7 @@
   tags: [Research, AI]
   star: true
   research:
+    title: Thai Semantic End-of-Turn Detection for Real-Time Voice Agents
     venue: IEEE ICSEC 2025
     status: published
 
@@ -131,6 +141,10 @@
   host: NRCT
 
 # 2024
+  competition:
+    name: Thailand New Gen Inventors Award 2025
+    featured: 3
+
 - id: 2024-apicta-binoculars
   date: "2024-12"
   title: Asia Pacific ICT Award 2024 (Binoculars)
@@ -165,6 +179,9 @@
   tags: [Award, AI]
   star: true
   host: ATCI
+  competition:
+    name: Thailand ICT Awards, Tertiary Student
+    featured: 5
 
 - id: 2024-higher-ed-innovation-binoculars
   date: "2024-08"
@@ -188,6 +205,9 @@
   tags: [AI, Hackathon]
   star: true
   host: "SuperAI, CMU"
+  competition:
+    name: Translating Northern Thai Texts into Thai
+    featured: 4
 
 - id: 2024-open-parliament-hackathon
   date: "2024-08"
@@ -235,6 +255,9 @@
   tags: [Program, AI]
   star: true
   host: AIAT
+  competition:
+    name: SuperAI Engineer Season 3
+    featured: 1
 
 - id: 2023-connected-tech-intern
   date: "2023-04"
@@ -257,6 +280,9 @@
   tags: [AI, Hackathon, Before uni]
   star: true
   host: "AI / Robotics for All, CMU"
+  competition:
+    name: Thai Name Matching
+    featured: 6
 
 - id: 2023-plant-seed-detection
   date: "2023-06"

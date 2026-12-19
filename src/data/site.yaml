@@ -20,6 +20,34 @@
     - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
     - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit" }
 
+  # Front hero. One intro line is picked at random on each visit.
+  tagline: Computer Engineering at KMUTT, Bangkok.
+  intros:
+    - AI / ML engineer who can do a little data science and cybersecurity.
+    - Cybersecurity guy who can do a bit of AI and ML.
+    - I work on AI and ML, mostly Thai language and speech.
+    - AI engineer. Sometimes a cybersecurity guy.
+  # Captions of the three photo prints in the hero (photos go through bun run photo:prep).
+  heroPhotos:
+    - { caption: "[Mountains or a trip]" }
+    - { caption: "[Hackathon or event]" }
+    - { caption: "[Another photo]" }
+
+  # The aloe in the activity chart says one of these when clicked.
+  facts:
+    - I've had five accounts on LANTA, Thailand's national supercomputer.
+    - GLM got more of my OpenRouter money than Claude Opus.
+    - Did you know my name means aloe vera? It's used to make lots of things.
+    - I have a folder literally called RandomCrap.
+    - Turns out my signal models score higher if I pretend the signal is an image.
+
+  # Front "About" section.
+  about:
+    blurb: I go by Wan (ว่าน), which is a kind of plant, hence the icon. I live in Bangkok and study Computer Engineering at KMUTT.
+    facts:
+      - { label: Right now, value: "[What you are working on]" }
+      - { label: Into, value: "[Mountains? Japanese? Your call]" }
+
   # Timeline: label of the divider above the newest "Before uni" entry.
   uniDivider: Started at KMUTT, 2023
 

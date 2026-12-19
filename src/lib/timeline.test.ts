@@ -72,7 +72,7 @@ describe("src/data/timeline.yaml", () => {
     expect(starred).toHaveLength(13);
 
     const guardrails = timelineEntries.find((entry) => entry.id === "2026-thai-llm-guardrails");
-    expect(guardrails?.research?.venue).toBe("iSAI\u2011NLP");
+    expect(guardrails?.research?.venue).toBe("iSAI\u2011NLP 2026");
     expect(guardrails?.research?.status).toBe("accepted");
   });
 });
