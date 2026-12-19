@@ -1104,3 +1104,45 @@ main.wrap {
 main.wrap.reading {
   max-width: 660px;
 }
+
+/* Rain and lightning (the Journal's storm sky). */
+.rain {
+  position: absolute;
+  inset: 0;
+  background-image: url("/sky/rain.svg");
+  animation: rain 0.9s linear infinite;
+}
+.flash {
+  position: absolute;
+  inset: 0;
+  background: var(--white);
+  opacity: 0;
+  animation: flash 17s linear infinite;
+}
+@keyframes rain {
+  to {
+    background-position: -160px 640px;
+  }
+}
+@keyframes flash {
+  0%,
+  95%,
+  100% {
+    opacity: 0;
+  }
+  95.5% {
+    opacity: 0.28;
+  }
+  96.2% {
+    opacity: 0.04;
+  }
+  96.8% {
+    opacity: 0.18;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rain,
+  .flash {
+    animation: none;
+  }
+}

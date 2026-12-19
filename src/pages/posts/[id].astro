@@ -128,17 +128,4 @@ const art = {
   .pbody :global(.shot2) {
     margin: 0;
   }
-  /* Shiki writes its dark theme as inline styles; the board shows plain code on the tile.
-     !important is the only way past inline styles (until markdown.syntaxHighlight is off). */
-  .pbody :global(pre.astro-code) {
-    background-color: var(--tile) !important;
-    color: var(--text) !important;
-  }
-  .pbody :global(pre.astro-code span) {
-    color: inherit !important;
-  }
-  /* --muted on the button's fill over the tile is 4.27:1 in light mode; --text passes AA. */
-  .pbody :global(.codebox .copy) {
-    color: var(--text);
-  }
 </style>

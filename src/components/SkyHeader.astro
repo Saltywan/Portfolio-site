@@ -8,8 +8,10 @@ interface Props {
   title?: string | undefined;
   intro?: string | undefined;
   current?: string | undefined;
+  /** Storm sky with rain and an occasional flash instead of the sun and birds (the Journal). */
+  rain?: boolean | undefined;
 }
-const { site, title, intro, current } = Astro.props;
+const { site, title, intro, current, rain = false } = Astro.props;
 ---
 
 <div class="band hdr">
@@ -18,13 +20,22 @@ const { site, title, intro, current } = Astro.props;
       <div class="drift"></div>
     </div>
     <div class="hfade"></div>
-    <div class="orb"></div>
-    <svg class="flock" viewBox="0 0 160 50">
-      <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
-    </svg>
+    {rain ? (
+      <>
+        <div class="rain" />
+        <div class="flash" />
+      </>
+    ) : (
+      <>
+        <div class="orb" />
+        <svg class="flock" viewBox="0 0 160 50">
+          <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0" />
+          <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0" />
+          <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0" />
+          <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0" />
+        </svg>
+      </>
+    )}
   </div>
   <SiteHeader site={site} current={current} />
   {title && (

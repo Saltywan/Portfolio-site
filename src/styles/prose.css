@@ -188,7 +188,8 @@
   border: 0;
   border-radius: 6px;
   background: color-mix(in srgb, var(--text) 9%, transparent);
-  color: var(--muted);
+  /* --muted on this fill is under 4.5:1 in light mode. */
+  color: var(--text);
   font: inherit;
   font-size: 13px;
   cursor: pointer;

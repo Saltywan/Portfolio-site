@@ -9,6 +9,8 @@ export default defineConfig({
   build: { format: "file" },
   // Drafts never build on production, so the sitemap only lists published pages.
   integrations: [sitemap({ filter: (page) => !page.endsWith("/404") })],
+  // Plain code blocks on the tile colour, as on the boards (Shiki writes inline dark colours).
+  markdown: { syntaxHighlight: false },
   fonts: [
     {
       provider: fontProviders.fontsource(),

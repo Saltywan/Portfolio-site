@@ -7,8 +7,9 @@ interface Props {
   site: CollectionEntry<"site">["data"];
   /** "valley": inner pages, over the landscape photo. "sea": the Front. */
   scene?: "valley" | "sea";
+  rain?: boolean | undefined;
 }
-const { site, scene = "valley" } = Astro.props;
+const { site, scene = "valley", rain = false } = Astro.props;
 const patched = formatEntryDate(site.lastPatched as YearMonth);
 ---
 
@@ -19,6 +20,7 @@ const patched = formatEntryDate(site.lastPatched as YearMonth);
         <div class="ssky">
           <div class="drift" />
         </div>
+        {rain && <div class="rain" />}
       </div>
       <div class="fphoto" aria-hidden="true" />
     </>

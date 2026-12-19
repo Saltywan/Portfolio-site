@@ -28,6 +28,8 @@ interface Props {
   bare?: boolean;
   /** Reading pages: no title in the sky band, and a 660px content column. */
   reading?: boolean;
+  /** Rain in the sky band and the footer (the Journal's storm). */
+  rain?: boolean;
 }
 const {
   title,
@@ -40,6 +42,7 @@ const {
   footer = "valley",
   bare = false,
   reading = false,
+  rain = false,
 } = Astro.props;
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
 const entry = await getEntry("site", "site");
@@ -73,7 +76,13 @@ const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
     {Astro.slots.has("hero") ? (
       <slot name="hero" />
     ) : (
-      <SkyHeader site={site} title={reading ? undefined : heading} intro={intro} current={current} />
+      <SkyHeader
+        site={site}
+        title={reading ? undefined : heading}
+        intro={intro}
+        current={current}
+        rain={rain}
+      />
     )}
     <div class="edgebox">
       <EdgeArt left={art.left} right={art.right} mid={art.mid} />
@@ -81,7 +90,7 @@ const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
         <slot />
       </main>
     </div>
-    <SiteFooter site={site} scene={footer} />
+    <SiteFooter site={site} scene={footer} rain={rain} />
     <script>
       import "../scripts/theme";
       import "../scripts/menu";
