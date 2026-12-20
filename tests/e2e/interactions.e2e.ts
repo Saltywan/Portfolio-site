@@ -1,5 +1,39 @@
 import { expect, test } from "@playwright/test";
 
+test("About and Journal blend into the page without moving content on theme changes", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("wan-theme", "light"));
+  for (const path of ["/about", "/journal"]) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const fade = page.locator(".hdr .hfade");
+    await expect(fade).toBeVisible();
+    const top = await page.locator("main").evaluate((el) => el.getBoundingClientRect().top);
+    await page.locator("header [data-theme-toggle]").click();
+    await expect(page.locator("html")).toHaveClass(/t-dark/);
+    await expect(fade).toBeVisible();
+    expect(await page.locator("main").evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(top);
+  }
+});
+
+test("photo prints lift on hover and stay still with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [path, selector] of [
+    ["/", ".pslot .print"],
+    ["/about", ".aprint"],
+  ] as const) {
+    await page.goto(path);
+    if (!(await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches))) return;
+    const print = page.locator(selector).first();
+    const resting = await print.evaluate((el) => getComputedStyle(el).transform);
+    await print.hover();
+    await expect(print).not.toHaveCSS("transform", resting);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(print).toHaveCSS("transform", resting);
+    await page.mouse.move(0, 0);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+});
+
 test("the August stack beside the aloe opens the picker and Escape returns to Browse", async ({ page }) => {
   await page.goto("/");
   await page.locator('[data-month="2024-08"] span').first().click();

@@ -90,10 +90,12 @@ const art = {
         <p class:list={tbd(para)}>{para}</p>
       ))}
     </div>
-    <figure class="aprint wide">
-      <div class="photo-ph">{about.outside.photo.label}</div>
-      {about.outside.photo.caption && <figcaption>{about.outside.photo.caption}</figcaption>}
-    </figure>
+    <div class="shot">
+      <figure class="aprint wide">
+        <div class="photo-ph">{about.outside.photo.label}</div>
+        {about.outside.photo.caption && <figcaption>{about.outside.photo.caption}</figcaption>}
+      </figure>
+    </div>
   </section>
 </Page>
 
@@ -189,6 +191,18 @@ const art = {
   }
   .wide {
     --r: 0.6deg;
+    --zoom: 1.015;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .aprint {
+      transition:
+        transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 300ms;
+    }
+    .shot:hover .aprint {
+      transform: translateY(-8px) rotate(0) scale(var(--zoom, 1.035));
+      box-shadow: 0 14px 30px var(--card-shadow-up);
+    }
   }
   .photo-ph {
     display: flex;

@@ -297,13 +297,14 @@
 .t-light .s-journal .band {
   --ptint: var(--far);
 }
-.s-about .ssky,
-.s-journal .ssky {
-  filter: brightness(1.4);
+/* Keep the night and storm skies dark behind the white headings. The fade
+   starts just above the bottom of the title, reaching the body's first colour. */
+:is(.s-about, .s-journal) .hdr {
+  --blend: clamp(62px, 7vw, 96px);
+  padding-bottom: var(--blend);
 }
-.t-light .s-about .hfade,
-.t-light .s-journal .hfade {
-  display: none;
+:is(.s-about, .s-journal) .hdr .hfade {
+  height: calc(var(--blend) + 20px);
 }
 .t-light .s-about .ftr.band {
   --sky2: #c9c8ea;
@@ -317,8 +318,4 @@
 .t-light .s-about .ftr.band,
 .t-light .s-journal .ftr.band {
   --ptint: color-mix(in srgb, var(--far) 55%, #fff);
-}
-.t-light .s-about .ftr .ssky,
-.t-light .s-journal .ftr .ssky {
-  filter: none;
 }
