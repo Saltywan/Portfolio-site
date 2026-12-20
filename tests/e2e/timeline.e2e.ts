@@ -28,7 +28,12 @@ test("rail and year pills track scrolling and leave room on upward jumps", async
   const rail = page.locator("[data-rail]");
   const phone = info.project.name === "phone";
   const nav = phone ? page.locator("[data-yjump]") : rail;
-  await expect(rail).toBeHidden();
+  // Over the header the rail is out of sight, but stays reachable with Tab.
+  if (phone) await expect(rail).toBeHidden();
+  else {
+    await expect(rail).toHaveClass(/rail-off/);
+    await expect(rail).toHaveCSS("opacity", "0");
+  }
   await page.locator("#y2024").evaluate((el) => el.scrollIntoView());
   await expect(nav.locator('[aria-current="true"]')).toHaveText("2024");
   if (!phone) {

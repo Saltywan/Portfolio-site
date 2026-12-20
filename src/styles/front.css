@@ -948,7 +948,8 @@
   margin-bottom: 14px;
 }
 .head a {
-  padding: 12px 0;
+  /* 13px each way around the 16px line: a 45px tap target. */
+  padding: 13px 0;
   font-size: 16px;
 }
 .sec .job,
@@ -1283,7 +1284,8 @@
   .prow .pext a::after {
     content: "";
     position: absolute;
-    inset: -10px -6px;
+    /* 21px of text plus 12px each way: a 45px tap target. */
+    inset: -12px -6px;
   }
 }
 .ptags {
@@ -1621,7 +1623,12 @@
 
 /* ---------- section rail (wide screens) and section bar (narrower) ---------- */
 .secbar.rail-off {
-  visibility: hidden;
+  /* Slid away (below), but still reachable with Tab: focus slides it back in. */
+  pointer-events: none;
+}
+.secbar.rail-off:focus-within {
+  transform: none;
+  pointer-events: auto;
 }
 /* The current section shows its ink stamp; the open rail shows them all. */
 .tick-stamp {

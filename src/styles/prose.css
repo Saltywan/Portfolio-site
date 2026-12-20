@@ -339,3 +339,25 @@
     transition: none;
   }
 }
+
+/* Touch screens: small links get 44px tap targets without changing the layout. */
+@media (pointer: coarse), (max-width: 640px) {
+  .toc li a {
+    padding: 11px 0;
+  }
+  .hlink,
+  .pref a,
+  .endref a {
+    position: relative;
+  }
+  .hlink::after,
+  .pref a::after,
+  .endref a::after {
+    content: "";
+    position: absolute;
+    inset: -13px -6px;
+  }
+  .hlink::after {
+    inset: -12px;
+  }
+}

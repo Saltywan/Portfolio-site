@@ -97,6 +97,31 @@ export function filterBar(actions: Actions) {
     if (!panel?.open || mobile.matches || !(e.target instanceof Node)) return;
     if (!panel.contains(e.target) && !toggle?.contains(e.target)) closePicker(false);
   }
+  // A press outside the open desktop panel only closes it, like a native menu: the click
+  // that follows is swallowed so the link or button underneath doesn't fire as well.
+  let swallowClick = false;
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      swallowClick = false;
+      if (!panel.open || mobile.matches || e.button !== 0 || !(e.target instanceof Node)) return;
+      if (panel.contains(e.target) || toggle.contains(e.target)) return;
+      swallowClick = true;
+      closePicker(false);
+    },
+    true,
+  );
+  document.addEventListener(
+    "click",
+    (e) => {
+      // detail 0 is a keyboard-triggered click: never swallow those.
+      if (!swallowClick || e.detail === 0) return;
+      swallowClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
   document.addEventListener("click", dismissOutside);
   document.addEventListener("focusin", dismissOutside);
 

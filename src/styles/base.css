@@ -70,7 +70,7 @@ h2 {
   left: 16px;
   top: -64px;
   z-index: 80;
-  padding: 10px 14px;
+  padding: 13px 16px;
   border-radius: 8px;
   background: var(--text);
   color: var(--bg);
@@ -1256,7 +1256,14 @@ main.wrap.reading {
     border-color 0.16s ease;
 }
 .srail.rail-off {
-  visibility: hidden;
+  /* Out of sight over the header and footer, but still in the Tab order: keyboard focus
+     brings it back (visibility: hidden would make Tab skip it). */
+  opacity: 0;
+  pointer-events: none;
+}
+.srail.rail-off:focus-within {
+  opacity: 1;
+  pointer-events: auto;
 }
 .srail:is(:hover, :focus-within) {
   inline-size: 148px;

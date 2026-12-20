@@ -212,3 +212,30 @@ test("small competition photos dock while the list is read, then leave", async (
   });
   await expect(section).not.toHaveAttribute("data-docked");
 });
+
+test("Tab from the top reaches the section rail or bar, and it shows while focused", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.locator("[data-srail]:visible, [data-secbar]:visible").first();
+  let reached = false;
+  for (let i = 0; i < 80 && !reached; i++) {
+    await page.keyboard.press("Tab");
+    reached = await nav.evaluate((el) => el.contains(document.activeElement));
+  }
+  expect(reached).toBe(true);
+  await expect(page.locator(":focus")).toBeInViewport();
+  await expect(nav).toHaveCSS("opacity", "1");
+});
+
+test("a click outside the open desktop filter panel only closes it", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "On phones the panel is a modal sheet");
+  await page.goto("/journal");
+  const link = page.locator("main a[href^='/notes/']").first();
+  await link.scrollIntoViewIfNeeded();
+  await page.locator("[data-filters-toggle]").click();
+  await expect(page.locator("[data-tag-panel]")).toHaveJSProperty("open", true);
+  await link.click({ force: true });
+  await expect(page.locator("[data-tag-panel]")).toHaveJSProperty("open", false);
+  await expect(page).toHaveURL(/\/journal/);
+  await link.click();
+  await expect(page).toHaveURL(/\/notes\//);
+});
