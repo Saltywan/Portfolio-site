@@ -87,10 +87,24 @@ test("theme feedback reaches the top of Home", async ({ page }) => {
 test("Competitions precedes Projects in the page, rail and section menu", async ({ page }) => {
   await page.goto("/#competitions");
   await expect(page.locator("#work + #competitions + #projects")).toHaveCount(1);
+  const picks = await page
+    .locator("[data-clist] [data-k]")
+    .evaluateAll((items) => items.map((item) => item.getAttribute("data-k")));
+  expect(picks.length).toBeLessThanOrEqual(6);
+  if (!picks.length) {
+    await expect(page.locator("#competitions")).toBeHidden();
+    await expect(page.locator('[data-srail] [href="#competitions"]')).toHaveCount(0);
+    return;
+  }
   for (const menu of ["[data-srail]", "[data-secbar]"]) {
     await expect(page.locator(menu + ' [href="#competitions"] + [href="#projects"]')).toHaveCount(1);
   }
-  await expect(page.locator("[data-cfan] svg")).toHaveCount(6);
+  expect(
+    await page
+      .locator("[data-cfan] [data-k]")
+      .evaluateAll((items) => items.map((item) => item.getAttribute("data-k"))),
+  ).toEqual(picks);
+  await expect(page.locator("[data-cfan] svg")).toHaveCount(picks.length);
   if ((page.viewportSize()?.width ?? 0) < 760) {
     await page.locator("[data-secbtn]").click();
     await expect(page.locator("#seclist")).toBeVisible();
@@ -98,6 +112,7 @@ test("Competitions precedes Projects in the page, rail and section menu", async 
     await expect(page.locator("#seclist")).toBeHidden();
     const prev = page.locator('[data-cscroll="-1"]');
     const next = page.locator('[data-cscroll="1"]');
+    if (!(await next.isVisible())) return;
     await expect(prev).toBeDisabled();
     await next.click();
     await expect(prev).toBeEnabled();

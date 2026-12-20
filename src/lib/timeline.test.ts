@@ -125,14 +125,7 @@ describe("validateTimelineEntries", () => {
     expect(() => validateTimelineEntries([{ ...validEntry, tags: [] }])).toThrow(/non-empty array/i);
   });
 
-  test("rejects duplicate competition featured ranks and bad research status", () => {
-    expect(() =>
-      validateTimelineEntries([
-        { ...validEntry, id: "2026-a", competition: { featured: 1 } },
-        { ...validEntry, id: "2026-b", competition: { featured: 1 } },
-      ]),
-    ).toThrow(/duplicate "competition.featured"/i);
-
+  test("rejects bad research status", () => {
     expect(() =>
       validateTimelineEntries([
         {
@@ -331,62 +324,19 @@ describe("Front page derived lists", () => {
     ]);
   });
 
-  test("deriveCompetitions sorts featured-then-date or strictly by date", () => {
-    const fixture: TimelineEntry[] = [
-      {
-        id: "2026-unfeatured-new",
-        date: "2026-09",
-        title: "Unfeatured New",
-        tags: ["AI", "Hackathon"],
-        star: false,
-        competition: { blurb: "" },
-      },
-      {
-        id: "2024-featured-1",
-        date: "2024-08",
-        title: "Featured First",
-        tags: ["Award", "AI"],
-        star: true,
-        competition: { featured: 1 },
-      },
-      {
-        id: "2026-featured-2",
-        date: "2026-07",
-        title: "Featured Second",
-        tags: ["AI"],
-        star: true,
-        competition: { featured: 2 },
-      },
-      {
-        id: "2025-unfeatured-old",
-        date: "2025-06",
-        title: "Unfeatured Old",
-        tags: ["AI"],
-        star: false,
-        competition: { blurb: "" },
-      },
-      {
-        id: "2026-not-a-comp",
-        date: "2026-10",
-        title: "Not a Competition",
-        tags: ["Research"],
-        star: true,
-      },
-    ];
-
-    expect(deriveCompetitions(fixture, "featured").map((e) => e.id)).toEqual([
-      "2024-featured-1",
-      "2026-featured-2",
-      "2026-unfeatured-new",
-      "2025-unfeatured-old",
-    ]);
-
-    expect(deriveCompetitions(fixture, "date").map((e) => e.id)).toEqual([
-      "2026-unfeatured-new",
-      "2026-featured-2",
-      "2025-unfeatured-old",
-      "2024-featured-1",
-    ]);
+  test("Home is an ordered shortlist, never backfilled from the Timeline", () => {
+    const ids = ["2026-ais-jump-hackathon", "2024-stdio-ctf"];
+    expect(deriveCompetitions(timelineEntries, ids).map((e) => e.id)).toEqual(ids);
+    expect(deriveCompetitions(timelineEntries, [])).toEqual([]);
+    expect(() => deriveCompetitions(timelineEntries, [...ids, ...ids])).toThrow(/Duplicate/);
+    expect(() => deriveCompetitions(timelineEntries, ["missing"])).toThrow(/Unknown/);
+    expect(() => deriveCompetitions(timelineEntries, ["2026-lmwn-intern"])).toThrow(/Competition tag/);
+    expect(() =>
+      deriveCompetitions(
+        timelineEntries,
+        Array.from({ length: 7 }, (_, i) => String(i)),
+      ),
+    ).toThrow(/at most 6/);
   });
 });
 
@@ -462,38 +412,33 @@ describe("deriveYearInReview", () => {
 });
 
 describe("Timeline filters and hash landing", () => {
-  test("enforces one tag at a time plus highlights toggle", () => {
+  test("the Home list references valid Timeline competitions in its own order", () => {
+    const site = Bun.YAML.parse(siteYamlText) as [{ selectedCompetitions: string[] }];
+    const ids = site[0].selectedCompetitions;
+    expect(deriveCompetitions(timelineEntries, ids).map((e) => e.id)).toEqual(ids);
+  });
+  test("uses OR within groups and AND across groups", () => {
     let state = EMPTY_TIMELINE_FILTER;
     expect(isFilterActive(state)).toBe(false);
-    expect(activeFilterCount(state)).toBe(0);
-
     state = toggleTagFilter(state, "Work");
-    expect(state).toEqual({ tag: "Work", highlightsOnly: false });
-    expect(activeFilterCount(state)).toBe(1);
-    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(3);
     expect(formatFilterAnnouncement(3, state)).toBe("3 entries tagged Work");
-
-    // Selecting another tag replaces the previous one
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(3);
+    state = toggleTagFilter(state, "Research");
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(6);
+    state = toggleTagFilter(state, "Cybersecurity");
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(0);
     state = toggleTagFilter(state, "AI");
-    expect(state).toEqual({ tag: "AI", highlightsOnly: false });
-
-    // Adding highlightsOnly combines with the active tag
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(6);
     state = toggleHighlightsFilter(state);
-    expect(state).toEqual({ tag: "AI", highlightsOnly: true });
-    expect(activeFilterCount(state)).toBe(2);
-    const aiHighlights = filterTimelineEntries(timelineEntries, state);
-    expect(aiHighlights.every((e) => e.star && e.tags.includes("AI"))).toBe(true);
-
-    // Clicking the active tag turns it off while keeping highlightsOnly
-    state = toggleTagFilter(state, "AI");
-    expect(state).toEqual({ tag: null, highlightsOnly: true });
-
-    state = clearTimelineFilter();
-    expect(state).toEqual(EMPTY_TIMELINE_FILTER);
+    expect(activeFilterCount(state)).toBe(5);
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(5);
+    state = toggleTagFilter(state, "Work");
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(3);
+    expect(clearTimelineFilter()).toEqual(EMPTY_TIMELINE_FILTER);
   });
 
   test("direct #id link clears a conflicting saved filter and preserves a compatible one", () => {
-    const savedCyber = { tag: "Cybersecurity" as const, highlightsOnly: false };
+    const savedCyber = { tags: ["Cybersecurity"] as const, highlightsOnly: false };
 
     // Conflicting tag -> cleared
     const conflictTag = resolveFilterForHash(timelineEntries, savedCyber, "#2026-ai-benchmark-guardrail");
@@ -502,7 +447,7 @@ describe("Timeline filters and hash landing", () => {
     expect(conflictTag.targetEntry?.id).toBe("2026-ai-benchmark-guardrail");
 
     // Conflicting highlightsOnly -> cleared
-    const savedHighlights = { tag: "AI" as const, highlightsOnly: true };
+    const savedHighlights = { tags: ["AI"] as const, highlightsOnly: true };
     const conflictStar = resolveFilterForHash(timelineEntries, savedHighlights, "#2026-ais-jump-hackathon");
     expect(conflictStar.clearedFilter).toBe(true);
     expect(conflictStar.filter).toEqual(EMPTY_TIMELINE_FILTER);
@@ -528,10 +473,10 @@ describe("draft exclusion across Timeline views", () => {
       id: "2026-unreleased-paper",
       date: "2026-11",
       title: "Unreleased Draft Paper",
-      tags: ["Research", "AI"],
+      tags: ["Research", "AI", "Competition"],
       star: true,
       research: { venue: "Draft Conf", status: "submitted" },
-      competition: { featured: 1 },
+
       draft: true,
     };
 
@@ -544,7 +489,7 @@ describe("draft exclusion across Timeline views", () => {
 
     expect(deriveLatest(published).some((e) => e.id === draftEntry.id)).toBe(false);
     expect(deriveResearch(published).some((e) => e.id === draftEntry.id)).toBe(false);
-    expect(deriveCompetitions(published).some((e) => e.id === draftEntry.id)).toBe(false);
+    expect(filterPublished(deriveCompetitions(withDraft, [draftEntry.id]))).toEqual([]);
     expect(entriesInMonth(published, "2026-11")).toEqual([]);
     expect(
       chartMonths(published, new Date("2026-12-19T12:00:00Z")).reduce((sum, m) => sum + m.count, 0),

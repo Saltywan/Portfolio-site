@@ -3,14 +3,13 @@
 import { getCollection, getEntry } from "astro:content";
 import EntryArt from "../components/EntryArt.astro";
 import EntryScenes from "../components/EntryScenes.astro";
-import Icon from "../components/Icon.astro";
+
 import YearReview from "../components/YearReview.astro";
-import TagPicker from "../components/TagPicker.astro";
+import TimelineFilters from "../components/TimelineFilters.astro";
 import Page from "../layouts/Page.astro";
 import { entryDestinations, isExternalHref } from "../lib/projects";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
 import {
-  TIMELINE_TAGS,
   availableReviewYears,
   deriveYearInReview,
   deriveMedalTone,
@@ -62,7 +61,7 @@ const art = {
   <div class="tools needs-js">
     <nav class="views" aria-label="Timeline view">
       <a href="/timeline" data-view="list" aria-current="page">
-        All entries
+        Timeline
       </a>
       {reviews[0] && (
         <a href={`/timeline?view=review&year=${reviews[0].year}`} data-view="review">
@@ -70,14 +69,7 @@ const art = {
         </a>
       )}
     </nav>
-    <div class="filters" data-filters>
-      <TagPicker label="Filters" tags={TIMELINE_TAGS}>
-        <button class="hl" type="button" aria-pressed="false" data-filter-highlights>
-          <Icon name="star" size={15} />
-          Highlights only
-        </button>
-      </TagPicker>
-    </div>
+    <TimelineFilters />
   </div>
   <YearReview reviews={reviews} />
   <div data-chronology data-filter-results>
@@ -136,7 +128,14 @@ const art = {
                   <span class="line" aria-hidden="true" />
                 </div>
               )}
-              <div class="trow" id={entry.id} data-tags={entry.tags.join("|")} data-star={String(entry.star)}>
+              <div
+                class="trow"
+                id={entry.id}
+                data-entry
+                data-date={entry.date}
+                data-tags={entry.tags.join("|")}
+                data-star={String(entry.star)}
+              >
                 <span class="td">{formatMonthRange(entry.date, entry.end)}</span>
                 <span class="tlogo">
                   <EntryArt entry={entry} />
@@ -166,7 +165,7 @@ const art = {
                             aria-label={`${label} for ${entry.title}`}
                           >
                             {label}
-                            <span aria-hidden="true">{isExternalHref(href) ? "↗" : "→"}</span>
+                            <span aria-hidden="true">{isExternalHref(href) ? "↗" : ""}</span>
                           </a>
                         ))}
                       </span>
@@ -191,6 +190,11 @@ const art = {
                   </div>
                 </div>
                 {host && <span class="th">{host}</span>}
+                {links[0] && (
+                  <span class="row-arrow" aria-hidden="true">
+                    {isExternalHref(links[0].href) ? "↗" : "→"}
+                  </span>
+                )}
               </div>
             </>
           );
@@ -240,46 +244,6 @@ const art = {
   }
   .views a:hover {
     color: var(--accent-strong);
-  }
-  .filters:not([hidden]) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-    flex: 1 1 440px;
-  }
-  .hl {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 44px;
-    padding: 0 13px;
-    border: 0;
-    border-radius: 999px;
-    color: var(--muted);
-    font: 600 15px var(--body);
-    cursor: pointer;
-    background: transparent;
-  }
-  .hl:hover {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--text);
-  }
-  .hl[aria-pressed="true"] {
-    background: var(--gold-bg);
-    color: var(--gold-fg);
-  }
-  @media (max-width: 640px) {
-    .filters:not([hidden]) {
-      gap: 4px;
-    }
-    .filters :global(.total) {
-      font-size: 13px;
-    }
-    .hl {
-      font-size: 14px;
-      padding: 0 8px;
-    }
   }
   .fclear {
     appearance: none;
@@ -479,26 +443,47 @@ const art = {
   .venue::first-letter {
     text-transform: uppercase;
   }
+  .trow:has(.row-arrow) {
+    padding-right: 32px;
+  }
+  .row-arrow {
+    position: absolute;
+    right: 2px;
+    top: var(--pad);
+    color: var(--accent-strong);
+    font-size: 21px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row-arrow {
+      transition: translate 0.15s;
+    }
+    .trow:has(.primary:is(:hover, :focus-visible)) .row-arrow {
+      translate: 3px;
+    }
+  }
   .destinations {
     display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    column-gap: 2px;
-    margin-right: 4px;
+    gap: 6px;
+    margin: 4px 4px 4px 7px;
   }
   .destination {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 34px;
-    padding-inline: 7px;
+    min-height: 32px;
+    padding-inline: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 8px;
     color: var(--accent-strong);
     font-size: 15px;
     font-weight: 600;
   }
   .destination:is(:hover, :focus-visible) {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+    background: var(--tile);
   }
   .primary::after {
     content: "";
@@ -621,6 +606,12 @@ const art = {
         "image date host"
         "image text text";
       gap: 4px 12px;
+    }
+    .trow:has(.row-arrow) {
+      padding-right: 0;
+    }
+    .trow:has(.row-arrow) .th {
+      padding-right: 28px;
     }
     .td,
     .th {

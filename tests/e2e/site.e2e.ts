@@ -51,20 +51,20 @@ test.describe("timeline", () => {
   });
 
   test("a tag filter, its live count and Clear", async ({ page }) => {
+    await expect(page.locator(".trow:visible")).toHaveCount(13);
+    await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
     await expect(page.locator("#tl-tags")).toBeHidden();
     await page.getByRole("button", { name: "Filters" }).click();
     await page.locator('.chip[data-filter-tag="Cybersecurity"]').click();
     await expect(page.locator("[data-filter-count]")).toHaveText("7 entries tagged Cybersecurity");
     await expect(page.locator(".trow:visible")).toHaveCount(7);
+    await page.locator("[data-show]").click();
     await page.locator("[data-picker-clear]").click();
     await expect(page.locator(".trow:visible")).toHaveCount(45);
   });
 
-  test("a direct #id link clears a saved filter that would hide it", async ({ page }) => {
-    await page.evaluate(() =>
-      sessionStorage.setItem("wan-tl", JSON.stringify({ tag: "Research", highlightsOnly: false })),
-    );
-    await page.goto("/timeline#2022-cs-camp-14");
+  test("a direct #id link overrides a filter that would hide it", async ({ page }) => {
+    await page.goto("/timeline?tag=Research#2022-cs-camp-14");
     const row = page.locator('[id="2022-cs-camp-14"]');
     await expect(row).toBeVisible();
     await expect(row).toHaveClass(/hit/);
@@ -105,12 +105,22 @@ test.describe("front", () => {
   });
 
   test("competitions sort by date and back", async ({ page }) => {
+    const selected = page.locator("[data-clist] .job");
+    const ids = await selected.evaluateAll((items) => items.map((item) => item.getAttribute("data-k")));
+    if (ids.length < 2) {
+      await expect(page.locator('[data-csort="date"]')).toBeHidden();
+      return;
+    }
     await page.locator('[data-csort="date"]').click();
     const dates = await page
       .locator("[data-clist] .job")
       .evaluateAll((rows) => rows.map((r) => (r as HTMLElement).dataset["date"]));
     expect(dates).toEqual([...dates].sort().reverse());
     await expect(page.locator('[data-csort="date"]')).toHaveAttribute("aria-pressed", "true");
+    await page.locator('[data-csort="featured"]').click();
+    expect(await selected.evaluateAll((items) => items.map((item) => item.getAttribute("data-k")))).toEqual(
+      ids,
+    );
   });
 
   test("the sky follows the time of day", async ({ page }) => {

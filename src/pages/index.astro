@@ -27,14 +27,12 @@ const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
 const site = (await getEntry("site", "site"))?.data;
 if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
 
-const entries = filterPublished(
-  validateTimelineEntries((await getCollection("timeline")).map((e) => e.data)),
-  { showDrafts },
-);
+const timeline = validateTimelineEntries((await getCollection("timeline")).map((e) => e.data));
+const entries = filterPublished(timeline, { showDrafts });
 const months = chartMonths(entries, new Date());
 const latest = deriveLatest(entries, 4);
 const research = deriveResearch(entries);
-const competitions = deriveCompetitions(entries, "featured");
+const competitions = filterPublished(deriveCompetitions(timeline, site.selectedCompetitions), { showDrafts });
 const notes = filterPublished(await getCollection("notes"), { showDrafts }).sort((a, b) =>
   b.data.start.localeCompare(a.data.start),
 );
@@ -74,7 +72,7 @@ const sections = [
   { id: "about", label: "About" },
   { id: "research", label: "Research" },
   { id: "work", label: "Work" },
-  { id: "competitions", label: "Competitions" },
+  ...(competitions.length ? [{ id: "competitions", label: "Competitions" }] : []),
   { id: "projects", label: "Projects" },
   { id: "toolbox", label: "Toolbox" },
 ];
@@ -207,10 +205,10 @@ const art = {
       ))}
     </section>
 
-    <section class="sec" id="competitions" data-competitions>
+    <section class="sec" id="competitions" data-competitions hidden={!competitions.length}>
       <div class="head">
-        <h2>Competitions</h2>
-        <a href="/timeline">Full timeline</a>
+        <h2>Selected competitions</h2>
+        <a href="/timeline?tag=Competition">Timeline highlights →</a>
       </div>
       <div class="cfan" id="cstrip" data-cfan>
         {competitions.map((e, i) => (
@@ -222,7 +220,7 @@ const art = {
             title={e.competition?.name ?? e.title}
             data-k={e.id}
             data-date={e.date}
-            data-featured={e.competition?.featured ?? 99}
+            data-featured={i + 1}
             style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
           >
             <span class="pph">
@@ -239,7 +237,7 @@ const art = {
           </a>
         ))}
       </div>
-      <div class="competition-tools needs-js">
+      <div class="competition-tools needs-js" hidden={competitions.length < 2}>
         <div class="csort" role="group" aria-label="Sort competitions">
           <span class="csl">Sort by</span>
           <button class="chip" type="button" aria-pressed="true" data-csort="featured">
@@ -259,13 +257,13 @@ const art = {
         </div>
       </div>
       <div class="clist" data-clist>
-        {competitions.map((e) => (
+        {competitions.map((e, i) => (
           <a
             class="job mid"
             href={`/timeline#${e.id}`}
             data-k={e.id}
             data-date={e.date}
-            data-featured={e.competition?.featured ?? 99}
+            data-featured={i + 1}
           >
             <span class="when2">{formatEntryDate(e.date)}</span>
             <span class="logo">

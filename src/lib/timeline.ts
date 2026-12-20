@@ -4,7 +4,10 @@
  * derives from the same validated TimelineEntry list.
  */
 
+export const HOME_COMPETITION_LIMIT = 6;
+
 export const TIMELINE_TAGS = [
+  "Competition",
   "Research",
   "Work",
   "AI",
@@ -56,7 +59,6 @@ export interface ResearchMeta {
 export interface CompetitionMeta {
   /** A shorter name for the Front's Competitions section. */
   readonly name?: string;
-  readonly featured?: number;
   readonly blurb?: string;
   readonly photo?: string;
   readonly alt?: string;
@@ -103,8 +105,6 @@ export interface BusyMonthNeighbors {
   readonly next: YearMonth | null;
 }
 
-export type CompetitionSort = "featured" | "date";
-
 export interface YearGroup {
   readonly year: number;
   readonly entries: readonly TimelineEntry[];
@@ -141,13 +141,19 @@ export interface YearInReview {
   readonly sections: readonly [YearReviewMonthsSection, YearReviewHighlightsSection];
 }
 
+export const FILTER_GROUPS: ReadonlyArray<{ label: string; tags: readonly TimelineTag[] }> = [
+  { label: "Field", tags: ["AI", "Cybersecurity"] },
+  { label: "Activity", tags: ["Competition", "Hackathon", "Research", "Work", "Award", "Program"] },
+  { label: "Context", tags: ["Uni", "Before uni"] },
+];
+
 export interface TimelineFilterState {
-  readonly tag: TimelineTag | null;
+  readonly tags: readonly TimelineTag[];
   readonly highlightsOnly: boolean;
 }
 
 export const EMPTY_TIMELINE_FILTER: TimelineFilterState = {
-  tag: null,
+  tags: [],
   highlightsOnly: false,
 };
 
@@ -210,8 +216,8 @@ export function isValidYearMonth(value: string): value is YearMonth {
   return YEAR_MONTH_PATTERN.test(value);
 }
 
-export function isTimelineTag(value: string): value is TimelineTag {
-  return VALID_TAG_SET.has(value);
+export function isTimelineTag(value: string | undefined): value is TimelineTag {
+  return value !== undefined && VALID_TAG_SET.has(value);
 }
 
 function isResearchStatus(value: string): value is ResearchStatus {
@@ -269,7 +275,6 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
   const issues: string[] = [];
   const entries: TimelineEntry[] = [];
   const seenIds = new Map<string, number>();
-  const seenFeatured = new Map<number, string>();
 
   for (let index = 0; index < raw.length; index += 1) {
     const item = raw[index];
@@ -436,28 +441,12 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
       if (!isPlainRecord(item.competition)) {
         issues.push(`${label}: "competition" must be an object.`);
       } else {
-        const { name, featured, blurb, photo, alt } = item.competition;
+        const { name, blurb, photo, alt } = item.competition;
         if (name !== undefined && (typeof name !== "string" || name.trim() === "")) {
           issues.push(`${label}: "competition.name" must be a non-empty string when provided.`);
         }
         let validCompetition = true;
 
-        if (featured !== undefined) {
-          if (typeof featured !== "number" || !Number.isInteger(featured) || featured < 1) {
-            issues.push(`${label}: "competition.featured" must be a positive integer.`);
-            validCompetition = false;
-          } else {
-            const existing = seenFeatured.get(featured);
-            if (existing !== undefined) {
-              issues.push(
-                `${label}: duplicate "competition.featured" rank ${featured} (already used by "${existing}").`,
-              );
-              validCompetition = false;
-            } else if (id !== "") {
-              seenFeatured.set(featured, id);
-            }
-          }
-        }
         if (blurb !== undefined && typeof blurb !== "string") {
           issues.push(`${label}: "competition.blurb" must be a string.`);
           validCompetition = false;
@@ -474,7 +463,6 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
         if (validCompetition) {
           competition = {
             ...(typeof name === "string" && name.trim() !== "" ? { name: name.trim() } : {}),
-            ...(typeof featured === "number" ? { featured } : {}),
             ...(typeof blurb === "string" ? { blurb } : {}),
             ...(typeof photo === "string" && photo.trim() !== "" ? { photo: photo.trim() } : {}),
             ...(typeof alt === "string" ? { alt } : {}),
@@ -552,10 +540,14 @@ export function deriveMedalTone(placing: string | undefined): MedalTone | null {
 }
 
 /**
- * Tags visible as buttons on Timeline rows ("Before uni" is a filter only).
+ * Keep broad context in the picker when a more specific tag already describes the competition.
  */
 export function getVisibleRowTags(tags: readonly TimelineTag[]): TimelineTag[] {
-  return tags.filter((tag) => tag !== HIDDEN_ROW_TAG);
+  return tags.filter(
+    (tag) =>
+      tag !== HIDDEN_ROW_TAG &&
+      !(tag === "Competition" && (tags.includes("Hackathon") || tags.includes("Award"))),
+  );
 }
 
 /**
@@ -745,37 +737,19 @@ export function deriveResearch(entries: readonly TimelineEntry[]): TimelineEntry
   return sortEntriesNewestFirst(entries).filter((entry) => entry.research !== undefined);
 }
 
-/**
- * Returns entries with `competition` metadata for the Front's Competitions section.
- * - "featured": featured ranks ascending (1, 2, ...), then unfeatured newest-first.
- * - "date": all competition entries newest-first.
- */
+/** Home has an explicit selection. Timeline includes every Competition tag. */
 export function deriveCompetitions(
   entries: readonly TimelineEntry[],
-  sortBy: CompetitionSort = "featured",
+  ids: readonly string[],
 ): TimelineEntry[] {
-  const competitions = sortEntriesNewestFirst(entries).filter((entry) => entry.competition !== undefined);
-
-  if (sortBy === "date") {
-    return competitions;
-  }
-
-  return [...competitions].sort((a, b) => {
-    const aFeatured = a.competition?.featured;
-    const bFeatured = b.competition?.featured;
-    if (aFeatured !== undefined && bFeatured !== undefined) {
-      if (aFeatured !== bFeatured) {
-        return aFeatured - bFeatured;
-      }
-      return compareYearMonth(effectiveDate(b), effectiveDate(a));
-    }
-    if (aFeatured !== undefined) {
-      return -1;
-    }
-    if (bFeatured !== undefined) {
-      return 1;
-    }
-    return compareYearMonth(effectiveDate(b), effectiveDate(a));
+  if (ids.length > HOME_COMPETITION_LIMIT)
+    throw new Error(`Select at most ${HOME_COMPETITION_LIMIT} competitions for Home.`);
+  return ids.map((id, i) => {
+    if (ids.indexOf(id) !== i) throw new Error(`Duplicate Home competition: ${id}`);
+    const match = entries.find((e) => e.id === id);
+    if (!match) throw new Error(`Unknown Home competition: ${id}`);
+    if (!match.tags.includes("Competition")) throw new Error(`Home pick ${id} requires the Competition tag.`);
+    return match;
   });
 }
 
@@ -886,21 +860,15 @@ export function deriveYearInReview(entries: readonly TimelineEntry[], year: numb
   };
 }
 
-/**
- * One tag at a time: clicking the active tag clears it; clicking another swaps to it.
- */
 export function toggleTagFilter(state: TimelineFilterState, tag: TimelineTag): TimelineFilterState {
   return {
-    tag: state.tag === tag ? null : tag,
-    highlightsOnly: state.highlightsOnly,
+    ...state,
+    tags: state.tags.includes(tag) ? state.tags.filter((t) => t !== tag) : [...state.tags, tag],
   };
 }
 
 export function toggleHighlightsFilter(state: TimelineFilterState): TimelineFilterState {
-  return {
-    tag: state.tag,
-    highlightsOnly: !state.highlightsOnly,
-  };
+  return { ...state, highlightsOnly: !state.highlightsOnly };
 }
 
 export function clearTimelineFilter(): TimelineFilterState {
@@ -908,21 +876,21 @@ export function clearTimelineFilter(): TimelineFilterState {
 }
 
 export function isFilterActive(state: TimelineFilterState): boolean {
-  return state.tag !== null || state.highlightsOnly;
+  return activeFilterCount(state) > 0;
 }
 
 export function activeFilterCount(state: TimelineFilterState): number {
-  return (state.tag !== null ? 1 : 0) + (state.highlightsOnly ? 1 : 0);
+  return state.tags.length + Number(state.highlightsOnly);
 }
 
+/** Any selected tag within a group matches. Each selected group must match. */
 export function matchesTimelineFilter(entry: FilterableEntry, state: TimelineFilterState): boolean {
-  if (state.highlightsOnly && !entry.star) {
-    return false;
-  }
-  if (state.tag !== null && !entry.tags.includes(state.tag)) {
-    return false;
-  }
-  return true;
+  if (state.highlightsOnly && !entry.star) return false;
+  return FILTER_GROUPS.every(
+    ({ tags }) =>
+      !tags.some((tag) => state.tags.includes(tag)) ||
+      tags.some((tag) => state.tags.includes(tag) && entry.tags.includes(tag)),
+  );
 }
 
 export function filterTimelineEntries<T extends FilterableEntry>(
@@ -996,14 +964,14 @@ export function formatFilterAnnouncement(count: number, state: TimelineFilterSta
   if (count === 0) {
     return "No entries match the current filter";
   }
-  if (state.highlightsOnly && state.tag !== null) {
-    return `${count} highlighted ${noun} tagged ${state.tag}`;
+  if (state.highlightsOnly && state.tags.length) {
+    return `${count} highlighted ${noun} tagged ${state.tags.join(", ")}`;
   }
   if (state.highlightsOnly) {
     return `${count} highlighted ${noun}`;
   }
-  if (state.tag !== null) {
-    return `${count} ${noun} tagged ${state.tag}`;
+  if (state.tags.length) {
+    return `${count} ${noun} tagged ${state.tags.join(", ")}`;
   }
   return `${count} ${noun}`;
 }

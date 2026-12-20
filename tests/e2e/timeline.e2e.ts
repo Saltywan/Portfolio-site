@@ -120,7 +120,7 @@ test("the picker handles arrow keys and Escape without changing the filter", asy
 });
 
 test("the row opens its project while the repo and filters have independent targets", async ({ page }) => {
-  await page.goto("/timeline");
+  await page.goto("/timeline?scope=all");
   const row = page.locator('[id="2026-ais-jump-hackathon"]');
   await expect(row.getByRole("link", { name: /^Project/ })).toHaveAttribute(
     "href",
@@ -154,4 +154,50 @@ test("direct entries show available resources without disclosures", async ({ pag
   ).toHaveCount(3);
   await row.getByRole("link", { name: /^Work note/ }).press("Enter");
   await expect(page).toHaveURL(/notes\/line-man-wongnai$/);
+});
+
+test("multi-select filters survive a sort, a reload, and a trip to Review", async ({ page }) => {
+  await page.goto("/timeline?scope=all");
+  await page.locator("[data-filters-toggle]").click();
+  for (const tag of ["AI", "Work", "Research"]) await page.locator(`[data-option="${tag}"]`).click();
+  await expect(page.locator("[data-show]")).toHaveText("Show 6 entries");
+  await page.locator("[data-show]").click();
+  await page.locator("[data-sort]").selectOption("oldest");
+  await expect(page.locator("[data-year]:visible").first()).toHaveAttribute("data-year", "2023");
+  await page.reload();
+  await expect(page.locator("[data-sort]")).toHaveValue("oldest");
+  await expect(page.locator(".trow:visible")).toHaveCount(6);
+  await page.locator('[data-view="review"]').click();
+  await page.goBack();
+  await expect(page.locator(".trow:visible")).toHaveCount(6);
+  await page.locator('[data-remove="Work"]').click();
+  await expect(page.locator(".trow:visible")).toHaveCount(3);
+  await page.locator("[data-picker-clear]").click();
+  await page.locator("[data-sort]").selectOption("featured");
+  await expect(page.locator("#y2026 [data-entry]").nth(3)).toHaveAttribute("data-star", "true");
+  await expect(page.locator("#y2026 [data-entry]").nth(4)).toHaveAttribute("data-star", "false");
+});
+test("Home work expands and competition shortlist links into highlights", async ({ page }) => {
+  await page.goto("/#work");
+  const work = page.locator("#work details");
+  await expect(work.first()).toHaveAttribute("open", "");
+  await work.nth(1).locator("summary").click();
+  await expect(work.first().locator("a")).toBeHidden();
+  await expect(work.nth(1).locator("a")).toBeVisible();
+  const link = page.locator("#competitions .head a");
+  if (await link.isVisible()) await link.click();
+  else await page.goto("/timeline?tag=Competition");
+  await expect(page.locator('.toolbar [data-scope-choice="all"] small')).toHaveText("32");
+  await expect(page.locator(".trow:visible")).toHaveCount(8);
+  await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
+  await expect(page.locator(".trow:visible")).toHaveCount(32);
+  await expect(page.locator('[id="2026-ais-jump-hackathon"]')).toBeVisible();
+});
+test("Home month shortcut shows every item in that month", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-month="2024-08"] span').first().click();
+  await page.locator("[data-pk-month]:visible").click();
+  await expect(page.locator(".trow:visible")).toHaveCount(6);
+  await page.locator("[data-remove-month]").click();
+  await expect(page.locator(".trow:visible")).toHaveCount(45);
 });

@@ -2,6 +2,8 @@
 # Rules:
 # - Every entry has a permanent, unique id (<year>-<short-name>). Never rename an existing id.
 # - Start and end months are quoted "YYYY-MM" strings.
+# - Tag competitions with Competition. Select Home picks in site.yaml.
+# - star marks a highlight independently of the Home selection.
 # - Placings live in their own field; titles can be edited without breaking links.
 
 # 2026
@@ -21,7 +23,7 @@
   title: AIS JUMP THAILAND Hackathon 2026 (Jumbo37)
   short: Top 10 finalist at AIS JUMP THAILAND Hackathon
   placing: Top 10 finalist
-  tags: [AI, Hackathon]
+  tags: [AI, Hackathon, Competition]
   host: AIS
 
 - id: 2026-ai-benchmark-guardrail
@@ -29,12 +31,11 @@
   title: AI Thailand Benchmark 2026, LLM Trustworthiness Safety Guardrail
   short: 3rd place in LLM Trustworthiness Safety Guardrail, AI Thailand Benchmark 2026
   placing: 3rd
-  tags: [AI]
+  tags: [AI, Competition]
   star: true
   host: NECTEC
   competition:
     name: AI Thailand Benchmark, Safety Guardrail
-    featured: 2
 
 - id: 2026-lmwn-intern
   date: "2026-06"
@@ -48,7 +49,7 @@
   date: "2026-05"
   end: "2026-06"
   title: AI Benchmark 2026, Meeting Minutes Summarization
-  tags: [AI]
+  tags: [AI, Competition]
   host: NECTEC
 
 - id: 2026-thai-duplex-bench
@@ -64,7 +65,7 @@
 - id: 2026-ai-benchmark-lotusdis
   date: "2026-03"
   title: AI Benchmark 2026, LOTUSDIS Distant Meeting Transcription
-  tags: [AI]
+  tags: [AI, Competition]
   host: NECTEC
 
 # 2025
@@ -82,21 +83,21 @@
   date: "2025-11"
   title: STDiO CTF 2025, qualifier round
   placing: 21st
-  tags: [Cybersecurity]
+  tags: [Cybersecurity, Competition]
   host: 2600 Thailand
 
 - id: 2025-cpe342-kaggle-player-intel
   date: "2025-11"
   title: CPE342 Machine Learning class Kaggle, Player Intelligence System
   placing: 1st
-  tags: [AI, Uni]
+  tags: [AI, Uni, Competition]
   host: KMUTT
 
 - id: 2025-cyber-top-talent
   date: "2025-08"
   title: Cyber Top Talent 2025
   placing: "team 8th, me 5th"
-  tags: [Cybersecurity]
+  tags: [Cybersecurity, Competition]
   host: NCSA
 
 - id: 2025-scbx-intern
@@ -110,84 +111,82 @@
   date: "2025-06"
   title: AI Benchmark 2025, QA task
   placing: 3rd
-  tags: [AI]
+  tags: [AI, Competition]
   host: NECTEC
 
 - id: 2025-superai-fin-agent
   date: "2025-06"
   title: SuperAI Financial Analysis Agent hackathon
-  tags: [AI, Hackathon]
+  tags: [AI, Hackathon, Competition]
   host: SuperAI
 
 - id: 2025-cpe232-kaggle-house-price
   date: "2025-04"
   title: CPE232 Data Models class Kaggle, House Price Prediction
   placing: 4th
-  tags: [AI, Uni]
+  tags: [AI, Uni, Competition]
   host: KMUTT
 
 - id: 2025-cpe232-kaggle-loan-approval
   date: "2025-03"
   title: CPE232 Data Models class Kaggle, Loan Approval Prediction
   placing: 1st
-  tags: [AI, Uni]
+  tags: [AI, Uni, Competition]
   host: KMUTT
 
 - id: 2025-new-gen-inventors-paimai
   date: "2025-01"
   title: Thailand New Gen Inventors Award 2025 (PAIMAI)
   placing: Gold
-  tags: [Award, AI]
+  tags: [Award, AI, Competition]
   host: NRCT
 
 # 2024
   competition:
     name: Thailand New Gen Inventors Award 2025
-    featured: 3
 
 - id: 2024-apicta-binoculars
   date: "2024-12"
   title: Asia Pacific ICT Award 2024 (Binoculars)
-  tags: [Award, AI]
+  tags: [Award, AI, Competition]
   host: APICTA
 
 - id: 2024-stdio-ctf
   date: "2024-10"
   title: STDiO CTF 2024, qualifier round
   placing: Top 20
-  tags: [Cybersecurity]
+  tags: [Cybersecurity, Competition]
   host: 2600 Thailand
 
 - id: 2024-cyber-top-talent
   date: "2024-09"
   title: Cyber Top Talent 2024
   placing: "team 12th, me 45th"
-  tags: [Cybersecurity]
+  tags: [Cybersecurity, Competition]
   host: NCSA
 
 - id: 2024-electricity-forecasting
   date: "2024-09"
   title: Forecasting Electricity Consumption
   placing: 3rd
-  tags: [AI, Hackathon]
+  tags: [AI, Hackathon, Competition]
   host: "SuperAI, CMU"
 
 - id: 2024-ticta-binoculars
   date: "2024-08"
   title: Thailand ICT Awards 2024, Tertiary Student (Binoculars)
   placing: 2nd
-  tags: [Award, AI]
+  tags: [Award, AI, Competition]
   star: true
   host: ATCI
   competition:
     name: Thailand ICT Awards, Tertiary Student
-    featured: 5
 
 - id: 2024-higher-ed-innovation-binoculars
   date: "2024-08"
   title: Higher Education Innovation Award (Binoculars)
   placing: Silver
-  tags: [Award, AI]
+  tags: [Award, AI, Competition]
   star: true
   host: NRCT
 
@@ -195,24 +194,23 @@
   date: "2024-08"
   title: Krungsri Universe x KMITL Hackathon 2024 (MindAI)
   placing: 2nd
-  tags: [AI, Hackathon]
+  tags: [AI, Hackathon, Competition]
   host: "Krungsri, KMITL"
 
 - id: 2024-northern-thai-translation
   date: "2024-08"
   title: Translating Northern Thai Texts into Thai Hackathon
   placing: 1st
-  tags: [AI, Hackathon]
+  tags: [AI, Hackathon, Competition]
   star: true
   host: "SuperAI, CMU"
   competition:
     name: Translating Northern Thai Texts into Thai
-    featured: 4
 
 - id: 2024-open-parliament-hackathon
   date: "2024-08"
   title: Open Parliament Hackathon 2024
-  tags: [Hackathon]
+  tags: [Hackathon, Competition]
   host: Thai Parliament
 
 - id: 2024-caicamp-gen-7
@@ -231,13 +229,13 @@
   date: "2024-06"
   title: AI Cooking Ep.1, AI Engineer track
   placing: Consolation prize
-  tags: [AI, Hackathon]
+  tags: [AI, Hackathon, Competition]
   host: NECTEC
 
 - id: 2024-exxon-hackathon
   date: "2024-06"
   title: Exxon Hackathon 💩
-  tags: [Hackathon]
+  tags: [Hackathon, Competition]
   host: ExxonMobil Thailand
 
 # 2023
@@ -245,19 +243,18 @@
   date: "2023-09"
   title: Cyber Top Talent 2023
   placing: "team 24th, me 13th"
-  tags: [Cybersecurity]
+  tags: [Cybersecurity, Competition]
   host: NCSA
 
 - id: 2023-superai-season-3
   date: "2023-08"
   title: SuperAI Engineer Season 3
   placing: Bronze
-  tags: [Program, AI]
+  tags: [Program, AI, Competition]
   star: true
   host: AIAT
   competition:
     name: SuperAI Engineer Season 3
-    featured: 1
 
 - id: 2023-connected-tech-intern
   date: "2023-04"
@@ -269,7 +266,7 @@
   date: "2023-07"
   title: Detection of AI-generated Texts Hackathon
   placing: 1st
-  tags: [AI, Hackathon, Before uni]
+  tags: [AI, Hackathon, Before uni, Competition]
   star: true
   host: "[host?]"
 
@@ -277,25 +274,24 @@
   date: "2023-06"
   title: Thai Name Matching Hackathon
   placing: 1st
-  tags: [AI, Hackathon, Before uni]
+  tags: [AI, Hackathon, Before uni, Competition]
   star: true
   host: "AI / Robotics for All, CMU"
   competition:
     name: Thai Name Matching
-    featured: 6
 
 - id: 2023-plant-seed-detection
   date: "2023-06"
   title: Plant Seed Detection Hackathon
   placing: 3rd
-  tags: [AI, Hackathon, Before uni]
+  tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, CMU"
 
 - id: 2023-diabetic-retinopathy
   date: "2023-05"
   title: Diabetic Retinopathy Hackathon
   placing: Consolation prize
-  tags: [AI, Hackathon, Before uni]
+  tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, KKU"
 
 # 2022
@@ -303,14 +299,14 @@
   date: "2022-11"
   title: ICT Challenge 2022, out of 90+ teams
   placing: Winner
-  tags: [Hackathon, Before uni]
+  tags: [Hackathon, Before uni, Competition]
   star: true
   host: SIT KMUTT
 
 - id: 2022-ku01
   date: "2022-11"
   title: KU01 competitive programming, reached the onsite round
-  tags: [Before uni]
+  tags: [Before uni, Competition]
   host: "[host?]"
 
 - id: 2022-caicamp-gen-5
@@ -323,7 +319,7 @@
   date: "2022-10"
   title: Thailand Cyber Top Talent 2022 qualifier
   placing: "team 7th of 166, me 9th"
-  tags: [Cybersecurity, Before uni]
+  tags: [Cybersecurity, Before uni, Competition]
   host: NCSA
 
 - id: 2022-pentest-course

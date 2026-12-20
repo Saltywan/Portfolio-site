@@ -787,6 +787,12 @@
   font-size: 14px;
   color: var(--muted);
 }
+.pkfoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
 .pkfoot a {
   display: inline-flex;
   min-height: 44px;
@@ -1254,6 +1260,9 @@
   color: var(--print-muted);
 }
 .cnav {
+  display: none;
+}
+.competition-tools[hidden] {
   display: none;
 }
 .competition-tools {

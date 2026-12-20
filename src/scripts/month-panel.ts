@@ -155,9 +155,14 @@ if (chart && opener && acts && panels.length) {
       if (next) step.title = formatEntryDate(next as YearMonth);
       else step.removeAttribute("title");
     }
+    const monthLink = active.querySelector<HTMLAnchorElement>("[data-pk-month]");
+    if (monthLink) {
+      monthLink.href = `/timeline?scope=all&month=${current}`;
+      monthLink.textContent = `View ${formatEntryDate(current as YearMonth)} →`;
+    }
     if (yearLink) {
       yearLink.href = `/timeline#y${year}`;
-      yearLink.textContent = `View ${year} on the timeline →`;
+      yearLink.textContent = `All of ${year} →`;
     }
     list?.replaceChildren(
       ...rows.map((row) => {

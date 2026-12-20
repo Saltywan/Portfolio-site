@@ -8,6 +8,16 @@
   lastPatched: "2026-11"
   email: "[public email]"
 
+  # Selected competitions on Home, in display order. Use up to six Timeline IDs.
+  # Remove a line to show fewer or use [] to hide the section.
+  selectedCompetitions:
+    - 2023-superai-season-3
+    - 2026-ai-benchmark-guardrail
+    - 2025-new-gen-inventors-paimai
+    - 2024-northern-thai-translation
+    - 2024-ticta-binoculars
+    - 2023-thai-name-matching
+
   nav:
     - { key: timeline, label: Timeline, href: /timeline }
     - { key: projects, label: Projects, href: /projects }
