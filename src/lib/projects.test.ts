@@ -1,10 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   entryDestinations,
-  formatProjectAnnouncement,
   isExternalHref,
   isPlaceholder,
-  matchesProjectTag,
   orderProjects,
   projectFilterTags,
   projectHref,
@@ -53,14 +51,6 @@ describe("filter", () => {
       project("b", { tags: ["Competition", "Hackathon"] }),
     ]);
     expect(tags).toEqual(["Hobby", "AI", "Hackathon", "Competition"]);
-  });
-  test("matching and the announcement", () => {
-    expect(matchesProjectTag(["AI"], null)).toBe(true);
-    expect(matchesProjectTag(["AI"], "Vibe")).toBe(false);
-    expect(formatProjectAnnouncement(3, "AI")).toBe("3 projects tagged AI");
-    expect(formatProjectAnnouncement(1, "Vibe")).toBe("1 project tagged Vibe");
-    expect(formatProjectAnnouncement(0, "Uni")).toBe("No projects tagged Uni");
-    expect(formatProjectAnnouncement(4, null)).toBe("");
   });
 });
 

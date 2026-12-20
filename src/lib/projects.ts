@@ -73,17 +73,6 @@ export function projectFilterTags(projects: readonly ProjectLike[]): string[] {
   return [...ordered, ...[...used].sort()];
 }
 
-export function matchesProjectTag(tags: readonly string[], tag: string | null): boolean {
-  return tag === null || tags.includes(tag);
-}
-
-/** Live-region text for the filter, such as "3 projects tagged AI". */
-export function formatProjectAnnouncement(count: number, tag: string | null): string {
-  if (tag === null) return "";
-  if (count === 0) return `No projects tagged ${tag}`;
-  return `${count} ${count === 1 ? "project" : "projects"} tagged ${tag}`;
-}
-
 /** Text the owner still has to write is kept in [square brackets]. */
 export function isPlaceholder(text: string): boolean {
   return /^\[.*\]$/.test(text.trim());

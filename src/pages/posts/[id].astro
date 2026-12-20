@@ -40,7 +40,7 @@ const art = {
 ---
 
 <Reading title={title} description={summary ?? title} sky="note" current="journal" art={art}>
-  <a class="back" href="/journal" data-journal-back>
+  <a class="back" href="/journal" data-collection-back>
     ← Journal
   </a>
   <div class="phead">
@@ -99,7 +99,7 @@ const art = {
   )}
   <p class="sr-only" aria-live="polite" data-copy-status></p>
   <div class="plinks">
-    <a href="/journal" data-journal-back>
+    <a href="/journal" data-collection-back>
       ← Journal
     </a>
     <a href="#main">Back to top ↑</a>
@@ -107,7 +107,7 @@ const art = {
 </Reading>
 
 <script>
-  import "../../scripts/journal-back";
+  import "../../scripts/collection-back";
   import "../../scripts/post-headings";
   import "../../scripts/copy";
 </script>

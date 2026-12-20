@@ -33,7 +33,7 @@ test.describe("journal list", () => {
 
   test("lists posts and notes newest first", async ({ page }) => {
     const rows = page.locator(".rrow");
-    await expect(page.locator("[data-scope] .total")).toHaveText(["5", "2", "3"]);
+    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["5", "2", "3"]);
     await expect(rows).toHaveCount(5);
     await expect(rows.first()).toContainText("Nov 2026");
     await expect(rows.first()).toContainText("Post");
@@ -41,41 +41,52 @@ test.describe("journal list", () => {
     await expect(rows.last()).toContainText("Note");
   });
 
-  test("a tag filter, its live count, the scope switch and Clear", async ({ page }) => {
-    await page.locator("[data-filters-toggle]").click();
-    await page.locator('.fchip[data-filter-tag="AI"]').click();
+  test("scope changes keep the tags and update counts, including zero matches", async ({ page }) => {
+    await page.locator('.rrow [data-filter-tag="AI"]').first().click();
     await expect(page.locator("[data-filter-count]")).toHaveText("3 entries tagged AI");
-    await expect(page.locator(".rrow:visible")).toHaveCount(3);
-
-    // Switching the scope clears the tag and rebuilds the chips.
-    await page.locator('[data-scope="notes"]').click();
-    await expect(page.locator('[data-scope="notes"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator(".rrow:visible")).toHaveCount(3);
-    await page.locator("[data-filters-toggle]").click();
-    await expect(page.locator('.fchip[data-filter-tag="Malware"]')).toBeHidden();
-    await page.locator('.fchip[data-filter-tag="AI"]').click();
+    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["3", "1", "2"]);
+    await page.locator('[data-toolbar] [data-scope-choice="notes"]').click();
     await expect(page.locator(".rrow:visible")).toHaveCount(2);
-    await page.locator(".tagbar [data-filter-clear]").click();
-    await expect(page.locator(".rrow:visible")).toHaveCount(3);
-    await expect(page.locator("[data-filters-toggle]")).toBeFocused();
+    await page.locator("[data-filters-toggle]").click();
+    await page.locator('[data-option="Hackathon"]').click();
+    await expect(page.locator("[data-show]")).toHaveText("Show 0 entries");
+    await page.locator("[data-show]").click();
+    await expect(page.locator("[data-filter-empty]")).toBeVisible();
+    await page.locator("[data-picker-clear]").click();
+    await expect(page.locator(".rrow:visible")).toHaveCount(5);
+  });
+
+  test("oldest first and multiple tags survive browser Back", async ({ page }) => {
+    await page.locator("[data-sort]").selectOption("oldest");
+    await expect(page.locator(".rrow").first()).toContainText("Connected Tech");
+    await page.goto("/journal?tag=AI&tag=Work&sort=oldest");
+    await page.locator(".rrow:visible .rlink").first().click();
+    await page.goBack();
+    await expect(page.locator("[data-remove]:visible")).toHaveCount(2);
+    await expect(page.locator("[data-sort]")).toHaveValue("oldest");
+    await expect(page.locator(".rrow:visible")).toHaveCount(2);
   });
 
   test("the filter is remembered and named by a post's back link", async ({ page }) => {
-    await page.locator('[data-scope="posts"]').click();
+    await page.locator('[data-toolbar] [data-scope-choice="posts"]').click();
     await page.locator("[data-filters-toggle]").click();
-    await page.locator('.fchip[data-filter-tag="AI"]').click();
+    await page.locator('[data-option="AI"]').click();
+    await page.locator("[data-show]").click();
     await page.locator(".rrow:visible .rlink").first().click();
     await expect(page).toHaveURL(new RegExp(LONG_POST));
     await expect(page.locator(".back")).toHaveText("← Journal · Posts, AI");
     await page.locator(".back").click();
-    await expect(page.locator('[data-scope="posts"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-toolbar] [data-scope-choice="posts"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(page.locator(".rrow:visible")).toHaveCount(1);
   });
 
   test("a ?tag= link from a post filters the list", async ({ page }) => {
     await page.goto("/journal?tag=Hackathon");
     await expect(page.locator(".rrow:visible")).toHaveCount(1);
-    await expect(page.locator('.fchip[data-filter-tag="Hackathon"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-option="Hackathon"]')).toHaveAttribute("aria-pressed", "true");
   });
 });
 

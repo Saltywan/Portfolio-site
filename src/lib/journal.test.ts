@@ -1,19 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import {
-  EMPTY_JOURNAL_FILTER,
   buildJournalList,
-  formatJournalAnnouncement,
   formatPostDate,
   isLongPost,
   isPlaceholder,
-  journalBackLabel,
   journalTags,
-  matchesJournalFilter,
-  parseJournalFilter,
   readingMinutes,
-  setJournalScope,
-  tagsInScope,
-  toggleJournalTag,
 } from "./journal";
 
 const post = (id: string, date: string, tags: string[] = []) => ({
@@ -80,42 +72,5 @@ describe("journal filter", () => {
 
   test("tags are ordered by use, then oldest first", () => {
     expect(journalTags(items)).toEqual(["Work", "AI", "Malware", "Hackathon"]);
-  });
-
-  test("tags in scope follow the scope", () => {
-    expect([...tagsInScope(items, "notes")].sort()).toEqual(["AI", "Work"]);
-    expect(tagsInScope(items, "posts").has("Work")).toBe(false);
-  });
-
-  test("scope and tag both filter", () => {
-    const shown = (state: Parameters<typeof matchesJournalFilter>[1]) =>
-      items.filter((item) => matchesJournalFilter(item, state)).map((item) => item.id);
-    expect(shown(EMPTY_JOURNAL_FILTER)).toEqual(["a", "b", "x", "y"]);
-    expect(shown({ scope: "posts", tag: null })).toEqual(["a", "b"]);
-    expect(shown({ scope: "all", tag: "AI" })).toEqual(["a", "x"]);
-    expect(shown({ scope: "notes", tag: "AI" })).toEqual(["x"]);
-  });
-
-  test("one tag at a time, and a new scope clears it", () => {
-    const on = toggleJournalTag(EMPTY_JOURNAL_FILTER, "AI");
-    expect(on.tag).toBe("AI");
-    expect(toggleJournalTag(on, "AI").tag).toBeNull();
-    expect(toggleJournalTag(on, "Work").tag).toBe("Work");
-    expect(setJournalScope(on, "notes")).toEqual({ scope: "notes", tag: null });
-    expect(setJournalScope(on, "all")).toBe(on);
-  });
-
-  test("announcement and back label", () => {
-    expect(formatJournalAnnouncement(1, null)).toBe("1 entry");
-    expect(formatJournalAnnouncement(3, "Work")).toBe("3 entries tagged Work");
-    expect(journalBackLabel(EMPTY_JOURNAL_FILTER)).toBe("← Journal");
-    expect(journalBackLabel({ scope: "all", tag: "Work" })).toBe("← Journal · Work");
-    expect(journalBackLabel({ scope: "posts", tag: "AI" })).toBe("← Journal · Posts, AI");
-  });
-
-  test("parseJournalFilter falls back on bad input", () => {
-    expect(parseJournalFilter(null)).toEqual(EMPTY_JOURNAL_FILTER);
-    expect(parseJournalFilter({ scope: "nope", tag: 3 })).toEqual(EMPTY_JOURNAL_FILTER);
-    expect(parseJournalFilter({ scope: "notes", tag: "AI" })).toEqual({ scope: "notes", tag: "AI" });
   });
 });

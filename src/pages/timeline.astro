@@ -1,15 +1,17 @@
 ---
 // Timeline: every entry from src/data/timeline.yaml, newest first, grouped by year.
+import FilterTag from "../components/FilterTag.astro";
 import { getCollection, getEntry } from "astro:content";
 import EntryArt from "../components/EntryArt.astro";
 import EntryScenes from "../components/EntryScenes.astro";
 
 import YearReview from "../components/YearReview.astro";
-import TimelineFilters from "../components/TimelineFilters.astro";
+import FilterBar from "../components/FilterBar.astro";
 import Page from "../layouts/Page.astro";
 import { entryDestinations, isExternalHref } from "../lib/projects";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
 import {
+  FILTER_GROUPS,
   availableReviewYears,
   deriveYearInReview,
   deriveMedalTone,
@@ -69,7 +71,7 @@ const art = {
         </a>
       )}
     </nav>
-    <TimelineFilters />
+    <FilterBar page="timeline" groups={FILTER_GROUPS} />
   </div>
   <YearReview reviews={reviews} />
   <div data-chronology data-filter-results>
@@ -92,14 +94,6 @@ const art = {
         </a>
       ))}
     </nav>
-
-    <p class="sr-only" aria-live="polite" data-filter-count></p>
-    <p class="fempty" data-filter-empty hidden>
-      Nothing matches this filter.{" "}
-      <button class="fclear" type="button" data-filter-clear>
-        Clear filters
-      </button>
-    </p>
 
     {years.map((group) => (
       <section class="ysec" id={`y${group.year}`} data-year={group.year}>
@@ -183,9 +177,7 @@ const art = {
                       </svg>
                     )}
                     {getVisibleRowTags(entry.tags).map((tag) => (
-                      <button class="tag" type="button" data-filter-tag={tag} aria-label={`Filter by ${tag}`}>
-                        {tag}
-                      </button>
+                      <FilterTag tag={tag} />
                     ))}
                   </div>
                 </div>
@@ -245,29 +237,6 @@ const art = {
   .views a:hover {
     color: var(--accent-strong);
   }
-  .fclear {
-    appearance: none;
-    min-height: 44px;
-    padding: 0 10px;
-    border: 0;
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .fclear:hover {
-    text-decoration: underline;
-  }
-  .fempty {
-    margin: 0 0 32px;
-    padding: 20px 0;
-    border-top: 1px solid var(--rule);
-    font-size: 17px;
-    color: var(--muted);
-  }
-
   /* ---------- year rail (wide screens) ---------- */
   /* Leave just enough room for the current year beside the active mark. */
   .srail:not(:hover, :focus-within) {
@@ -498,7 +467,6 @@ const art = {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  .tag,
   .destination:not(.primary) {
     position: relative;
     z-index: 1;
@@ -551,19 +519,6 @@ const art = {
   .hstar {
     margin-left: 7px;
     fill: var(--accent);
-  }
-  .tag {
-    padding: 6px 7px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    font: 500 14px var(--body);
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .tag:is(:hover, :focus-visible, [aria-pressed="true"]) {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
-    color: var(--accent-strong);
   }
   @media (max-width: 1087px) {
     .trow {
@@ -624,9 +579,6 @@ const art = {
     }
     .entry-title {
       font-size: 17px;
-    }
-    .tag {
-      padding-block: 9px;
     }
     .destination {
       min-height: 44px;

@@ -2,6 +2,7 @@
 name: "[Project name]"
 summary: "Turns a Thai maths or physics problem into a step-by-step animated solution, with a teacher approving it before students see it. Top 10 at AIS JUMP THAILAND."
 lede: "Turns a Thai maths or physics problem into a step-by-step animated solution, with a teacher approving it before students see it."
+sortMonth: "2026-09"
 tags: [Hackathon, AI]
 when: "Sep 2026"
 team: Jumbo37

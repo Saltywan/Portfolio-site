@@ -53,7 +53,7 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
     mid: { art: "orion_xl", top: 20, side: "right", width: 520 },
   }}
 >
-  <a class="back" href="/projects">
+  <a class="back" href="/projects" data-collection-back>
     ← All projects
   </a>
   <div class="phead">
@@ -112,7 +112,9 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
     </section>
   )}
   <nav class="plinks adjacent" aria-label="More projects">
-    <a href="/projects">← All projects</a>
+    <a href="/projects" data-collection-back>
+      ← All projects
+    </a>
     {next && (
       <a href={projectHref(next)} rel="next">
         Next · {next.data.name} →

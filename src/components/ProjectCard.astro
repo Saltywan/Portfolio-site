@@ -1,7 +1,9 @@
 ---
 // One project card on /projects: name linked to its detail page, a 16:9 image
 // slot, the one-line summary and the tags. The whole card is the link.
+import FilterTag from "./FilterTag.astro";
 import type { CollectionEntry } from "astro:content";
+import { formatEntryDate, type YearMonth } from "../lib/timeline";
 import ProjectCover from "./ProjectCover.astro";
 import { projectHref } from "../lib/projects";
 
@@ -11,12 +13,18 @@ interface Props {
   level?: 2 | 3;
 }
 const { project, level = 2 } = Astro.props;
-const { name, summary, tags } = project.data;
+const { name, summary, tags, sortMonth, featured, backlog } = project.data;
 const href = projectHref(project);
 const Heading = level === 2 ? "h2" : "h3";
 ---
 
-<article class="pcard" data-tags={tags.join("|")}>
+<article
+  class="pcard"
+  data-list-item
+  data-date={sortMonth}
+  data-bucket={featured !== undefined && !backlog ? "featured" : "other"}
+  data-tags={tags.join("|")}
+>
   <Heading class="pname">
     <a class="plink" href={href}>
       {name}
@@ -28,11 +36,15 @@ const Heading = level === 2 ? "h2" : "h3";
   <div class="shot">
     <ProjectCover project={project} />
   </div>
+  <p class="date" data-date-label hidden>
+    {sortMonth ? <time datetime={sortMonth}>{formatEntryDate(sortMonth as YearMonth)}</time> : "Undated"}
+    {backlog && " · Backlog"}
+  </p>
   <p class="psum">{summary}</p>
   {tags.length > 0 && (
     <p class="ptags">
       {tags.map((tag) => (
-        <span class="ptag">{tag}</span>
+        <FilterTag tag={tag} />
       ))}
     </p>
   )}
@@ -105,12 +117,13 @@ const Heading = level === 2 ? "h2" : "h3";
   .ptags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 12px;
-    margin: 6px 0 0;
+    gap: 0 2px;
+    margin: 6px 0 0 -7px;
   }
-  .ptag {
-    font-size: 13px;
+  .date {
+    margin: 0 0 6px;
     color: var(--muted);
+    font-size: 14px;
   }
   @media (prefers-reduced-motion: reduce) {
     .go {

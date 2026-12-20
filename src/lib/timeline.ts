@@ -4,6 +4,8 @@
  * derives from the same validated TimelineEntry list.
  */
 
+import { collectionGroups, matchesTags, toggleTag } from "./filters";
+
 export const HOME_COMPETITION_LIMIT = 6;
 
 export const TIMELINE_TAGS = [
@@ -141,11 +143,7 @@ export interface YearInReview {
   readonly sections: readonly [YearReviewMonthsSection, YearReviewHighlightsSection];
 }
 
-export const FILTER_GROUPS: ReadonlyArray<{ label: string; tags: readonly TimelineTag[] }> = [
-  { label: "Field", tags: ["AI", "Cybersecurity"] },
-  { label: "Activity", tags: ["Competition", "Hackathon", "Research", "Work", "Award", "Program"] },
-  { label: "Context", tags: ["Uni", "Before uni"] },
-];
+export const FILTER_GROUPS = collectionGroups(TIMELINE_TAGS);
 
 export interface TimelineFilterState {
   readonly tags: readonly TimelineTag[];
@@ -863,7 +861,7 @@ export function deriveYearInReview(entries: readonly TimelineEntry[], year: numb
 export function toggleTagFilter(state: TimelineFilterState, tag: TimelineTag): TimelineFilterState {
   return {
     ...state,
-    tags: state.tags.includes(tag) ? state.tags.filter((t) => t !== tag) : [...state.tags, tag],
+    tags: toggleTag(state.tags, tag),
   };
 }
 
@@ -886,11 +884,7 @@ export function activeFilterCount(state: TimelineFilterState): number {
 /** Any selected tag within a group matches. Each selected group must match. */
 export function matchesTimelineFilter(entry: FilterableEntry, state: TimelineFilterState): boolean {
   if (state.highlightsOnly && !entry.star) return false;
-  return FILTER_GROUPS.every(
-    ({ tags }) =>
-      !tags.some((tag) => state.tags.includes(tag)) ||
-      tags.some((tag) => state.tags.includes(tag) && entry.tags.includes(tag)),
-  );
+  return matchesTags(entry.tags, state.tags, FILTER_GROUPS);
 }
 
 export function filterTimelineEntries<T extends FilterableEntry>(

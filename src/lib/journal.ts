@@ -5,15 +5,6 @@ import { formatEntryDate, isValidYearMonth, type YearMonth } from "./timeline";
 
 type JournalKind = "post" | "note";
 
-export const JOURNAL_SCOPES = ["all", "posts", "notes"] as const;
-export type JournalScope = (typeof JOURNAL_SCOPES)[number];
-
-export const SCOPE_LABELS: Readonly<Record<JournalScope, string>> = {
-  all: "All",
-  posts: "Posts",
-  notes: "Notes",
-};
-
 /** Posts with at least this many h2 sections get the folded Contents list (PAGES.md "Post"). */
 const LONG_POST_MIN_SECTIONS = 4;
 
@@ -44,13 +35,6 @@ export interface NoteLike {
     readonly tags: readonly string[];
   };
 }
-
-export interface JournalFilterState {
-  readonly scope: JournalScope;
-  readonly tag: string | null;
-}
-
-export const EMPTY_JOURNAL_FILTER: JournalFilterState = { scope: "all", tag: null };
 
 function toYearMonth(value: string, where: string): YearMonth {
   if (!isValidYearMonth(value)) throw new Error(`${where}: "${value}" is not a YYYY-MM month`);
@@ -118,14 +102,6 @@ export function isLongPost(headings: readonly { readonly depth: number }[]): boo
   return headings.filter((heading) => heading.depth === 2).length >= LONG_POST_MIN_SECTIONS;
 }
 
-export function isJournalScope(value: unknown): value is JournalScope {
-  return typeof value === "string" && (JOURNAL_SCOPES as readonly string[]).includes(value);
-}
-
-function isInScope(kind: JournalKind, scope: JournalScope): boolean {
-  return scope === "all" || (scope === "posts" ? kind === "post" : kind === "note");
-}
-
 /**
  * Tags for the chip bar: most used first; on a tie, the tag that appeared earliest
  * (oldest entry) first. Takes the list newest first, as buildJournalList returns it.
@@ -137,51 +113,4 @@ export function journalTags(items: readonly Pick<JournalItem, "tags">[]): string
   }
   // Map keys keep first-seen order and sort is stable, so ties stay oldest first.
   return [...counts.keys()].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
-}
-
-/** Tags that appear on at least one item in the scope (the chips rebuild from this). */
-export function tagsInScope(
-  items: readonly Pick<JournalItem, "kind" | "tags">[],
-  scope: JournalScope,
-): Set<string> {
-  return new Set(items.filter((item) => isInScope(item.kind, scope)).flatMap((item) => item.tags));
-}
-
-export function matchesJournalFilter(
-  item: Pick<JournalItem, "kind" | "tags">,
-  state: JournalFilterState,
-): boolean {
-  return isInScope(item.kind, state.scope) && (state.tag === null || item.tags.includes(state.tag));
-}
-
-/** One tag at a time: picking the active tag clears it. */
-export function toggleJournalTag(state: JournalFilterState, tag: string): JournalFilterState {
-  return { ...state, tag: state.tag === tag ? null : tag };
-}
-
-/** Changing the scope clears the tag (BEHAVIOUR.md "Filters"). */
-export function setJournalScope(state: JournalFilterState, scope: JournalScope): JournalFilterState {
-  return state.scope === scope ? state : { scope, tag: null };
-}
-
-/** Text for the live region, such as "3 entries tagged Work". */
-export function formatJournalAnnouncement(count: number, tag: string | null): string {
-  const noun = count === 1 ? "entry" : "entries";
-  return tag === null ? `${count} ${noun}` : `${count} ${noun} tagged ${tag}`;
-}
-
-/** The back link on posts and notes names the saved filter: "← Journal · Posts, Work". */
-export function journalBackLabel(state: JournalFilterState): string {
-  const bits = [state.scope === "all" ? null : SCOPE_LABELS[state.scope], state.tag].filter(Boolean);
-  return bits.length ? `← Journal · ${bits.join(", ")}` : "← Journal";
-}
-
-/** Reads a saved or linked filter; anything malformed becomes the empty filter. */
-export function parseJournalFilter(saved: unknown): JournalFilterState {
-  if (!saved || typeof saved !== "object") return EMPTY_JOURNAL_FILTER;
-  const { scope, tag } = saved as Record<string, unknown>;
-  return {
-    scope: isJournalScope(scope) ? scope : "all",
-    tag: typeof tag === "string" && tag.length > 0 ? tag : null,
-  };
 }

@@ -2,7 +2,8 @@
 // Projects: every published project as a card, featured first, then the Backlog.
 import { getCollection } from "astro:content";
 import ProjectCard from "../components/ProjectCard.astro";
-import TagPicker from "../components/TagPicker.astro";
+import FilterBar from "../components/FilterBar.astro";
+import { collectionGroups } from "../lib/filters";
 import Page from "../layouts/Page.astro";
 import { orderProjects, projectFilterTags } from "../lib/projects";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
@@ -37,16 +38,7 @@ const art = {
   current="projects"
   art={art}
 >
-  <div class="pfilters needs-js" role="group" aria-label="Filter projects by tag" data-project-filters>
-    <TagPicker tags={tags} projects />
-  </div>
-  <p class="sr-only" aria-live="polite" data-project-count></p>
-  <p class="fempty" data-project-empty hidden>
-    No projects match this tag.{" "}
-    <button class="fclear" type="button" data-project-clear>
-      Clear filters
-    </button>
-  </p>
+  <FilterBar page="projects" groups={collectionGroups(tags)} />
 
   <section class="pgrid" aria-label="Projects" data-project-list data-filter-results>
     {main.map((project) => (
@@ -58,7 +50,7 @@ const art = {
     <section class="backlog" aria-labelledby="backlog-h" data-project-backlog data-filter-results>
       <h2 id="backlog-h">Backlog</h2>
       <p class="t2 bsub">Old, broken or abandoned</p>
-      <div class="pgrid">
+      <div class="pgrid" data-backlog-grid>
         {backlog.map((project) => (
           <ProjectCard project={project} level={3} />
         ))}
@@ -68,41 +60,12 @@ const art = {
 </Page>
 
 <script>
-  import "../scripts/projects-filter";
+  import "../scripts/collection-filters";
 </script>
 
 <style>
   :global(.s-projects main.wrap) {
     padding-top: 0;
-  }
-  .pfilters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 20px;
-  }
-  .fclear {
-    appearance: none;
-    min-height: 44px;
-    padding: 0 10px;
-    border: 0;
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .fclear:hover {
-    text-decoration: underline;
-  }
-  .fempty {
-    margin: 0 0 32px;
-    padding: 20px 0;
-    border-top: 1px solid var(--rule);
-    font-size: 17px;
-    color: var(--muted);
   }
   .pgrid {
     display: grid;
@@ -133,9 +96,7 @@ const art = {
   /* The filter script hides cards and sections with the hidden attribute; restate it over display rules. */
   .pgrid[hidden],
   .pgrid > :global([hidden]),
-  .backlog[hidden],
-  .fclear[hidden],
-  .fempty[hidden] {
+  .backlog[hidden] {
     display: none;
   }
 </style>

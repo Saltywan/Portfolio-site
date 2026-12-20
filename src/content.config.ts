@@ -115,6 +115,8 @@ const projects = defineCollection({
       lede: z.string().optional(),
       tags: z.array(z.string()).default([]),
       when: z.string().optional(),
+      /** Month used for sorting. Undated projects stay at the end. */
+      sortMonth: yearMonth.optional(),
       team: z.string().optional(),
       /** Timeline entry id of the event this project was made for (links the placing). */
       timeline: z.string().optional(),

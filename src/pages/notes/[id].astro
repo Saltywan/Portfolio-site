@@ -28,7 +28,7 @@ const art = {
 ---
 
 <Reading title={company} description={summary} sky="note" current="journal" art={art}>
-  <a class="back" href="/journal" data-journal-back>
+  <a class="back" href="/journal" data-collection-back>
     ← Journal
   </a>
   <div class="nhead">
@@ -47,7 +47,7 @@ const art = {
     <Content />
   </div>
   <div class="plinks">
-    <a href="/journal" data-journal-back>
+    <a href="/journal" data-collection-back>
       ← Journal
     </a>
     <a href="/#work">Work on the front page</a>
@@ -55,7 +55,7 @@ const art = {
 </Reading>
 
 <script>
-  import "../../scripts/journal-back";
+  import "../../scripts/collection-back";
 </script>
 
 <style>

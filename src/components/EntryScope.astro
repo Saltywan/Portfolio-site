@@ -2,20 +2,33 @@
 import Icon from "./Icon.astro";
 
 interface Props {
+  choices?: readonly { value: string; label: string; star?: boolean }[] | undefined;
+  selected?: string;
   highlights?: number;
   total?: number;
 }
-const { highlights, total } = Astro.props;
+const {
+  highlights,
+  total,
+  selected = "highlights",
+  choices = [
+    { value: "highlights", label: "Highlights", star: true },
+    { value: "all", label: "All entries" },
+  ],
+} = Astro.props;
 ---
 
 <div class="scope" role="group" aria-label="Entries to show" data-scope>
-  <button type="button" data-scope-choice="highlights" aria-pressed="true">
-    <Icon name="star" size={14} /> Highlights
-    <small data-scope-count>{highlights}</small>
-  </button>
-  <button type="button" data-scope-choice="all" aria-pressed="false">
-    All entries <small data-scope-count>{total}</small>
-  </button>
+  {choices.map((choice) => (
+    <button
+      type="button"
+      data-scope-choice={choice.value}
+      aria-pressed={selected === choice.value ? "true" : "false"}
+    >
+      {choice.star && <Icon name="star" size={14} />} {choice.label}
+      <small data-scope-count>{choice.value === "highlights" ? highlights : total}</small>
+    </button>
+  ))}
 </div>
 <style>
   .scope {
@@ -32,6 +45,7 @@ const { highlights, total } = Astro.props;
     align-items: center;
     justify-content: center;
     gap: 6px;
+    white-space: nowrap;
     padding: 0 13px;
     min-height: 40px;
     font: 600 15px var(--body);
@@ -58,6 +72,7 @@ const { highlights, total } = Astro.props;
     }
     button {
       flex: auto;
+      font-size: clamp(14px, 4vw, 15px);
       padding: 0 7px;
     }
   }
