@@ -1229,8 +1229,8 @@
 .fp {
   position: relative;
   display: block;
-  flex: 0 0 176px;
-  margin: 0 0 0 -28px;
+  flex: 0 0 200px;
+  margin: 0 0 0 -36px;
   padding: 8px 8px 6px;
   background: var(--print);
   border: 1px solid var(--rule);
@@ -1244,6 +1244,18 @@
 }
 .fp:first-child {
   margin-left: 0;
+}
+/* Wide screens: the prints spread past the text column, so they can be bigger. */
+@media (min-width: 1360px) {
+  .cfan {
+    margin-inline: -120px;
+  }
+  .fp {
+    flex-basis: 236px;
+  }
+  .fcap {
+    font-size: 14px;
+  }
 }
 .fp:hover,
 .fp[data-on] {
@@ -1307,8 +1319,8 @@
 }
 .mp {
   position: relative;
-  flex: 0 0 66px;
-  padding: 4px 4px 7px;
+  flex: 0 0 96px;
+  padding: 5px 5px 8px;
   background: var(--print);
   border: 1px solid var(--rule);
   border-radius: 2px;
@@ -1320,7 +1332,7 @@
 .mp[data-on],
 .mp:hover {
   z-index: 2;
-  transform: translateY(3px) rotate(0) scale(1.3);
+  transform: translateY(3px) rotate(0) scale(1.2);
   box-shadow: 0 8px 16px var(--card-shadow-up);
 }
 @media (max-width: 1359px) {
@@ -1338,7 +1350,7 @@
     scrollbar-width: none;
   }
   .mp {
-    flex-basis: 54px;
+    flex-basis: 72px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1466,8 +1478,8 @@
 }
 @media (max-width: 640px) {
   .fp {
-    flex-basis: 150px;
-    margin-left: -24px;
+    flex-basis: 180px;
+    margin-left: -28px;
   }
   .csl {
     display: none;
