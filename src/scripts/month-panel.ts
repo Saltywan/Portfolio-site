@@ -1,7 +1,7 @@
 // "Browse by month" (BEHAVIOUR.md "Activity month panel"): pick a month in the chart or
 // the panel's menu to list its entries. On phones the panel is a bottom sheet. The open
 // month is remembered for the tab, so coming back from the Timeline reopens it.
-import { formatEntryDate, type YearMonth } from "../lib/timeline";
+import { activityLabel, formatEntryDate, type YearMonth } from "../lib/timeline";
 
 interface Row {
   t: string;
@@ -68,6 +68,63 @@ if (chart && opener && acts && panels.length) {
     }
   };
 
+  const dot = (category: string): HTMLSpanElement => {
+    const mark = document.createElement("span");
+    mark.className = `pkdot k-${category}`;
+    mark.setAttribute("aria-hidden", "true");
+    return mark;
+  };
+
+  const showYear = (panel: HTMLElement, year: string): void => {
+    for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-pk-era]")) {
+      button.setAttribute("aria-pressed", String(button.dataset["pkEra"] === year));
+    }
+    for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-pk-choice]")) {
+      const key = `${year}-${button.dataset["pkChoice"]}` as YearMonth;
+      const rows = data[key] ?? [];
+      button.value = key;
+      button.disabled = rows.length === 0;
+      button.setAttribute("aria-pressed", String(current === key));
+      button.setAttribute("aria-label", activityLabel(key, rows.length));
+      const count = button.querySelector("[data-pk-total]");
+      if (count) count.textContent = rows.length ? String(rows.length) : "";
+      button.querySelector("[data-pk-marks]")?.replaceChildren(...rows.map((row) => dot(row.k)));
+    }
+  };
+
+  const toggleCalendar = (panel: HTMLElement, open: boolean): void => {
+    const calendar = panel.querySelector<HTMLElement>("[data-pk-calendar]");
+    const results = panel.querySelector<HTMLElement>("[data-pk-results]");
+    const trigger = panel.querySelector("[data-pk-select]");
+    const title = panel.querySelector("[data-pk-title]");
+    if (!calendar || !results || !current || !trigger || !title) return;
+    const date = formatEntryDate(current as YearMonth);
+    title.textContent = open ? "Choose month" : date;
+    trigger.setAttribute("aria-label", open ? `Choose month, back to ${date}` : `${date}, choose month`);
+    trigger.setAttribute("aria-expanded", String(open));
+    calendar.hidden = !open;
+    results.hidden = open;
+    panel.scrollTop = 0;
+    if (open) {
+      showYear(panel, current.slice(0, 4));
+      const year = calendar.querySelector<HTMLButtonElement>('[data-pk-era][aria-pressed="true"]');
+      year?.focus({ preventScroll: true });
+      year?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  };
+
+  const reveal = (): void => {
+    const panel = panelFor();
+    if (!panel || sheet.matches || panel.hidden) return;
+    const rect = panel.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight - 16) {
+      window.scrollBy({
+        top: Math.min(rect.top - 76, rect.bottom - window.innerHeight + 16),
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+  };
+
   const render = (): void => {
     const active = panelFor();
     for (const panel of panels) {
@@ -85,32 +142,38 @@ if (chart && opener && acts && panels.length) {
 
     const rows = data[current] ?? [];
     const year = current.slice(0, 4);
-    const title = active.querySelector("[data-pk-title]");
     const count = active.querySelector("[data-pk-count]");
-    const select = active.querySelector<HTMLSelectElement>("[data-pk-select]");
+    const status = active.querySelector("[data-pk-status]");
     const list = active.querySelector("[data-pk-rows]");
     const yearLink = active.querySelector<HTMLAnchorElement>("[data-pk-year]");
-    if (title) title.textContent = formatEntryDate(current as YearMonth);
     if (count) count.textContent = rows.length === 1 ? "1 entry" : `${rows.length} entries`;
-    if (select) select.value = current;
+    if (status) status.textContent = activityLabel(current as YearMonth, rows.length);
+    toggleCalendar(active, false);
+    for (const step of active.querySelectorAll<HTMLButtonElement>("[data-pk-step]")) {
+      const next = busy[busy.indexOf(current) + Number(step.dataset["pkStep"])];
+      step.disabled = !next;
+      if (next) step.title = formatEntryDate(next as YearMonth);
+      else step.removeAttribute("title");
+    }
     if (yearLink) {
       yearLink.href = `/timeline#y${year}`;
-      yearLink.textContent = `All of ${year} on the Timeline →`;
+      yearLink.textContent = `View ${year} on the timeline →`;
     }
     list?.replaceChildren(
       ...rows.map((row) => {
         const link = document.createElement("a");
         link.className = "pkrow";
         link.href = row.href;
-        const dot = document.createElement("span");
-        dot.className = `pkdot k-${row.k}`;
-        dot.setAttribute("aria-hidden", "true");
         const text = document.createElement("span");
         text.textContent = row.t;
         const cat = document.createElement("span");
         cat.className = "pkc";
         cat.textContent = row.c;
-        link.append(dot, text, cat);
+        const arrow = document.createElement("span");
+        arrow.className = "pkgo";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
+        link.append(dot(row.k), text, cat, arrow);
         link.addEventListener("click", () => save(current));
         return link;
       }),
@@ -122,6 +185,7 @@ if (chart && opener && acts && panels.length) {
     current = month !== null && data[month] ? month : null;
     save(current);
     render();
+    if (current) reveal();
   };
 
   const close = (): void => {
@@ -130,7 +194,7 @@ if (chart && opener && acts && panels.length) {
   };
 
   const focusSelect = (): void => {
-    panelFor()?.querySelector<HTMLSelectElement>("[data-pk-select]")?.focus();
+    panelFor()?.querySelector<HTMLButtonElement>("[data-pk-select]")?.focus({ preventScroll: true });
   };
 
   opener.addEventListener("click", () => {
@@ -159,20 +223,54 @@ if (chart && opener && acts && panels.length) {
         if (event.target === panel && event.clientY < panel.getBoundingClientRect().top) close();
       });
     }
+    const trigger = panel.querySelector<HTMLButtonElement>("[data-pk-select]");
+    const choosing = () => trigger?.getAttribute("aria-expanded") === "true";
+    trigger?.addEventListener("click", () => {
+      toggleCalendar(panel, !choosing());
+      reveal();
+    });
     panel.addEventListener("keydown", (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        close();
+        if (choosing()) {
+          toggleCalendar(panel, false);
+          focusSelect();
+        } else close();
+        return;
+      }
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      if (!choosing() && current && event.target === trigger) {
+        event.preventDefault();
+        const next = busy[busy.indexOf(current) + direction];
+        if (next) pick(next);
+      } else if (
+        choosing() &&
+        event.target instanceof HTMLButtonElement &&
+        event.target.matches("[data-pk-choice], [data-pk-era]")
+      ) {
+        event.preventDefault();
+        const options = [
+          ...(event.target.parentElement?.querySelectorAll<HTMLButtonElement>("button:enabled") ?? []),
+        ];
+        options[options.indexOf(event.target) + direction]?.focus();
       }
     });
-    panel.querySelector<HTMLSelectElement>("[data-pk-select]")?.addEventListener("change", (event) => {
-      pick((event.target as HTMLSelectElement).value);
-    });
-    for (const step of panel.querySelectorAll<HTMLElement>("[data-pk-step]")) {
+    for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-pk-era]")) {
+      button.addEventListener("click", () => showYear(panel, button.dataset["pkEra"] ?? ""));
+    }
+    for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-pk-choice]")) {
+      button.addEventListener("click", () => {
+        pick(button.value);
+        focusSelect();
+      });
+    }
+    for (const step of panel.querySelectorAll<HTMLButtonElement>("[data-pk-step]")) {
       step.addEventListener("click", () => {
-        const delta = Number(step.dataset["pkStep"]);
-        const at = current === null ? busy.length - 1 : busy.indexOf(current);
-        pick(busy[(at + delta + busy.length) % busy.length] ?? null);
+        if (!current) return;
+        const next = busy[busy.indexOf(current) + Number(step.dataset["pkStep"])];
+        if (next) pick(next);
+        if (step.disabled) focusSelect();
       });
     }
   }

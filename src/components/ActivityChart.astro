@@ -22,9 +22,6 @@ const panelData = Object.fromEntries(
     }),
   ]),
 );
-const options = [...busy]
-  .reverse()
-  .map((m) => ({ value: m.month, label: `${formatEntryDate(m.month)} (${m.count})` }));
 const first = months[0]?.month;
 const last = months.at(-1)?.month;
 const summary =
@@ -95,7 +92,7 @@ const summary =
       <a href="/timeline">Full timeline</a>
     </div>
     <div class="wrap">
-      <MonthPanel variant="in-zone" options={options} />
+      <MonthPanel variant="in-zone" months={months} />
     </div>
   </section>
 </div>

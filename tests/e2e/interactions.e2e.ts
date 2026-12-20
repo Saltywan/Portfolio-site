@@ -105,3 +105,30 @@ test("Competitions precedes Projects in the page, rail and section menu", async 
     await expect(prev).toBeDisabled();
   }
 });
+
+test("calendar previews a year without losing the month and skips gaps", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('[data-month="2024-10"] span').first().click();
+  const panel = page.locator("[data-peek]:visible");
+  const date = panel.locator("[data-pk-select]");
+  await date.press("Enter");
+  await expect(panel.locator('[data-pk-era="2024"]')).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(panel.locator('[data-pk-era="2025"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(date).toHaveText("Choose month");
+  await expect(panel.locator("[data-pk-count]")).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(date).toBeFocused();
+  await expect(date).toHaveText("Oct 2024");
+  await date.press("ArrowRight");
+  await expect(date).toHaveText("Dec 2024");
+  await panel.locator('[data-pk-step="-1"]').click();
+  await expect(date).toHaveText("Oct 2024");
+  await panel.locator(".pkrow").click();
+  await expect(page).toHaveURL(/timeline#2024-stdio-ctf$/);
+  await page.goBack();
+  await expect(date).toHaveText("Oct 2024");
+  await panel.locator("[data-pk-close]").click();
+  await expect(panel).toHaveCount(0);
+});

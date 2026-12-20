@@ -618,120 +618,242 @@
 }
 .pkhd {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 12px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--rule);
 }
+.peek button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 0;
+}
+.peek button:disabled {
+  cursor: default;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.peek button:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.peek button:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -2px;
+}
 .pkhd h3 {
-  margin: 0;
   font-size: 24px;
-  line-height: 1.1;
+  line-height: 1.2;
+}
+.peek .pkdate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  margin-left: -8px;
+  white-space: nowrap;
+}
+.pkhd svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.pkdate svg {
+  color: var(--accent);
+}
+.pkdate[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 .pkn {
   color: var(--muted);
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 .pkctl {
   display: flex;
-  align-items: center;
-  gap: 6px;
   margin-left: auto;
-}
-.pkbtn {
-  appearance: none;
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-  color: var(--text);
-  font: inherit;
-  font-size: 20px;
-  cursor: pointer;
 }
-.pkbtn:hover {
-  background: color-mix(in srgb, var(--text) 13%, transparent);
+.peek .pkbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-radius: 50%;
 }
-.pkbtn svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
+.pkctl::after {
+  content: "";
+  width: 1px;
+  height: 20px;
+  background: var(--rule);
+  margin: 0 8px;
 }
-.pksel {
-  height: 44px;
-  max-width: 170px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--text) 7%, transparent);
-  color: var(--text);
-  font: inherit;
+.peek [data-pk-close] {
+  order: 1;
+  margin-right: -8px;
+}
+.pkhd:has([aria-expanded="true"]) .pkn,
+.pkhd:has([aria-expanded="true"]) [data-pk-step],
+.pkhd:has([aria-expanded="true"]) .pkctl::after {
+  display: none;
+}
+.pkyears {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin: 10px 0;
+}
+.pkyears button {
+  flex: none;
+  min-width: 54px;
+  font-weight: 600;
   font-size: 15px;
 }
-.pkrow {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-height: 44px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--rule);
-  color: var(--text);
-  font-size: 17px;
-  line-height: 1.4;
-}
-.pkrow:last-of-type {
-  border-bottom: 0;
-}
-.pkrow:hover {
+.pkyears [aria-pressed="true"] {
   color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.pkmonths {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.pkmonths button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 58px;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pkmonths button:enabled {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.pkmonths button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  color: var(--accent);
+}
+.pkmonths small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.pkmarks {
+  display: flex;
+  gap: 2px;
+  min-height: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .pkdot {
   flex: none;
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  transform: translateY(-1px);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 30%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent);
 }
-.pkc {
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding-left: 12px;
-  font-size: 13px;
-  color: var(--muted);
+.pkmarks .pkdot {
+  width: 6px;
+  height: 6px;
 }
-.pkfoot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  padding: 8px 0 4px;
-  font-size: 15px;
+.pkrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: pretty;
 }
-.pkfoot a {
-  padding: 10px 0;
+.pkrow:is(:hover, :focus-visible),
+.pkgo {
   color: var(--accent);
 }
-@media (max-width: 640px) {
+.pkc {
+  font-size: 14px;
+  color: var(--muted);
+}
+.pkfoot a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pkfoot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pkgo,
+  .pkdate svg {
+    transition: transform 150ms ease-out;
+  }
+  .pkrow:hover .pkgo {
+    transform: translateX(3px);
+  }
+  .peek :is([data-pk-calendar], [data-pk-results]):not([hidden]) {
+    animation: pk-reveal 140ms ease-out;
+  }
+  @keyframes pk-reveal {
+    from {
+      opacity: 0.25;
+    }
+  }
+}
+@media (max-width: 1087px) {
+  .pkmonths {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 759px) {
+  .pkhd {
+    gap: 4px;
+  }
   .pkhd h3 {
-    font-size: 22px;
+    font-size: 21px;
   }
-  .pkctl {
-    width: 100%;
-    margin-left: 0;
+  .peek .pkdate {
+    gap: 4px;
   }
-  .pksel {
-    flex: 1 1 auto;
-    max-width: none;
+  .pkctl::after {
+    margin: 0 3px;
+  }
+  .pkn {
+    display: none;
+  }
+  .pkrow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 9px;
+    font-size: 16px;
   }
   .pkc {
     display: none;
+  }
+  .pkyears {
+    gap: 2px;
+  }
+  .pkyears button {
+    flex: 1 0 54px;
+  }
+  .pkmonths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 /* Phones: the panel is a bottom sheet over the page (outside the chart, whose container
@@ -754,7 +876,7 @@
     max-width: none;
     border: 0;
     overscroll-behavior: contain;
-    max-height: 64vh;
+    max-height: min(78dvh, 640px);
     margin: 0;
     overflow: auto;
     padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));

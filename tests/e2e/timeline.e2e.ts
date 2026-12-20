@@ -8,7 +8,11 @@ test("All of a year from Home clears a saved filter, including partially hidden 
   await expect(page.locator("#y2022")).toBeHidden();
   await page.goto("/");
   await page.locator("[data-pk-open]").click();
-  await page.locator("[data-pk-select]:visible").selectOption("2022-06");
+  const picker = page.locator("[data-peek]:visible");
+  await picker.locator("[data-pk-select]").click();
+  await picker.locator('[data-pk-era="2022"]').click();
+  await picker.locator('[data-pk-choice="06"]').click();
+  await expect(picker.locator('[data-pk-step="-1"]')).toBeDisabled();
   await page.locator("[data-pk-year]:visible").click();
   await expect(page).toHaveURL(/timeline#y2022$/);
   await expect(page.locator("#y2022 h2")).toBeInViewport();

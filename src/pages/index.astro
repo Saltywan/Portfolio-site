@@ -32,11 +32,6 @@ const entries = filterPublished(
   { showDrafts },
 );
 const months = chartMonths(entries, new Date());
-const busy = months.filter((m) => m.count > 0);
-const options = [...busy]
-  .reverse()
-  .map((m) => ({ value: m.month, label: `${formatEntryDate(m.month)} (${m.count})` }));
-
 const latest = deriveLatest(entries, 4);
 const research = deriveResearch(entries);
 const competitions = deriveCompetitions(entries, "featured");
@@ -104,7 +99,7 @@ const art = {
 
 <Page title={site.name} description={site.description} sky="home" footer="sea" bare art={art}>
   <Fragment slot="top">
-    <MonthPanel variant="as-sheet" options={options} />
+    <MonthPanel variant="as-sheet" months={months} />
     <EntryScenes />
     <SectionRail sections={sections} />
   </Fragment>

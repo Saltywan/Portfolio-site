@@ -92,7 +92,12 @@ test.describe("front", () => {
     await open.click();
     const panel = page.locator(".peek:visible");
     await expect(panel.locator("[data-pk-title]")).toHaveText("Oct 2026");
-    await panel.locator("[data-pk-select]").selectOption("2024-08");
+    await expect(panel.locator('[data-pk-step="1"]')).toBeDisabled();
+    await panel.locator("[data-pk-select]").click();
+    await panel.locator('[data-pk-era="2024"]').click();
+    await expect(panel.locator('[data-pk-choice="01"]')).toBeDisabled();
+    await panel.getByRole("button", { name: "Aug 2024 · 6 entries" }).click();
+    await expect(panel.locator("[data-pk-title]")).toHaveText("Aug 2024");
     await expect(panel.locator(".pkrow")).toHaveCount(6);
     await page.keyboard.press("Escape");
     await expect(page.locator(".peek:visible")).toHaveCount(0);
