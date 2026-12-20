@@ -26,7 +26,7 @@ test.describe("projects pages", () => {
     for (const id of ["jpext", "peer", "arxiv-map", "thai-binoculars"]) {
       await page.goto(`/projects/${id}`);
       await expect(page.locator("main h1")).toBeVisible();
-      await expect(page.locator('main .plinks a[href^="https://"]')).toBeVisible();
+      await expect(page.locator('main .plinks a[href^="https://"]').first()).toBeVisible();
       await expect(page.locator("main .pshot svg")).toBeVisible();
       await expect(page.locator("main .jback")).toHaveCount(0);
     }
@@ -56,11 +56,31 @@ test.describe("projects list", () => {
   });
 
   test("the grid opens local project pages", async ({ page }) => {
-    await expect(page.getByRole("link", { name: /\[Project name\]/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /^\[Project name\]/ })).toHaveAttribute(
       "href",
       "/projects/ais-jump-2026",
     );
     await expect(page.getByRole("link", { name: /^jpext/ })).toHaveAttribute("href", "/projects/jpext");
+  });
+
+  test("cards offer direct external Repo and Website pills that open in a new tab", async ({ page }) => {
+    const repo = page.getByRole("link", { name: "Repo for jpext" });
+    await expect(repo).toHaveAttribute("href", "https://github.com/Saltywan/jpext");
+    await expect(repo).toHaveAttribute("target", "_blank");
+    await expect(repo).toHaveAttribute("rel", /noopener/);
+
+    const website = page.getByRole("link", { name: "Website for arXiv cs.AI map" });
+    await expect(website).toHaveAttribute("href", "https://saltywan.github.io/Arxiv-Clustering/");
+    await expect(website).toHaveAttribute("target", "_blank");
+    await expect(website).toHaveAttribute("rel", /noopener/);
+
+    const arxivRepo = page.getByRole("link", { name: "Repo for arXiv cs.AI map" });
+    await expect(arxivRepo).toHaveAttribute("href", "https://github.com/Saltywan/Arxiv-Clustering");
+    await expect(arxivRepo).toHaveAttribute("target", "_blank");
+    await expect(arxivRepo).toHaveAttribute("rel", /noopener/);
+
+    await page.locator("[data-project-list] .pcard").first().click();
+    await expect(page).toHaveURL(/projects\/jpext$/);
   });
 
   test("groups widen and narrow the list, with removable chips and Clear all", async ({ page }) => {

@@ -719,9 +719,9 @@ export function newestBusyMonth(entries: readonly TimelineEntry[]): YearMonth | 
 }
 
 /**
- * Returns the newest N entries for the Front's Latest section (default 4).
+ * Returns the newest N entries for the Front's Latest section (default 3).
  */
-export function deriveLatest(entries: readonly TimelineEntry[], limit = 4): TimelineEntry[] {
+export function deriveLatest(entries: readonly TimelineEntry[], limit = 3): TimelineEntry[] {
   if (limit <= 0) {
     return [];
   }

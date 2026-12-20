@@ -1,7 +1,7 @@
 ---
 // The Front: live sky hero, activity chart, then Latest, About, Research, Work,
 // Projects, Competitions and Toolbox. Every list is derived from the content.
-import { projectHref } from "../lib/projects";
+import { projectExternalLinks, projectHref } from "../lib/projects";
 import { getCollection, getEntry } from "astro:content";
 import ActivityChart from "../components/ActivityChart.astro";
 import EntryArt from "../components/EntryArt.astro";
@@ -30,7 +30,7 @@ if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
 const timeline = validateTimelineEntries((await getCollection("timeline")).map((e) => e.data));
 const entries = filterPublished(timeline, { showDrafts });
 const months = chartMonths(entries, new Date());
-const latest = deriveLatest(entries, 4);
+const latest = deriveLatest(entries, 3);
 const research = deriveResearch(entries);
 const competitions = filterPublished(deriveCompetitions(timeline, site.selectedCompetitions), { showDrafts });
 const notes = filterPublished(await getCollection("notes"), { showDrafts }).sort((a, b) =>
@@ -99,12 +99,12 @@ const art = {
   <Fragment slot="top">
     <MonthPanel variant="as-sheet" months={months} />
     <EntryScenes />
-    <SectionRail sections={sections} />
   </Fragment>
   <FrontHero slot="hero" site={site}>
     <ActivityChart months={months} entries={entries} facts={site.facts} />
   </FrontHero>
 
+  <SectionRail sections={sections} />
   <div class="wrap first">
     <section class="sec" id="latest">
       <div class="head">
@@ -211,7 +211,7 @@ const art = {
         <h2>Selected competitions</h2>
         <a href="/timeline?tag=Competition">Timeline highlights →</a>
       </div>
-      <div class="cfan" id="cstrip" data-cfan>
+      <div class="cfan" id="cstrip" data-cfan tabindex="-1">
         {competitions.map((e, i) => (
           <a
             class="fp"
@@ -259,7 +259,7 @@ const art = {
       </div>
       {/* Once the fan scrolls away, small copies dock at the top while the list is read. */}
       <div class="cmini" aria-hidden="true">
-        <div class="cmini-in" data-cmini>
+        <div class="cmini-in" data-cmini tabindex="-1">
           {competitions.map((e, i) => (
             <a
               class="mp"
@@ -314,20 +314,40 @@ const art = {
       <div class="head">
         <h2>Projects</h2>
       </div>
-      {projects.map((p) => (
-        <div class="prow">
-          <p class="t1">
-            <a class="xlink" href={projectHref(p)}>
-              {p.data.name}
-              <span class="go" aria-hidden="true">
-                →
-              </span>
-            </a>
-          </p>
-          <p class="t2 sub">{p.data.summary}</p>
-          <p class="ptags">{p.data.tags.join(", ")}</p>
-        </div>
-      ))}
+      {projects.map((p) => {
+        const externalLinks = projectExternalLinks(p);
+        return (
+          <div class="prow">
+            <p class="t1">
+              <a class="xlink" href={projectHref(p)}>
+                {p.data.name}
+                <span class="go" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </p>
+            <p class="t2 sub">{p.data.summary}</p>
+            <div class="pfoot">
+              <span class="ptags">{p.data.tags.join(", ")}</span>
+              {externalLinks.length > 0 && (
+                <span class="pext">
+                  {externalLinks.map((link) => (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${link.label} for ${p.data.name}`}
+                    >
+                      {link.label}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })}
       <p class="more">
         <a href="/projects?scope=all">All projects</a>
       </p>

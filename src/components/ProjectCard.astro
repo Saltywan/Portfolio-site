@@ -5,7 +5,7 @@ import FilterTag from "./FilterTag.astro";
 import type { CollectionEntry } from "astro:content";
 import { formatEntryDate, type YearMonth } from "../lib/timeline";
 import ProjectCover from "./ProjectCover.astro";
-import { projectHref } from "../lib/projects";
+import { projectExternalLinks, projectHref } from "../lib/projects";
 
 interface Props {
   project: CollectionEntry<"projects">;
@@ -15,6 +15,7 @@ interface Props {
 const { project, level = 2 } = Astro.props;
 const { name, summary, tags, sortMonth, featured, backlog } = project.data;
 const href = projectHref(project);
+const externalLinks = projectExternalLinks(project);
 const Heading = level === 2 ? "h2" : "h3";
 ---
 
@@ -41,12 +42,31 @@ const Heading = level === 2 ? "h2" : "h3";
     {backlog && " · Backlog"}
   </p>
   <p class="psum">{summary}</p>
-  {tags.length > 0 && (
-    <p class="ptags">
-      {tags.map((tag) => (
-        <FilterTag tag={tag} />
-      ))}
-    </p>
+  {(tags.length > 0 || externalLinks.length > 0) && (
+    <div class="pfoot">
+      {tags.length > 0 && (
+        <div class="ptags">
+          {tags.map((tag) => (
+            <FilterTag tag={tag} />
+          ))}
+        </div>
+      )}
+      {externalLinks.length > 0 && (
+        <span class="pext">
+          {externalLinks.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${link.label} for ${name}`}
+            >
+              {link.label}
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </span>
+      )}
+    </div>
   )}
 </article>
 
@@ -59,6 +79,44 @@ const Heading = level === 2 ? "h2" : "h3";
     margin: 0 0 10px;
     font-size: 22px;
     letter-spacing: 0;
+  }
+  .pfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 6px;
+  }
+  .pext {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 0 auto;
+    flex-shrink: 0;
+  }
+  .pext a {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pext a:is(:hover, :focus-visible) {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 759px) {
+    .pext a::after {
+      content: "";
+      position: absolute;
+      inset: -10px -6px;
+    }
   }
   .plink {
     color: var(--text);
@@ -118,7 +176,7 @@ const Heading = level === 2 ? "h2" : "h3";
     display: flex;
     flex-wrap: wrap;
     gap: 0 2px;
-    margin: 6px 0 0 -7px;
+    margin: 0 0 0 -7px;
   }
   .date {
     margin: 0 0 6px;

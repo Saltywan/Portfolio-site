@@ -24,7 +24,24 @@ export function isExternalHref(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
-type Destination = { label: string; href: string };
+export type Destination = { label: string; href: string };
+
+/** External links for a project card or row: named external links first, then url (Repo or Website), deduplicated. */
+export function projectExternalLinks(project: {
+  data: { url?: string | undefined; links: readonly Destination[] };
+}): Destination[] {
+  const links: Destination[] = [];
+  for (const link of project.data.links) {
+    if (isExternalHref(link.href) && !links.some((l) => l.href === link.href)) {
+      links.push(link);
+    }
+  }
+  const url = project.data.url;
+  if (url && isExternalHref(url) && !links.some((l) => l.href === url)) {
+    links.push({ label: new URL(url).hostname === "github.com" ? "Repo" : "Website", href: url });
+  }
+  return links;
+}
 
 /** The first destination gets the row hit area. The rest keep their own links. */
 export function entryDestinations(
@@ -38,15 +55,12 @@ export function entryDestinations(
   if (paperUrl && isExternalHref(paperUrl)) links.push({ label: "Paper", href: paperUrl });
   if (project) {
     for (const link of project.data.links) {
-      if (
-        (isExternalHref(link.href) || link.href.startsWith("/")) &&
-        !links.some((l) => l.href === link.href)
-      )
+      if (link.href.startsWith("/") && !links.some((l) => l.href === link.href)) {
         links.push(link);
+      }
     }
-    const url = project.data.url;
-    if (url && isExternalHref(url) && !links.some((l) => l.href === url)) {
-      links.push({ label: new URL(url).hostname === "github.com" ? "Repo" : "Website", href: url });
+    for (const link of projectExternalLinks(project)) {
+      if (!links.some((l) => l.href === link.href)) links.push(link);
     }
   }
   return links;

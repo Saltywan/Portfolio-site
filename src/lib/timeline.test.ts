@@ -303,14 +303,13 @@ describe("chartMonths, busyMonths and entriesInMonth", () => {
 });
 
 describe("Front page derived lists", () => {
-  test("deriveLatest returns the 4 newest entries", () => {
+  test("deriveLatest returns the 3 newest entries", () => {
     const latest = deriveLatest(timelineEntries);
-    expect(latest).toHaveLength(4);
+    expect(latest).toHaveLength(3);
     expect(latest.map((entry) => entry.id)).toEqual([
       "2026-thai-llm-guardrails",
       "2026-ais-jump-hackathon",
       "2026-ai-benchmark-guardrail",
-      "2026-lmwn-intern",
     ]);
     expect(deriveLatest(timelineEntries, 0)).toEqual([]);
   });

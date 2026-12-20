@@ -7,6 +7,13 @@ import { filterPublished, isPublished, parseShowDraftsEnv } from "../lib/publish
 import { buildIndex, type SearchRecord } from "../lib/search";
 import { formatEntryDate, validateTimelineEntries } from "../lib/timeline";
 
+function placingPhrase(placing: string | undefined): string | undefined {
+  if (!placing) return undefined;
+  if (/^(1st|2nd|3rd|\d+th)$/i.test(placing)) return `${placing} place`;
+  if (/^(Gold|Silver|Bronze)$/i.test(placing)) return `${placing} medal`;
+  return undefined;
+}
+
 export const GET: APIRoute = async () => {
   const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
   const timeline = validateTimelineEntries((await getCollection("timeline")).map((e) => e.data));
@@ -18,16 +25,28 @@ export const GET: APIRoute = async () => {
   for (const p of posts) if (p.data.summary) summaries.set(`/posts/${p.id}`, p.data.summary);
   for (const n of notes) summaries.set(`/notes/${n.id}`, `${n.data.role}. ${n.data.summary}`);
   const records: SearchRecord[] = [
-    ...timeline.map((entry) => ({
-      kind: "timeline" as const,
-      title: entry.placing ? `${entry.title}, ${entry.placing}` : entry.title,
-      href: `/timeline#${entry.id}`,
-      date: entry.date,
-      meta: formatEntryDate(entry.date, entry.end),
-      tags: entry.tags,
-      ...(entry.host ? { summary: entry.host } : {}),
-      ...(entry.draft ? { draft: true } : {}),
-    })),
+    ...timeline.map((entry) => {
+      const summaryParts = [
+        entry.host && entry.host !== "[host?]" ? entry.host : undefined,
+        entry.short,
+        entry.research?.title,
+        entry.research ? `${entry.research.status} at ${entry.research.venue}` : undefined,
+        entry.competition?.name,
+        entry.competition?.blurb,
+        placingPhrase(entry.placing),
+      ].filter((part): part is string => Boolean(part));
+      const summary = [...new Set(summaryParts)].join(" · ");
+      return {
+        kind: "timeline" as const,
+        title: entry.placing ? `${entry.title}, ${entry.placing}` : entry.title,
+        href: `/timeline#${entry.id}`,
+        date: entry.date,
+        meta: formatEntryDate(entry.date, entry.end),
+        tags: entry.tags,
+        ...(summary ? { summary } : {}),
+        ...(entry.draft ? { draft: true } : {}),
+      };
+    }),
     ...projects.map((project) => ({
       kind: "project" as const,
       title: project.data.name,

@@ -4,6 +4,7 @@ import {
   isExternalHref,
   isPlaceholder,
   orderProjects,
+  projectExternalLinks,
   projectFilterTags,
   projectHref,
   shotPlaceholder,
@@ -60,6 +61,36 @@ describe("placeholders", () => {
     expect(isPlaceholder("jpext")).toBe(false);
     expect(shotPlaceholder("[Project name]")).toBe("[Project screenshot]");
     expect(shotPlaceholder("Peer")).toBe("[Peer screenshot]");
+  });
+});
+
+describe("projectExternalLinks", () => {
+  test("labels GitHub urls as Repo and other external urls as Website", () => {
+    expect(projectExternalLinks({ data: { url: "https://github.com/example/repo", links: [] } })).toEqual([
+      { label: "Repo", href: "https://github.com/example/repo" },
+    ]);
+    expect(projectExternalLinks({ data: { url: "https://example.com/demo", links: [] } })).toEqual([
+      { label: "Website", href: "https://example.com/demo" },
+    ]);
+  });
+  test("keeps named external links, deduplicates by href, and ignores non-external links", () => {
+    const repo = "https://github.com/example/repo";
+    expect(
+      projectExternalLinks({
+        data: {
+          url: repo,
+          links: [
+            { label: "Internal", href: "/notes/example" },
+            { label: "Source", href: repo },
+            { label: "Demo", href: "https://example.com/demo" },
+            { label: "Duplicate", href: "https://example.com/demo" },
+          ],
+        },
+      }),
+    ).toEqual([
+      { label: "Source", href: repo },
+      { label: "Demo", href: "https://example.com/demo" },
+    ]);
   });
 });
 
