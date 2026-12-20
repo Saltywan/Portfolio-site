@@ -1042,6 +1042,67 @@
   }
 }
 
+/* Work */
+.experience summary {
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+}
+.experience summary::-webkit-details-marker {
+  display: none;
+}
+.experience .t2 {
+  display: block;
+}
+.experience svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.experience[open] svg {
+  transform: rotate(180deg);
+}
+.experience-body {
+  padding: 0 0 12px 188px;
+  max-width: 820px;
+}
+.experience-body p {
+  margin: 0;
+  line-height: 1.55;
+}
+.experience-body a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.experience-body a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .experience-body {
+    padding-left: 66px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience svg {
+    transition: transform 150ms;
+  }
+  .experience[open] .experience-body {
+    animation: show-work 170ms ease-out;
+  }
+  @keyframes show-work {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
+
 /* About */
 .abt {
   display: grid;

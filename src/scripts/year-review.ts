@@ -29,15 +29,30 @@ function update(): void {
   }
   if (reviewing) {
     const months = year.querySelectorAll<HTMLButtonElement>("[data-review-month]");
-    let period = "highlights";
+    const scope = params.get("scope") === "all" ? "all" : "highlights";
+    let period: string = scope;
     for (const month of months) {
       const key = month.dataset["reviewMonth"];
       const selected = !month.disabled && key === params.get("month");
       month.setAttribute("aria-pressed", String(selected));
       if (selected && key) period = key;
     }
-    for (const panel of year.querySelectorAll<HTMLElement>("[data-period]"))
-      panel.hidden = panel.dataset["period"] !== period;
+    const annual = year.querySelector<HTMLElement>("[data-annual-scope]");
+    if (annual) annual.hidden = period !== scope;
+    for (const button of year.querySelectorAll<HTMLElement>("[data-scope-choice]"))
+      button.setAttribute("aria-pressed", String(button.dataset["scopeChoice"] === scope));
+    for (const panel of year.querySelectorAll<HTMLElement>("[data-period]")) {
+      panel.hidden =
+        period === "all" ? panel.dataset["period"] === "highlights" : panel.dataset["period"] !== period;
+      const reset = panel.querySelector<HTMLButtonElement>("[data-month-reset]");
+      if (reset) reset.hidden = period === "all";
+    }
+    for (const link of links) {
+      const url = new URL(link.href);
+      if (scope === "all") url.searchParams.set("scope", "all");
+      else url.searchParams.delete("scope");
+      link.href = url.href;
+    }
   }
   document.dispatchEvent(new Event("timeline:filtered"));
 }
@@ -61,8 +76,13 @@ review?.addEventListener("click", (event) => {
   const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button") : null;
   if (!button) return;
   const url = new URL(location.href);
+  const choice = button.dataset["scopeChoice"];
+  if (choice === "all") url.searchParams.set("scope", "all");
+  else if (choice === "highlights") url.searchParams.delete("scope");
   const month = button.dataset["reviewMonth"];
-  const active = review.querySelector<HTMLElement>('[data-review-year]:not([hidden]) [aria-pressed="true"]');
+  const active = review.querySelector<HTMLElement>(
+    '[data-review-year]:not([hidden]) [data-review-month][aria-pressed="true"]',
+  );
   if (month && button !== active) url.searchParams.set("month", month);
   else url.searchParams.delete("month");
   history.replaceState(history.state, "", url);

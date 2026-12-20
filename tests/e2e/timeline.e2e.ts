@@ -55,7 +55,8 @@ test("Year in review is shareable, months first, and links to the full entry", a
   const year = page.locator('[data-review-year="2024"]');
   await expect(year).toBeVisible();
   await expect(page.locator("[data-chronology]")).toBeHidden();
-  await expect(year.locator("h3:visible")).toHaveText("Highlights");
+  await expect(year.locator('[data-scope-choice="highlights"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(year.locator("li:visible")).toHaveCount(3);
   await expect(year.locator("[data-review-month]")).toHaveCount(12);
   await expect(year.locator(".stack i")).toHaveCount(13);
   const stack = year.locator('[data-review-month="2024-08"]');
@@ -76,6 +77,12 @@ test("Year in review is shareable, months first, and links to the full entry", a
   await year.locator("[data-month-reset]:visible").click();
   await expect(stack).toBeFocused();
   await expect(august).toBeHidden();
+  await year.locator('[data-scope-choice="all"]').click();
+  await expect(year.locator("li:visible")).toHaveCount(13);
+  await stack.click();
+  await expect(year.locator("li:visible")).toHaveCount(6);
+  await year.locator("[data-month-reset]:visible").click();
+  await expect(year.locator("li:visible")).toHaveCount(13);
   await page.locator('[data-view="list"]').click();
   await expect(page.locator("#y2024 h2")).toBeInViewport();
   await expect(page.locator("[data-chronology]")).toBeVisible();

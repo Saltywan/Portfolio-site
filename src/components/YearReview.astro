@@ -1,5 +1,5 @@
 ---
-import Icon from "./Icon.astro";
+import EntryScope from "./EntryScope.astro";
 import {
   activityLabel,
   CATEGORY_LABEL,
@@ -65,32 +65,34 @@ const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC"
           </span>
         ))}
       </div>
+      <div data-annual-scope>
+        <EntryScope highlights={highlights.length} total={totalEntries} />
+      </div>
       <div id={`entries-${year}`} aria-live="polite">
         {[{ month: null, entries: highlights }, ...months].map(({ month, entries }) => (
           <div class="period" data-period={month ?? "highlights"} hidden={!!month}>
-            <div class="subhead">
-              <h3>
-                {month ? (
+            {month && (
+              <div class="subhead">
+                <h3>
                   <time datetime={month}>{monthName.format(new Date(month))}</time>
-                ) : (
-                  <>
-                    <Icon name="star" size={16} /> Highlights
-                  </>
-                )}
-              </h3>
-              {month && (
+                </h3>
                 <button type="button" data-month-reset>
-                  All months
+                  All months <span aria-hidden="true">×</span>
                 </button>
-              )}
-            </div>
-            {entries.length === 0 && <p>Choose a month above to explore this year.</p>}
+              </div>
+            )}
+            {entries.length === 0 && <p>Choose All entries or a month to explore this year.</p>}
             <ul>
               {entries.map((entry) => (
                 <li>
                   <a href={`/timeline#${entry.id}`}>
                     {!month && <time datetime={entry.date}>{formatMonthRange(entry.date)}</time>}
                     <span>
+                      {month && entry.star && (
+                        <span class="star" role="img" aria-label="Highlight">
+                          ★{" "}
+                        </span>
+                      )}
                       {entry.title}
                       {entry.placing && <small>{entry.placing}</small>}
                     </span>
@@ -248,6 +250,13 @@ const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC"
     width: 10px;
     height: 10px;
     border-radius: 2px;
+  }
+  [data-annual-scope] {
+    margin-bottom: 14px;
+  }
+  .star {
+    color: var(--accent-strong);
+    font-size: 14px;
   }
   .subhead,
   h3 {

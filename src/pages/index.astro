@@ -180,25 +180,30 @@ const art = {
       <div class="head">
         <h2>Work</h2>
       </div>
-      {notes.map((n) => (
-        <a class="job" href={`/notes/${n.id}`}>
-          <span class="when2">
-            {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
-          </span>
-          <span class="logo" role="img" aria-label={`${n.data.company} logo placeholder`}>
-            {n.data.logo}
-          </span>
-          <div>
-            <p class="t1">
-              {n.data.company}
-              <span class="go" aria-hidden="true">
-                →
-              </span>
-            </p>
-            <p class="t2">{n.data.role}</p>
-            <p class="t2 sub2">{n.data.summary}</p>
+      {notes.map((n, i) => (
+        <details class="experience" name="experience" open={i === 0}>
+          <summary class="job">
+            <span class="when2">
+              {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
+            </span>
+            <span class="logo" aria-hidden="true">
+              {n.data.logo}
+            </span>
+            <span class="grow">
+              <span class="t1">{n.data.company}</span>
+              <span class="t2">{n.data.role}</span>
+            </span>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+              <path d="m5 9 7 7 7-7" />
+            </svg>
+          </summary>
+          <div class="experience-body">
+            <p>{n.data.summary}</p>
+            <a href={`/notes/${n.id}`}>
+              Read work note <span aria-hidden="true">→</span>
+            </a>
           </div>
-        </a>
+        </details>
       ))}
     </section>
 

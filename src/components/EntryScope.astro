@@ -1,0 +1,71 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  highlights?: number;
+  total?: number;
+}
+const { highlights, total } = Astro.props;
+---
+
+<div class="scope" role="group" aria-label="Entries to show" data-scope>
+  <button type="button" data-scope-choice="highlights" aria-pressed="true">
+    <Icon name="star" size={14} /> Highlights
+    <small data-scope-count>{highlights}</small>
+  </button>
+  <button type="button" data-scope-choice="all" aria-pressed="false">
+    All entries <small data-scope-count>{total}</small>
+  </button>
+</div>
+<style>
+  .scope {
+    display: inline-flex;
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  button {
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 13px;
+    min-height: 40px;
+    font: 600 15px var(--body);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 9px;
+  }
+  button:hover {
+    color: var(--text);
+  }
+  button[aria-pressed="true"] {
+    background: var(--page-bg);
+    color: var(--accent-strong);
+    box-shadow: 0 1px 4px var(--card-shadow);
+  }
+  small {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    .scope {
+      display: flex;
+      flex: 1;
+    }
+    button {
+      flex: auto;
+      padding: 0 7px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition:
+        background-color 150ms,
+        color 150ms;
+    }
+  }
+</style>
