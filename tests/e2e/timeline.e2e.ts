@@ -123,6 +123,29 @@ test("opening filters keeps the list in place and an outside tap keeps the choic
   await expect(page.locator(".trow:visible")).toHaveCount(12);
 });
 
+test("the filter close button fills the top-right corner down to the divider", async ({ page }) => {
+  await page.goto("/timeline");
+  await page.locator("[data-filters-toggle]").click();
+  const close = page.getByRole("button", { name: "Close filters" });
+  await close.hover();
+  const gaps = await close.evaluate((button) => {
+    const panel = button.closest("dialog");
+    const header = button.parentElement;
+    if (!panel || !header) throw new Error("Missing filter header");
+    const box = button.getBoundingClientRect();
+    const bounds = panel.getBoundingClientRect();
+    const border = getComputedStyle(panel);
+    const divider = parseFloat(getComputedStyle(header).borderBottomWidth);
+    return {
+      top: box.top - bounds.top - parseFloat(border.borderTopWidth),
+      right: bounds.right - box.right - parseFloat(border.borderRightWidth),
+      bottom: header.getBoundingClientRect().bottom - divider - box.bottom,
+      radius: getComputedStyle(button).borderTopRightRadius,
+    };
+  });
+  expect(gaps).toEqual({ top: 0, right: 0, bottom: 0, radius: "0px" });
+});
+
 test("the picker handles arrow keys and Escape without changing the filter", async ({ page }) => {
   await page.goto("/timeline");
   const toggle = page.locator("[data-filters-toggle]");

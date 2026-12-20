@@ -224,6 +224,7 @@ const selected = page === "timeline" ? "highlights" : "all";
     width: min(414px, 100%);
     max-width: none;
     max-height: 75dvh;
+    overflow: auto;
     scroll-padding-top: 48px;
     scroll-margin-bottom: 12px;
     padding: 0;
@@ -234,7 +235,8 @@ const selected = page === "timeline" ? "highlights" : "all";
     box-shadow: 0 10px 32px var(--card-shadow-up);
   }
   .panel {
-    padding: 0 16px 14px;
+    --gutter: 16px;
+    padding-bottom: 14px;
   }
   .heading {
     display: flex;
@@ -244,7 +246,7 @@ const selected = page === "timeline" ? "highlights" : "all";
     z-index: 1;
     top: 0;
     background: var(--page-bg);
-    margin-right: -10px;
+    padding-left: var(--gutter);
     margin-bottom: 4px;
     border-bottom: 1px solid var(--rule);
   }
@@ -257,14 +259,22 @@ const selected = page === "timeline" ? "highlights" : "all";
   .heading button {
     flex-shrink: 0;
     font-size: 14px;
-    min-height: 40px;
+    min-height: 32px;
     padding-inline: 8px;
+  }
+  .heading [data-done] {
+    align-self: stretch;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 0;
+    outline-offset: -4px;
   }
   .group {
     display: grid;
     grid-template-columns: 66px minmax(0, 1fr);
     align-items: baseline;
-    padding-top: 7px;
+    padding: 7px var(--gutter) 0;
   }
   .group > div {
     gap: 5px;
@@ -352,7 +362,8 @@ const selected = page === "timeline" ? "highlights" : "all";
       overflow: hidden;
     }
     .panel {
-      padding: 0 14px calc(16px + env(safe-area-inset-bottom, 0px));
+      --gutter: 14px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     }
     .heading button {
       min-width: 44px;
