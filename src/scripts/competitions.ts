@@ -1,10 +1,12 @@
 // Competitions on the Front: sort by featured or date, scroll the photo fan on narrow
-// screens, and light up a photo and its row together on hover or focus.
+// screens, light up a photo and its row together on hover or focus, and dock a strip of
+// small photos at the top once the fan has scrolled away.
 const section = document.querySelector<HTMLElement>("[data-competitions]");
 
 if (section) {
   const fan = section.querySelector<HTMLElement>("[data-cfan]");
   const list = section.querySelector<HTMLElement>("[data-clist]");
+  const mini = section.querySelector<HTMLElement>("[data-cmini]");
   const TILT = ["-6deg", "3deg", "-2deg", "5deg", "-4deg", "2deg"];
   const DY = ["6px", "0px", "10px", "2px", "8px", "0px"];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,9 +35,9 @@ if (section) {
           (b.dataset["date"] ?? "").localeCompare(a.dataset["date"] ?? ""),
     );
     items.forEach((item, i) => {
-      if (item.classList.contains("fp")) {
+      if (item.classList.contains("fp")) item.style.setProperty("--dy", DY[i % DY.length] ?? "0px");
+      if (item.classList.contains("fp") || item.classList.contains("mp")) {
         item.style.setProperty("--r", TILT[i % TILT.length] ?? "0deg");
-        item.style.setProperty("--dy", DY[i % DY.length] ?? "0px");
       }
       container.append(item);
     });
@@ -48,6 +50,7 @@ if (section) {
         other.setAttribute("aria-pressed", String(other === button));
       }
       order(fan, by);
+      order(mini, by);
       order(list, by);
       // Replace any in-flight arrow scroll, including its remaining momentum.
       fan?.scrollTo({ left: 0, behavior: reduced.matches ? "instant" : "smooth" });
@@ -65,6 +68,23 @@ if (section) {
       });
     });
   }
+
+  // Docked while the fan is above the screen and the list is still on it (Front board).
+  let queued = false;
+  const dock = (): void => {
+    queued = false;
+    if (!fan) return;
+    const docked = fan.getBoundingClientRect().bottom < 40 && section.getBoundingClientRect().bottom > 160;
+    section.toggleAttribute("data-docked", docked);
+  };
+  const queueDock = (): void => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(dock);
+  };
+  window.addEventListener("scroll", queueDock, { passive: true });
+  window.addEventListener("resize", queueDock);
+  dock();
 
   const light = (key: string | null): void => {
     for (const el of section.querySelectorAll<HTMLElement>("[data-k]")) {

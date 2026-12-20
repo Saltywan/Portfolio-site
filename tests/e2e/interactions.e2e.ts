@@ -147,3 +147,34 @@ test("calendar previews a year without losing the month and skips gaps", async (
   await panel.locator("[data-pk-close]").click();
   await expect(panel).toHaveCount(0);
 });
+
+test("small competition photos dock while the list is read, then leave", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("#competitions");
+  const strip = page.locator(".cmini-in");
+  await expect(section).not.toHaveAttribute("data-docked");
+  await expect(strip).toBeHidden();
+
+  // Fan above the screen, list still on it.
+  await page
+    .locator("[data-clist] .job")
+    .last()
+    .evaluate((row) => {
+      window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 200, behavior: "instant" });
+    });
+  await expect(section).toHaveAttribute("data-docked", "");
+  await expect(strip).toBeVisible();
+  await expect(strip.locator(".mp")).toHaveCount(await page.locator("[data-cfan] .fp").count());
+
+  // Hovering a small photo lights up its row.
+  const first = strip.locator(".mp").first();
+  const key = await first.getAttribute("data-k");
+  await first.hover();
+  await expect(page.locator(`[data-clist] [data-k="${key}"]`)).toHaveAttribute("data-on", "");
+
+  // Past the section it leaves.
+  await page.locator("#projects").evaluate((el) => {
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: "instant" });
+  });
+  await expect(section).not.toHaveAttribute("data-docked");
+});

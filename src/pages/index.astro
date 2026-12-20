@@ -256,6 +256,27 @@ const art = {
           </button>
         </div>
       </div>
+      {/* Once the fan scrolls away, small copies dock at the top while the list is read. */}
+      <div class="cmini" aria-hidden="true">
+        <div class="cmini-in" data-cmini>
+          {competitions.map((e, i) => (
+            <a
+              class="mp"
+              href={`/timeline#${e.id}`}
+              tabindex="-1"
+              title={e.competition?.name ?? e.title}
+              data-k={e.id}
+              data-date={e.date}
+              data-featured={i + 1}
+              style={`--r: ${CARD_TILT[i % 6]}`}
+            >
+              <span class="pph">
+                <EntryArt entry={e} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
       <div class="clist" data-clist>
         {competitions.map((e, i) => (
           <a
