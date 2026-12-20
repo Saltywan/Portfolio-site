@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  entryDestinations,
   formatProjectAnnouncement,
   isExternalHref,
   isPlaceholder,
@@ -69,5 +70,27 @@ describe("placeholders", () => {
     expect(isPlaceholder("jpext")).toBe(false);
     expect(shotPlaceholder("[Project name]")).toBe("[Project screenshot]");
     expect(shotPlaceholder("Peer")).toBe("[Peer screenshot]");
+  });
+});
+
+describe("Timeline destinations", () => {
+  test("only real destinations create links", () => {
+    expect(entryDestinations(undefined, undefined, undefined)).toEqual([]);
+    expect(entryDestinations(undefined, undefined, "https://example.com/paper")).toEqual([
+      { label: "Paper", href: "https://example.com/paper" },
+    ]);
+    expect(entryDestinations(undefined, "example", undefined)).toEqual([
+      { label: "Work note", href: "/notes/example" },
+    ]);
+  });
+  test("project precedes the repo and repeated links only appear once", () => {
+    const url = "https://github.com/example/project";
+    const repo = { label: "Repo", href: url };
+    for (const links of [[], [repo]]) {
+      expect(entryDestinations({ id: "example", data: { url, links } }, undefined, undefined)).toEqual([
+        { label: "Project", href: "/projects/example" },
+        repo,
+      ]);
+    }
   });
 });

@@ -112,8 +112,6 @@ function land(hash: string, smooth: boolean): void {
   if (!row) return;
   for (const other of document.querySelectorAll(".trow.hit")) other.classList.remove("hit");
   row.classList.add("hit");
-  const detail = row.querySelector<HTMLDetailsElement>("[data-entry]");
-  if (detail) detail.open = true;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   row.scrollIntoView({ block: "start", behavior: smooth && !reduce ? "smooth" : "auto" });
 }
@@ -157,27 +155,3 @@ document.addEventListener("click", (event) => {
     picker.focus();
   }
 });
-
-// When clipboard access is unavailable the same anchor remains a normal permalink.
-if (navigator.clipboard) {
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-copy-entry]")) {
-    link.textContent = "Copy link";
-    let timer = 0;
-    link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      void navigator.clipboard.writeText(link.href).then(
-        () => {
-          link.textContent = "Copied";
-          window.clearTimeout(timer);
-          timer = window.setTimeout(() => {
-            link.textContent = "Copy link";
-          }, 1600);
-        },
-        () => {
-          location.href = link.href;
-        },
-      );
-    });
-  }
-}

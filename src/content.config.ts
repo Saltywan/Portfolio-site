@@ -117,6 +117,8 @@ const projects = defineCollection({
       team: z.string().optional(),
       /** Timeline entry id of the event this project was made for (links the placing). */
       timeline: z.string().optional(),
+      /** Other appearances of this project, such as awards at different events. */
+      relatedTimeline: z.array(z.string()).default([]),
       url: z.url().optional(),
       links: z.array(link).default([]),
       image: image().optional(),

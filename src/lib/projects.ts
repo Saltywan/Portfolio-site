@@ -24,6 +24,34 @@ export function isExternalHref(href: string): boolean {
   return /^https?:\/\//.test(href);
 }
 
+type Destination = { label: string; href: string };
+
+/** The first destination gets the row hit area. The rest keep their own links. */
+export function entryDestinations(
+  project: { id: string; data: { url?: string | undefined; links: readonly Destination[] } } | undefined,
+  noteId: string | undefined,
+  paperUrl: string | undefined,
+): Destination[] {
+  const links: Destination[] = [];
+  if (project) links.push({ label: "Project", href: projectHref(project) });
+  if (noteId) links.push({ label: "Work note", href: `/notes/${noteId}` });
+  if (paperUrl && isExternalHref(paperUrl)) links.push({ label: "Paper", href: paperUrl });
+  if (project) {
+    for (const link of project.data.links) {
+      if (
+        (isExternalHref(link.href) || link.href.startsWith("/")) &&
+        !links.some((l) => l.href === link.href)
+      )
+        links.push(link);
+    }
+    const url = project.data.url;
+    if (url && isExternalHref(url) && !links.some((l) => l.href === url)) {
+      links.push({ label: new URL(url).hostname === "github.com" ? "Repo" : "Website", href: url });
+    }
+  }
+  return links;
+}
+
 /**
  * Splits projects into the main grid and the Backlog. The main grid lists featured
  * projects by their `featured` number, then the rest in their original order.

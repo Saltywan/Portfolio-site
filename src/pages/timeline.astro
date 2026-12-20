@@ -7,13 +7,13 @@ import Icon from "../components/Icon.astro";
 import YearReview from "../components/YearReview.astro";
 import TagPicker from "../components/TagPicker.astro";
 import Page from "../layouts/Page.astro";
+import { entryDestinations, isExternalHref } from "../lib/projects";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
 import {
   TIMELINE_TAGS,
   availableReviewYears,
   deriveYearInReview,
   deriveMedalTone,
-  formatEntryDate,
   findUniDividerPosition,
   formatMonthRange,
   getVisibleRowTags,
@@ -122,10 +122,12 @@ const art = {
         {group.entries.map((entry) => {
           const tone = deriveMedalTone(entry.placing);
           const note = notes.find((n) => n.data.timeline === entry.id);
-          const project = projects.find((p) => p.data.timeline === entry.id);
+          const project = projects.find(
+            (p) => p.data.timeline === entry.id || p.data.relatedTimeline.includes(entry.id),
+          );
           const paper = entry.research;
           const host = entry.host === "[host?]" ? undefined : entry.host;
-          const monthLink = `/timeline?view=review&year=${group.year}&month=${entry.date}`;
+          const links = entryDestinations(project, note?.id, paper?.url);
           return (
             <>
               {divider?.beforeEntryId === entry.id && (
@@ -140,43 +142,35 @@ const art = {
                   <EntryArt entry={entry} />
                 </span>
                 <div class="tt">
-                  <details data-entry>
-                    <summary>
-                      {entry.title}
-                      {entry.placing && tone && (
-                        <span class="rank tpill" data-m={MEDAL[tone]}>
-                          {entry.placing}
-                        </span>
-                      )}
-                      {paper && (
-                        <span class="venue">
-                          {paper.status} at {paper.venue}
-                        </span>
-                      )}
-                      <svg class="expand" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="m5 9 7 7 7-7" />
-                      </svg>
-                    </summary>
-                    <div class="extra">
-                      {paper?.title && paper.title !== entry.title && <p>{paper.title}</p>}
-                      {note && <p>{note.data.summary}</p>}
-                      {project && <p>{project.data.lede ?? project.data.summary}</p>}
-                      {entry.competition?.blurb && <p>{entry.competition.blurb}</p>}
-                      <div class="related">
-                        {note && <a href={`/notes/${note.id}`}>Read work note →</a>}
-                        {project && <a href={`/projects/${project.id}`}>View project →</a>}
-                        {paper?.url?.startsWith("https://") && <a href={paper.url}>View paper ↗</a>}
-                        <a href={monthLink} class="needs-js" data-open-review>
-                          See {formatEntryDate(entry.date)} →
-                        </a>
-                        <a href={`/timeline#${entry.id}`} data-copy-entry aria-live="polite">
-                          Entry link
-                        </a>
-                      </div>
-                    </div>
-                  </details>
-
-                  <span class="rtags">
+                  <div class="entry-title">
+                    {paper?.title ?? entry.title}
+                    {entry.placing && tone && (
+                      <span class="rank tpill" data-m={MEDAL[tone]}>
+                        {entry.placing}
+                      </span>
+                    )}
+                  </div>
+                  {paper && (
+                    <span class="venue">
+                      {paper.status} at {paper.venue}
+                    </span>
+                  )}
+                  {entry.competition?.blurb && <span class="venue">{entry.competition.blurb}</span>}
+                  <div class="rtags">
+                    {links.length > 0 && (
+                      <span class="destinations">
+                        {links.map(({ label, href }, i) => (
+                          <a
+                            class:list={["destination", { primary: i === 0 }]}
+                            href={href}
+                            aria-label={`${label} for ${entry.title}`}
+                          >
+                            {label}
+                            <span aria-hidden="true">{isExternalHref(href) ? "↗" : "→"}</span>
+                          </a>
+                        ))}
+                      </span>
+                    )}
                     {entry.star && (
                       <svg
                         class="hstar"
@@ -194,7 +188,7 @@ const art = {
                         {tag}
                       </button>
                     ))}
-                  </span>
+                  </div>
                 </div>
                 {host && <span class="th">{host}</span>}
               </div>
@@ -423,8 +417,8 @@ const art = {
     --pad: 17px;
     --size: 56px;
     display: grid;
-    grid-template-columns: 86px var(--size) minmax(0, 1fr) 148px 24px;
-    grid-template-areas: "date image text host toggle";
+    grid-template-columns: 86px var(--size) minmax(0, 1fr) 148px;
+    grid-template-areas: "date image text host";
     gap: 0 18px;
     position: relative;
     padding: var(--pad) 0;
@@ -432,10 +426,10 @@ const art = {
     scroll-margin-top: 124px;
   }
   .trow:not(:has(.th)) .tt {
-    grid-column-end: -2;
+    grid-column-end: -1;
   }
   .trow.hit,
-  .trow:has(details[open]) {
+  .trow:has(.primary:is(:hover, :focus-visible)) {
     --hv: color-mix(in srgb, var(--accent) 8%, transparent);
     background: var(--hv);
     box-shadow:
@@ -470,109 +464,72 @@ const art = {
     grid-area: text;
     min-width: 0;
   }
-  summary {
-    display: block;
-    cursor: pointer;
+  .entry-title {
     font-size: 18px;
     font-weight: 600;
     line-height: 1.38;
     text-wrap: pretty;
-    list-style: none;
   }
-  summary::-webkit-details-marker {
-    display: none;
+  .venue {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    line-height: 1.45;
   }
-  /* Stretch the native disclosure over the illustration, date and host. */
-  summary::after {
+  .venue::first-letter {
+    text-transform: uppercase;
+  }
+  .destinations {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 2px;
+    margin-right: 4px;
+  }
+  .destination {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding-inline: 7px;
+    color: var(--accent-strong);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .destination:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .primary::after {
     content: "";
     position: absolute;
     inset: 0 -10px;
     border-radius: 8px;
   }
-  summary:focus-visible {
+  .primary:focus-visible {
     outline: none;
   }
-  summary:focus-visible::after {
+  .primary:focus-visible::after {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  .expand {
-    position: absolute;
-    top: calc(var(--pad) + 3px);
-    right: 2px;
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  details[open] .expand {
-    transform: rotate(180deg);
-  }
-  .trow:has(summary:is(:hover, :focus-visible)) summary,
-  details[open] summary {
-    color: var(--accent-strong);
-  }
-  .trow:has(summary:is(:hover, :focus-visible)) .expand,
-  details[open] .expand {
-    stroke: var(--accent-strong);
-  }
-  .extra,
-  .tag {
+  .tag,
+  .destination:not(.primary) {
     position: relative;
+    z-index: 1;
   }
-  .extra p,
-  .venue {
-    margin: 4px 0 0;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.45;
-  }
-  .venue {
-    display: block;
-    font-weight: 400;
-  }
-  .venue::first-letter {
-    text-transform: uppercase;
-  }
-  .related {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 20px;
-  }
-  .related a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font-weight: 600;
-    font-size: 15px;
+  .trow:has(.primary:is(:hover, :focus-visible)) .entry-title {
     color: var(--accent-strong);
-  }
-  .related a:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .expand {
-      transition: transform 175ms ease-out;
-    }
-    summary {
+    .entry-title {
       transition: color 140ms;
     }
-    .tlogo {
-      transition: transform 165ms ease-out;
+    .destination span {
+      transition: translate 150ms;
     }
-    .trow:has(summary:hover) .tlogo {
-      transform: translateY(-2px);
-    }
-    details[open] .extra {
-      animation: show-entry 170ms ease-out;
-    }
-    @keyframes show-entry {
-      from {
-        opacity: 0;
-        translate: 0 -3px;
-      }
+    .destination:hover span {
+      translate: 2px 0;
     }
   }
   .rank {
@@ -625,7 +582,7 @@ const art = {
   }
   @media (max-width: 1087px) {
     .trow {
-      grid-template-columns: 72px var(--size) minmax(0, 1fr) 120px 20px;
+      grid-template-columns: 72px var(--size) minmax(0, 1fr) 120px;
       gap: 0 14px;
     }
   }
@@ -659,10 +616,10 @@ const art = {
     .trow {
       --size: 48px;
       --pad: 16px;
-      grid-template-columns: var(--size) auto minmax(0, 1fr) 18px;
+      grid-template-columns: var(--size) auto minmax(0, 1fr);
       grid-template-areas:
-        "image date host toggle"
-        "image text text toggle";
+        "image date host"
+        "image text text";
       gap: 4px 12px;
     }
     .td,
@@ -674,21 +631,14 @@ const art = {
       text-align: left;
       overflow-wrap: anywhere;
     }
-    .expand {
-      top: var(--pad);
-      right: 0;
-    }
-    summary {
+    .entry-title {
       font-size: 17px;
-    }
-    .tt {
-      margin-right: -24px;
     }
     .tag {
       padding-block: 9px;
     }
-    .related {
-      column-gap: 14px;
+    .destination {
+      min-height: 44px;
     }
   }
   /* The filter script hides rows with the hidden attribute; these rules set display, so restate it. */
