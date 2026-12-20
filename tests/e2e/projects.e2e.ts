@@ -72,8 +72,8 @@ test.describe("projects list", () => {
     await page.locator('[data-option="AI"]').click();
     await expect(rows).toHaveCount(5);
     await page.locator('[data-option="Hobby"]').click();
-    await expect(page.locator("[data-show]")).toHaveText("Show 3 projects");
-    await page.locator("[data-show]").click();
+    await expect(page.locator("[data-picker-count]")).toHaveText("3 projects");
+    await page.getByRole("button", { name: "Close filters" }).click();
     await page.reload();
     await expect(page.locator("[data-remove]:visible")).toHaveCount(3);
     await page.locator('[data-remove="Vibe"]').click();

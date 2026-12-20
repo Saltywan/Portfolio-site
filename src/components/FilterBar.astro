@@ -28,7 +28,14 @@ const noun = page === "projects" ? "projects" : "entries";
   <div class="toolbar" data-toolbar>
     <EntryScope choices={choices} selected={selected} />
     <div class="actions">
-      <button class="trigger" type="button" aria-controls="tl-tags" aria-expanded="false" data-filters-toggle>
+      <button
+        class="trigger"
+        type="button"
+        aria-controls="tl-tags"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        data-filters-toggle
+      >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
           <circle cx="9.5" cy="7" r="2.5" />
@@ -55,13 +62,13 @@ const noun = page === "projects" ? "projects" : "entries";
   <dialog id="tl-tags" aria-label={`Filter ${page}`} data-tag-panel>
     <div class="panel">
       <div class="heading">
-        <strong>Filter by tag</strong>
+        <span data-picker-count aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-filter-clear>
+          Clear all
+        </button>
         <button type="button" data-done aria-label="Close filters">
           <Icon name="close" />
         </button>
-      </div>
-      <div class="sheet-scope">
-        <EntryScope choices={choices} selected={selected} />
       </div>
       {groups.map((group) => (
         <div class="group" data-filter-group role="group" aria-label={group.label}>
@@ -75,12 +82,6 @@ const noun = page === "projects" ? "projects" : "entries";
           </div>
         </div>
       ))}
-      <div class="bottom">
-        <button type="button" data-filter-clear>
-          Clear all
-        </button>
-        <button type="button" data-done data-show aria-live="polite"></button>
-      </div>
     </div>
   </dialog>
   <div class="picked" data-selected hidden>
@@ -122,14 +123,13 @@ const noun = page === "projects" ? "projects" : "entries";
   }
 
   .filters {
+    position: relative;
     flex: 1 1 100%;
     min-width: 0;
   }
   .toolbar,
   .actions,
   .picked:not([hidden]),
-  .heading,
-  .bottom,
   .group > div {
     display: flex;
     align-items: center;
@@ -219,75 +219,89 @@ const noun = page === "projects" ? "projects" : "entries";
     background: var(--bg);
   }
   dialog {
-    position: static;
-    margin: 12px 0 0;
+    position: absolute;
+    inset: auto 0 auto auto;
+    z-index: 10;
+    margin: 8px 0 0;
+    width: min(414px, 100%);
     max-width: none;
-    width: 100%;
+    max-height: 75dvh;
+    scroll-padding-top: 48px;
+    scroll-margin-bottom: 12px;
     padding: 0;
     background: var(--page-bg);
     border: 1px solid var(--rule);
-    border-radius: 16px;
+    border-radius: 14px;
     color: var(--text);
+    box-shadow: 0 10px 32px var(--card-shadow-up);
   }
   .panel {
-    padding: 14px 20px;
+    padding: 0 16px 14px;
   }
-  .heading,
-  .bottom {
-    justify-content: space-between;
-  }
-  .sheet-scope,
   .heading {
-    display: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+    background: var(--page-bg);
+    margin-right: -10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-picker-count] {
+    margin-right: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .heading button {
+    font-size: 14px;
+    min-height: 40px;
+    padding-inline: 8px;
   }
   .group {
     display: grid;
-    grid-template-columns: 92px 1fr;
+    grid-template-columns: 66px minmax(0, 1fr);
     align-items: baseline;
-    padding: 5px 0;
+    padding-top: 7px;
+  }
+  .group > div {
+    gap: 5px;
   }
   .group > span {
-    font-weight: 600;
+    font-weight: 500;
     color: var(--muted);
-    font-size: 15px;
+    font-size: 13px;
   }
-  .chip {
+  button.chip {
     background: color-mix(in srgb, var(--text) 5%, transparent);
     color: var(--text);
-    border-radius: 10px;
-    font-size: 15px;
-    min-height: 40px;
-    padding-inline: 14px;
+    font-size: 14px;
+    min-height: 33px;
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .chip:hover {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
   }
   small {
     color: var(--muted);
-    font-size: 13px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
-  .chip[aria-pressed="true"],
-  [data-show] {
+  .chip[aria-pressed="true"] {
     background: var(--accent-strong);
     color: var(--bg);
   }
   .chip[aria-pressed="true"] small {
     color: inherit;
   }
-  .bottom {
-    margin-top: 10px;
-    padding-top: 12px;
-    border-top: 1px solid var(--rule);
-  }
-  [data-show] {
-    padding-inline: 20px;
-  }
-  [data-show]:hover {
-    background: var(--accent);
-  }
   .picked {
     margin-top: 10px;
   }
-  dialog[open] + .picked:not([hidden]) {
-    display: none;
+  dialog[open] + .picked [data-picker-clear] {
+    visibility: hidden;
   }
   .picked button {
     min-height: 36px;
@@ -325,7 +339,9 @@ const noun = page === "projects" ? "projects" : "entries";
       margin: 0;
       border: 0;
       border-radius: 20px 20px 0 0;
-      max-height: 90dvh;
+      max-height: 80dvh;
+      width: min(100%, 480px);
+      margin-inline: auto;
       overscroll-behavior: contain;
     }
     dialog::backdrop {
@@ -335,28 +351,17 @@ const noun = page === "projects" ? "projects" : "entries";
       overflow: hidden;
     }
     .panel {
-      padding: 8px 16px 0;
+      padding: 0 14px calc(16px + env(safe-area-inset-bottom, 0px));
     }
-    .sheet-scope {
-      display: block;
-      margin: 4px 0;
+    .heading button {
+      min-width: 44px;
+      min-height: 44px;
     }
-    .heading {
-      display: flex;
-      font: var(--dw) 22px var(--display);
+    button.chip {
+      min-height: 40px;
     }
     .group {
-      display: block;
-      padding: 8px 0;
-    }
-    .group > div {
-      margin-top: 8px;
-    }
-    .bottom {
-      position: sticky;
-      bottom: 0;
-      background: var(--page-bg);
-      padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: 60px minmax(0, 1fr);
     }
   }
   @media (max-width: 640px) {

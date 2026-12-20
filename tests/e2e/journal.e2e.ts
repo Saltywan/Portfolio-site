@@ -49,8 +49,8 @@ test.describe("journal list", () => {
     await expect(page.locator(".rrow:visible")).toHaveCount(2);
     await page.locator("[data-filters-toggle]").click();
     await page.locator('[data-option="Hackathon"]').click();
-    await expect(page.locator("[data-show]")).toHaveText("Show 0 entries");
-    await page.locator("[data-show]").click();
+    await expect(page.locator("[data-picker-count]")).toHaveText("No matches");
+    await page.getByRole("button", { name: "Close filters" }).click();
     await expect(page.locator("[data-filter-empty]")).toBeVisible();
     await page.locator("[data-picker-clear]").click();
     await expect(page.locator(".rrow:visible")).toHaveCount(5);
@@ -71,7 +71,7 @@ test.describe("journal list", () => {
     await page.locator('[data-toolbar] [data-scope-choice="posts"]').click();
     await page.locator("[data-filters-toggle]").click();
     await page.locator('[data-option="AI"]').click();
-    await page.locator("[data-show]").click();
+    await page.getByRole("button", { name: "Close filters" }).click();
     await page.locator(".rrow:visible .rlink").first().click();
     await expect(page).toHaveURL(new RegExp(LONG_POST));
     await expect(page.locator(".back")).toHaveText("← Journal · Posts, AI");

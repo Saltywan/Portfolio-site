@@ -105,6 +105,23 @@ test("review from a year heading keeps the right year", async ({ page }) => {
   await expect(page.locator("#y2024 h2")).toBeInViewport();
 });
 
+test("opening filters keeps the list in place and an outside tap keeps the choice", async ({ page }) => {
+  await page.goto("/timeline");
+  const results = page.locator("[data-filter-results]");
+  const top = await results.evaluate((el) => el.getBoundingClientRect().top);
+  await page.locator("[data-filters-toggle]").click();
+  const panel = page.locator("[data-tag-panel]");
+  await expect(panel).toBeVisible();
+  expect(await results.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(top);
+  await expect(page.locator("[data-picker-count]")).toHaveText("13 highlights");
+  await page.locator('[data-option="AI"]').click();
+  await expect(page.locator("[data-picker-count]")).toHaveText("12 highlights");
+  await page.mouse.click(12, 140);
+  await expect(panel).toBeHidden();
+  await expect(page.locator('[data-remove="AI"]')).toBeVisible();
+  await expect(page.locator(".trow:visible")).toHaveCount(12);
+});
+
 test("the picker handles arrow keys and Escape without changing the filter", async ({ page }) => {
   await page.goto("/timeline");
   const toggle = page.locator("[data-filters-toggle]");
@@ -160,8 +177,8 @@ test("multi-select filters survive a sort, a reload, and a trip to Review", asyn
   await page.goto("/timeline?scope=all");
   await page.locator("[data-filters-toggle]").click();
   for (const tag of ["AI", "Work", "Research"]) await page.locator(`[data-option="${tag}"]`).click();
-  await expect(page.locator("[data-show]")).toHaveText("Show 6 entries");
-  await page.locator("[data-show]").click();
+  await expect(page.locator("[data-picker-count]")).toHaveText("6 entries");
+  await page.getByRole("button", { name: "Close filters" }).click();
   await page.locator("[data-sort]").selectOption("oldest");
   await expect(page.locator("[data-year]:visible").first()).toHaveAttribute("data-year", "2023");
   await page.reload();

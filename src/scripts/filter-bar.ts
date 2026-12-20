@@ -29,6 +29,8 @@ export function filterBar(actions: Actions) {
   const options = [...panel.querySelectorAll<HTMLButtonElement>("[data-option]")];
   const tagButtons = document.querySelectorAll<HTMLButtonElement>("[data-filter-tag]");
   for (const button of tagButtons) button.disabled = false;
+  const pickerCount = panel.querySelector("[data-picker-count]");
+  const clear = panel.querySelector<HTMLButtonElement>("[data-filter-clear]");
   const mobile = matchMedia("(max-width: 759px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -52,7 +54,11 @@ export function filterBar(actions: Actions) {
   function openPicker(): void {
     if (!panel || panel.open) return;
     if (mobile.matches) panel.showModal();
-    else panel.show();
+    else {
+      panel.show();
+      if (panel.getBoundingClientRect().bottom > window.innerHeight)
+        panel.scrollIntoView({ block: "nearest" });
+    }
     toggle?.setAttribute("aria-expanded", "true");
     options[0]?.focus({ preventScroll: true });
   }
@@ -84,10 +90,12 @@ export function filterBar(actions: Actions) {
     e.preventDefault();
     options[(i + options.length + (e.key === "ArrowDown" ? 1 : -1)) % options.length]?.focus();
   });
-  document.addEventListener("click", (e) => {
-    if (panel.open && !mobile.matches && e.target instanceof Node && !tools.contains(e.target))
-      closePicker(false);
-  });
+  function dismissOutside(e: Event): void {
+    if (!panel?.open || mobile.matches || !(e.target instanceof Node)) return;
+    if (!panel.contains(e.target) && !toggle?.contains(e.target)) closePicker(false);
+  }
+  document.addEventListener("click", dismissOutside);
+  document.addEventListener("focusin", dismissOutside);
 
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target.closest<HTMLElement>("button") : null;
@@ -156,8 +164,22 @@ export function filterBar(actions: Actions) {
         badge.hidden = !tags.length;
         badge.textContent = tags.length ? String(tags.length) : "";
       }
-      const show = tools.querySelector("[data-show]");
-      if (show) show.textContent = `Show ${shown} ${noun}`;
+      if (pickerCount) {
+        const label =
+          scope === "featured"
+            ? `featured ${noun}`
+            : scope === "all"
+              ? noun
+              : shown === 1
+                ? scope.slice(0, -1)
+                : scope;
+        pickerCount.textContent = shown ? `${shown} ${label}` : "No matches";
+      }
+      if (clear) {
+        const inactive = !tags.length && !month && scope === "all";
+        if (inactive && document.activeElement === clear) options[0]?.focus();
+        clear.hidden = inactive;
+      }
 
       if (empty) empty.hidden = shown > 0;
       if (count)
