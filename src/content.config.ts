@@ -45,6 +45,7 @@ const site = defineCollection({
   schema: z.object({
     name: z.string(),
     brand: z.string(),
+    tabTitle: z.string().min(1),
     description: z.string(),
     lastPatched: yearMonth,
     selectedCompetitions: z.array(z.string().min(1)).max(HOME_COMPETITION_LIMIT),

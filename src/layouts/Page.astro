@@ -48,7 +48,7 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
 const entry = await getEntry("site", "site");
 if (!entry) throw new Error("src/data/site.yaml needs an entry with id: site");
 const site = entry.data;
-const fullTitle = title === site.name ? title : `${title} · ${site.name}`;
+const fullTitle = sky === "home" ? title : `${title} · ${site.tabTitle}`;
 ---
 
 <!doctype html>
