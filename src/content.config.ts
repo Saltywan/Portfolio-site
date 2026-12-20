@@ -142,6 +142,7 @@ const notes = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     logo: z.string().optional(),
+    preview: z.string().min(1).optional(),
     summary: z.string(),
     draft: z.boolean().optional(),
   }),

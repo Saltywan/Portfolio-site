@@ -178,8 +178,8 @@ const art = {
       <div class="head">
         <h2>Work</h2>
       </div>
-      {notes.map((n, i) => (
-        <details class="experience" name="experience" open={i === 0}>
+      {notes.map((n) => (
+        <details class="experience" name="experience">
           <summary class="job">
             <span class="when2">
               {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
@@ -190,6 +190,7 @@ const art = {
             <span class="grow">
               <span class="t1">{n.data.company}</span>
               <span class="t2">{n.data.role}</span>
+              <span class="work-preview">{n.data.preview ?? n.data.summary}</span>
             </span>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
               <path d="m5 9 7 7 7-7" />

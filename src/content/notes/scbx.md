@@ -8,6 +8,7 @@ end: "2025-07"
 date: 2025-07-31
 tags: [Work, AI]
 logo: SCBX
+preview: "Helping a Thai voice agent know when to reply."
 summary: "Worked on Thai speech recognition and turn detection for a conversational pipeline."
 ---
 

@@ -1060,6 +1060,15 @@
 .experience .t2 {
   display: block;
 }
+.experience:not([open]) .work-preview {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.experience[open] .work-preview {
+  display: none;
+}
 .experience svg {
   fill: none;
   stroke: var(--accent);

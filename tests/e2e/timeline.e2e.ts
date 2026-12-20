@@ -180,9 +180,17 @@ test("multi-select filters survive a sort, a reload, and a trip to Review", asyn
 test("Home work expands and competition shortlist links into highlights", async ({ page }) => {
   await page.goto("/#work");
   const work = page.locator("#work details");
-  await expect(work.first()).toHaveAttribute("open", "");
+  await expect(page.locator("#work details[open]")).toHaveCount(0);
+  for (const row of await work.all()) {
+    await expect(row.locator(".work-preview")).toBeVisible();
+    await expect(row.locator(".work-preview")).not.toBeEmpty();
+  }
+  await work.first().locator("summary").click();
+  await expect(work.first().locator(".work-preview")).toBeHidden();
+  await expect(work.first().locator("a")).toBeVisible();
   await work.nth(1).locator("summary").click();
   await expect(work.first().locator("a")).toBeHidden();
+  await expect(work.first().locator(".work-preview")).toBeVisible();
   await expect(work.nth(1).locator("a")).toBeVisible();
   const link = page.locator("#competitions .head a");
   if (await link.isVisible()) await link.click();

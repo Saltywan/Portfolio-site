@@ -8,6 +8,7 @@ end: "2023-07"
 date: 2023-07-31
 tags: [Work]
 logo: CT
+preview: "Finding objects and reading text in images."
 summary: "Object detection and OCR with OpenCV and YOLO."
 ---
 
