@@ -2,6 +2,7 @@
 // One page per published post: /posts/<id>. Picked layout: Post A (Round 42).
 import type { GetStaticPaths } from "astro";
 import { getCollection, getEntry, render } from "astro:content";
+import DetailTags from "../../components/DetailTags.astro";
 import Reading from "../../layouts/Reading.astro";
 import { formatPostDate, isLongPost, isPlaceholder, readingMinutes } from "../../lib/journal";
 import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
@@ -40,7 +41,7 @@ const art = {
 ---
 
 <Reading title={title} description={summary ?? title} sky="note" current="journal" art={art}>
-  <a class="back" href="/journal" data-collection-back>
+  <a class="back" href="/journal?scope=all" data-collection-back>
     ← Journal
   </a>
   <div class="phead">
@@ -48,17 +49,7 @@ const art = {
     <p class="pmeta">
       <span>{formatPostDate(date)}</span>
       <span>Post</span>
-      {tags.length > 0 && (
-        <span>
-          Tags:{" "}
-          {tags.map((tag, i) => (
-            <>
-              {i > 0 && ", "}
-              <a href={`/journal?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-            </>
-          ))}
-        </span>
-      )}
+      <DetailTags page="journal" tags={tags} />
       <span>{minutes} min read</span>
     </p>
     {project && (
@@ -99,7 +90,7 @@ const art = {
   )}
   <p class="sr-only" aria-live="polite" data-copy-status></p>
   <div class="plinks">
-    <a href="/journal" data-collection-back>
+    <a href="/journal?scope=all" data-collection-back>
       ← Journal
     </a>
     <a href="#main">Back to top ↑</a>

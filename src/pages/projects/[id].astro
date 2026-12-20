@@ -3,6 +3,7 @@
 import type { GetStaticPaths } from "astro";
 import ProjectCover from "../../components/ProjectCover.astro";
 import { getCollection, getEntry, render, type CollectionEntry } from "astro:content";
+import DetailTags from "../../components/DetailTags.astro";
 import Reading from "../../layouts/Reading.astro";
 import { isExternalHref, isPlaceholder, orderProjects, projectHref } from "../../lib/projects";
 import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
@@ -39,8 +40,6 @@ const eventData = event && isPublished(event, { showDrafts }) ? event.data : und
 const posts = filterPublished(await getCollection("posts"), { showDrafts })
   .filter((post) => post.data.project?.id === project.id)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter(Boolean);
 ---
 
 <Reading
@@ -53,16 +52,16 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
     mid: { art: "orion_xl", top: 20, side: "right", width: 520 },
   }}
 >
-  <a class="back" href="/projects" data-collection-back>
+  <a class="back" href="/projects?scope=all" data-collection-back>
     ← All projects
   </a>
   <div class="phead">
     <h1 class:list={{ ph: isPlaceholder(name) }}>{name}</h1>
-    {meta.length > 0 && (
+    {(when || tags.length > 0 || team) && (
       <p class="pmeta">
-        {meta.map((item) => (
-          <span>{item}</span>
-        ))}
+        {when && <span>{when}</span>}
+        <DetailTags page="projects" tags={tags} />
+        {team && <span>Team {team}</span>}
       </p>
     )}
   </div>
@@ -112,7 +111,7 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
     </section>
   )}
   <nav class="plinks adjacent" aria-label="More projects">
-    <a href="/projects" data-collection-back>
+    <a href="/projects?scope=all" data-collection-back>
       ← All projects
     </a>
     {next && (
@@ -122,6 +121,10 @@ const meta = [when, tags.join(" · "), team ? `Team ${team}` : undefined].filter
     )}
   </nav>
 </Reading>
+
+<script>
+  import "../../scripts/collection-back";
+</script>
 
 <style>
   .adjacent {

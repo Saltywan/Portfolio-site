@@ -21,6 +21,11 @@ const { tag } = Astro.props;
     color: var(--muted);
     cursor: pointer;
   }
+  button:enabled {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+  }
   button:disabled {
     pointer-events: none;
     opacity: 1;
@@ -31,6 +36,7 @@ const { tag } = Astro.props;
   }
   @media (max-width: 759px) {
     button {
+      min-width: 44px;
       min-height: 44px;
     }
   }

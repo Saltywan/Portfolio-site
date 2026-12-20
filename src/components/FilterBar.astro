@@ -21,7 +21,6 @@ const choices =
         ]
       : undefined;
 const selected = page === "timeline" ? "highlights" : "all";
-const noun = page === "projects" ? "projects" : "entries";
 ---
 
 <div class="filters needs-js" data-filters={page}>
@@ -63,6 +62,7 @@ const noun = page === "projects" ? "projects" : "entries";
     <div class="panel">
       <div class="heading">
         <span data-picker-count aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-widen hidden></button>
         <button type="button" data-filter-clear>
           Clear all
         </button>
@@ -104,10 +104,8 @@ const noun = page === "projects" ? "projects" : "entries";
   </div>
   <p class="sr-only" aria-live="polite" data-filter-count></p>
   <div class="empty" data-filter-empty hidden>
-    No {noun} match these filters.{" "}
-    <button type="button" data-filter-clear>
-      Clear filters
-    </button>
+    <span data-empty-message></span>
+    <button type="button" data-widen hidden></button>
   </div>
 </div>
 <style>
@@ -243,6 +241,7 @@ const noun = page === "projects" ? "projects" : "entries";
     align-items: center;
     gap: 2px;
     position: sticky;
+    z-index: 1;
     top: 0;
     background: var(--page-bg);
     margin-right: -10px;
@@ -256,6 +255,7 @@ const noun = page === "projects" ? "projects" : "entries";
     color: var(--muted);
   }
   .heading button {
+    flex-shrink: 0;
     font-size: 14px;
     min-height: 40px;
     padding-inline: 8px;
@@ -300,7 +300,8 @@ const noun = page === "projects" ? "projects" : "entries";
   .picked {
     margin-top: 10px;
   }
-  dialog[open] + .picked [data-picker-clear] {
+  dialog[open] + .picked [data-picker-clear],
+  dialog[open] ~ .empty [data-widen] {
     visibility: hidden;
   }
   .picked button {
@@ -357,8 +358,23 @@ const noun = page === "projects" ? "projects" : "entries";
       min-width: 44px;
       min-height: 44px;
     }
+    button.chip,
+    .picked button {
+      position: relative;
+      min-width: 44px;
+    }
     button.chip {
       min-height: 40px;
+    }
+    /* Extend into the gaps without making the compact sheet taller. */
+    button.chip::after,
+    .picked button::after {
+      content: "";
+      position: absolute;
+      inset: -2px 0;
+    }
+    .picked button::after {
+      inset: -4px 0;
     }
     .group {
       grid-template-columns: 60px minmax(0, 1fr);

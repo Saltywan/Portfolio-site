@@ -1,5 +1,6 @@
 // Projects and Journal share the same list controls. The DOM starts in editorial order.
 import { compareMonths, matchesTags, readTags, toggleTag, writeTags } from "../lib/filters";
+import { listParams, rememberFilters } from "./filter-memory";
 import { filterBar } from "./filter-bar";
 
 const list = document.querySelector<HTMLElement>("[data-filter-results]");
@@ -32,7 +33,7 @@ const bar = filterBar({
     apply(true);
   },
 });
-const key = "wan-filters-" + bar.page;
+const page = bar.page;
 const defaultSort = bar.sort.options[0]?.value ?? "newest";
 let order = defaultSort;
 
@@ -81,24 +82,11 @@ function apply(announce: boolean): void {
   for (const name of ["tag", "scope", "sort"]) url.searchParams.delete(name);
   filters.forEach((value, name) => url.searchParams.append(name, value));
   if (url.href !== location.href) history.replaceState(history.state, "", url);
-  try {
-    sessionStorage.setItem(key, filters.toString());
-  } catch {
-    // The current URL still works with storage disabled.
-  }
+  rememberFilters(page, filters);
 }
 
 function load(): void {
-  let params = new URLSearchParams(location.search);
-  // A shared link wins over the last selection in this tab.
-  if (!["tag", "scope", "sort"].some((name) => params.has(name)) && history.state?.filterPage !== bar.page) {
-    try {
-      params = new URLSearchParams(sessionStorage.getItem(key) ?? "");
-    } catch {
-      // Keep the server defaults.
-    }
-  }
-  history.replaceState({ ...history.state, filterPage: bar.page }, "");
+  const params = listParams(page);
   tags = readTags(params, bar.allowed);
   const requested = params.get("scope") ?? "all";
   scope = bar.scopes.includes(requested) ? requested : "all";
@@ -111,7 +99,7 @@ load();
 window.addEventListener("popstate", load);
 
 // A detail page's own return link creates a new history entry. Restore the list position once.
-const scrollKey = key + "-scroll";
+const scrollKey = "wan-filters-" + page + "-scroll";
 document.addEventListener("click", (event) => {
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link =
@@ -120,7 +108,7 @@ document.addEventListener("click", (event) => {
   try {
     sessionStorage.setItem(
       scrollKey,
-      JSON.stringify({ detail: link.href, list: location.href, y: window.scrollY }),
+      JSON.stringify({ detail: link.href, list: location.href.split("#")[0], y: window.scrollY }),
     );
   } catch {
     // Browser Back still has its own scroll restoration.
@@ -131,7 +119,7 @@ try {
   sessionStorage.removeItem(scrollKey);
   if (saved) {
     const { detail, list, y } = JSON.parse(saved);
-    if (detail === document.referrer && list === location.href && Number.isFinite(y))
+    if (detail === document.referrer && list === location.href.split("#")[0] && Number.isFinite(y))
       requestAnimationFrame(() => window.scrollTo(0, y));
   }
 } catch {

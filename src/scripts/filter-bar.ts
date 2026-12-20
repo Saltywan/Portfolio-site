@@ -30,6 +30,8 @@ export function filterBar(actions: Actions) {
   const tagButtons = document.querySelectorAll<HTMLButtonElement>("[data-filter-tag]");
   for (const button of tagButtons) button.disabled = false;
   const pickerCount = panel.querySelector("[data-picker-count]");
+  const widen = tools.querySelectorAll<HTMLButtonElement>("[data-widen]");
+  const message = tools.querySelector("[data-empty-message]");
   const clear = panel.querySelector<HTMLButtonElement>("[data-filter-clear]");
   const mobile = matchMedia("(max-width: 759px)");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -45,6 +47,7 @@ export function filterBar(actions: Actions) {
     (button) => button.dataset["scopeChoice"] ?? "",
   );
   const page = tools.dataset["filters"];
+  if (!page) throw new Error("Missing filter page");
   sort.addEventListener("change", () => actions.sort(sort.value));
   function closePicker(restore = true): void {
     panel?.close();
@@ -110,6 +113,12 @@ export function filterBar(actions: Actions) {
         else window.scrollBy(0, row.getBoundingClientRect().top - top);
       }
     } else if (tools.contains(target)) {
+      if (target.hasAttribute("data-widen")) {
+        actions.scope("all");
+        if (panel.open) closePicker();
+        else toggle.focus();
+        return;
+      }
       if (scopeChoice) actions.scope(scopeChoice);
       if (remove) {
         actions.tag(remove);
@@ -156,32 +165,38 @@ export function filterBar(actions: Actions) {
         chip.hidden = tag === undefined || !tags.includes(tag);
       }
       const removeMonth = tools.querySelector<HTMLElement>("[data-remove-month]");
-      if (removeMonth) removeMonth.hidden = !month;
+      if (removeMonth) {
+        removeMonth.hidden = !month;
+        if (month) removeMonth.setAttribute("aria-label", `Remove ${month}`);
+      }
       const label = tools.querySelector("[data-month-label]");
       if (label && month) label.textContent = month;
       const badge = tools.querySelector<HTMLElement>("[data-selected-count]");
+      const selectedCount = tags.length + Number(!!month);
       if (badge) {
-        badge.hidden = !tags.length;
-        badge.textContent = tags.length ? String(tags.length) : "";
+        badge.hidden = selectedCount === 0;
+        badge.textContent = selectedCount ? String(selectedCount) : "";
       }
-      if (pickerCount) {
-        const label =
-          scope === "featured"
-            ? `featured ${noun}`
-            : scope === "all"
-              ? noun
-              : shown === 1
-                ? scope.slice(0, -1)
-                : scope;
-        pickerCount.textContent = shown ? `${shown} ${label}` : "No matches";
+      const total = totals["all"] ?? 0;
+      const canWiden = shown === 0 && scope !== "all" && total > 0;
+      const plural = scope === "featured" ? "featured projects" : scope;
+      const units = scope === "all" ? noun : shown === 1 ? plural.slice(0, -1) : plural;
+      const status = shown ? `${shown} ${units}` : canWiden ? `No ${plural}` : "No matches";
+      if (pickerCount) pickerCount.textContent = month ? `${month} · ${status}` : status;
+      for (const button of widen) {
+        button.hidden = !canWiden;
+        button.textContent = total === 1 ? "View 1 match" : `View all ${total}`;
       }
       if (clear) {
-        const inactive = !tags.length && !month && scope === "all";
-        if (inactive && document.activeElement === clear) options[0]?.focus();
-        clear.hidden = inactive;
+        const hide = canWiden || (!selectedCount && scope === "all");
+        if (hide && document.activeElement === clear) options[0]?.focus();
+        clear.hidden = hide;
       }
-
       if (empty) empty.hidden = shown > 0;
+      if (message)
+        message.textContent = canWiden
+          ? `No ${plural} match these filters.`
+          : `No ${noun} match these filters. Try removing a filter.`;
       if (count)
         count.textContent =
           announcement ?? `${shown} ${noun}` + (tags.length ? ` tagged ${tags.join(", ")}` : "");

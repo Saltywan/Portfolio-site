@@ -49,9 +49,11 @@ test.describe("journal list", () => {
     await expect(page.locator(".rrow:visible")).toHaveCount(2);
     await page.locator("[data-filters-toggle]").click();
     await page.locator('[data-option="Hackathon"]').click();
-    await expect(page.locator("[data-picker-count]")).toHaveText("No matches");
+    await expect(page.locator("[data-picker-count]")).toHaveText("No notes");
     await page.getByRole("button", { name: "Close filters" }).click();
     await expect(page.locator("[data-filter-empty]")).toBeVisible();
+    await expect(page.locator("[data-filter-clear]:visible")).toHaveCount(1);
+    await expect(page.locator("[data-filter-empty] [data-widen]")).toHaveText("View 1 match");
     await page.locator("[data-picker-clear]").click();
     await expect(page.locator(".rrow:visible")).toHaveCount(5);
   });
@@ -124,6 +126,18 @@ test.describe("posts", () => {
 });
 
 test.describe("notes", () => {
+  test("an unrelated note ignores old post filters and links to matching entries", async ({ page }) => {
+    await page.goto("/journal?tag=Malware&scope=posts");
+    await page.goto(NOTE);
+    await expect(page.locator(".back")).toHaveText("← Journal");
+    await page.locator(".back").click();
+    await expect(page.locator(".rrow:visible")).toHaveCount(5);
+    await page.goto(NOTE);
+    await page.locator(".nhead").getByRole("link", { name: "Work", exact: true }).click();
+    await expect(page.locator(".rrow:visible")).toHaveCount(3);
+    await expect(page.locator("[data-remove=Work]")).toBeVisible();
+  });
+
   test("a note shows the company, role, dates and links back", async ({ page }) => {
     await page.goto(NOTE);
     await expect(page.locator("h1")).toHaveText("LINE MAN Wongnai");

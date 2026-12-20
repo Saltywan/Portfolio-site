@@ -2,6 +2,7 @@
 // One page per published work note: /notes/<id>. Boards: Note-alpha and R42-Note.
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
+import DetailTags from "../../components/DetailTags.astro";
 import Reading from "../../layouts/Reading.astro";
 import { filterPublished, parseShowDraftsEnv } from "../../lib/publish";
 import { formatEntryDate, isValidYearMonth } from "../../lib/timeline";
@@ -14,7 +15,7 @@ export const getStaticPaths = (async () => {
 
 const { note } = Astro.props;
 const { Content } = await render(note);
-const { company, role, start, end, logo, summary } = note.data;
+const { company, role, start, end, logo, summary, tags } = note.data;
 if (!isValidYearMonth(start) || (end !== undefined && !isValidYearMonth(end))) {
   throw new Error(`notes/${note.id}: start and end must be YYYY-MM`);
 }
@@ -28,7 +29,7 @@ const art = {
 ---
 
 <Reading title={company} description={summary} sky="note" current="journal" art={art}>
-  <a class="back" href="/journal" data-collection-back>
+  <a class="back" href="/journal?scope=all" data-collection-back>
     ← Journal
   </a>
   <div class="nhead">
@@ -39,15 +40,16 @@ const art = {
       <h1>{company}</h1>
       <p class="nrole">{role}</p>
       <p class="nwhen">
-        {when} · Note · <a href="/journal">Journal</a>
+        {when} · Note · <a href="/journal?scope=all">Journal</a>
       </p>
+      <DetailTags page="journal" tags={tags} />
     </div>
   </div>
   <div class="prose nbody">
     <Content />
   </div>
   <div class="plinks">
-    <a href="/journal" data-collection-back>
+    <a href="/journal?scope=all" data-collection-back>
       ← Journal
     </a>
     <a href="/#work">Work on the front page</a>

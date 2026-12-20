@@ -1,6 +1,7 @@
 // Timeline filters and #<id> landing, in one module on purpose (docs/CODING.md §5):
 // a direct link to an entry must be checked before applying the filters in the URL.
 
+import { listParams, rememberFilters } from "./filter-memory";
 import { filterBar } from "./filter-bar";
 import { readTags, writeTags } from "../lib/filters";
 import {
@@ -39,11 +40,10 @@ const bar = filterBar({
   },
   scope(scope) {
     if ((scope === "highlights") === state.highlightsOnly) return;
-    if (scope === "highlights" && bar.sort.value === "featured") bar.sort.value = "newest";
     setState(toggleHighlightsFilter(state));
   },
-  sort(order) {
-    setState(order === "featured" ? { ...state, highlightsOnly: false } : state);
+  sort() {
+    setState(state);
   },
   removeMonth() {
     month = null;
@@ -55,10 +55,12 @@ const bar = filterBar({
   },
 });
 const { sort } = bar;
+const highlightsFirst = sort.querySelector<HTMLOptionElement>('option[value="featured"]');
+
 // The URL belongs to this history entry, so Back restores the reader's own view.
 function load(): void {
-  const params = new URLSearchParams(location.search);
-  if (params.get("view") === "review") return;
+  if (new URLSearchParams(location.search).get("view") === "review") return;
+  const params = listParams("timeline");
   const period = params.get("month");
   month = period && rows.some((row) => row.dataset["date"] === period) ? period : null;
   const tags = readTags(params, bar.allowed).filter(isTimelineTag);
@@ -69,8 +71,12 @@ function load(): void {
   };
   sort.value = params.get("sort") ?? "newest";
   if (!sort.value) sort.value = "newest";
-  if (sort.value === "featured") state = { ...state, highlightsOnly: false };
   apply(false);
+  if (
+    !location.hash &&
+    (params.has("scope") || params.has("tag") || params.has("month") || params.has("sort"))
+  )
+    save();
 }
 
 function save(): void {
@@ -83,7 +89,8 @@ function save(): void {
   if (month) params.set("month", month);
   else params.delete("month");
   if (location.hash && document.getElementById(location.hash.slice(1))?.closest("[hidden]")) url.hash = "";
-  history.replaceState(history.state, "", url);
+  rememberFilters("timeline", params);
+  if (url.href !== location.href) history.replaceState(history.state, "", url);
 }
 
 function reorder(next: string): void {
@@ -114,6 +121,9 @@ function inMonth(i: number): boolean {
   return !month || rows[i]?.dataset["date"] === month;
 }
 function apply(announce: boolean): void {
+  // Prioritising highlights only changes the order when the list includes other entries.
+  if (highlightsFirst) highlightsFirst.disabled = state.highlightsOnly;
+  if (state.highlightsOnly && sort.value === "featured") sort.value = "newest";
   reorder(sort.value);
   let shown = 0;
   let total = 0;

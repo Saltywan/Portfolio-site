@@ -93,13 +93,18 @@ test.describe("projects list", () => {
     await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
   });
 
-  test("a Backlog-only match and an empty Featured view can both be cleared", async ({ page }) => {
+  test("an empty Featured view can show the matching Backlog project without dropping its tag", async ({
+    page,
+  }) => {
     await page.goto("/projects?tag=Competition");
     await expect(page.locator("[data-project-backlog] article:visible")).toHaveCount(1);
     await expect(page.locator("[data-filter-empty]")).toBeHidden();
     await page.locator('[data-toolbar] [data-scope-choice="featured"]').click();
     await expect(page.locator("[data-filter-empty]")).toBeVisible();
-    await page.locator("[data-filter-empty] button").click();
+    await page.locator("[data-filter-empty]").getByRole("button", { name: "View 1 match" }).click();
+    await expect(page.locator("[data-project-backlog] article:visible")).toHaveCount(1);
+    await expect(page.locator("[data-remove=Competition]")).toBeVisible();
+    await page.locator("[data-picker-clear]").click();
     await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
   });
 
@@ -128,9 +133,45 @@ test.describe("projects list", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, 0);
   });
 
+  test("All projects on Home always opens the complete editorial list", async ({ page }) => {
+    await page.goto("/projects?scope=featured&tag=AI&sort=oldest");
+    await page.goto("/");
+    await page.getByRole("link", { name: "All projects", exact: true }).click();
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await expect(page.locator("[data-sort]")).toHaveValue("featured");
+    await expect(page.locator("[data-selected]")).toBeHidden();
+  });
+
+  test("a project reached independently links to all projects and its own tags", async ({ page }) => {
+    await page.goto("/projects?tag=Hackathon");
+    await page.goto("/projects/jpext");
+    await expect(page.locator(".back")).toHaveText("← All projects");
+    await page.locator(".back").click();
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await page.goto("/projects/jpext");
+    await page.locator(".pmeta").getByRole("link", { name: "Vibe" }).click();
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(2);
+    await expect(page.locator("[data-remove=Vibe]")).toBeVisible();
+  });
+
+  test("opening a search result from a filtered page is independent of that list", async ({ page }) => {
+    await page.goto("/projects?tag=Hackathon");
+    await page.locator("header [data-search-open]").click();
+    await page.locator("#srq").fill("jpext");
+    await page.locator('[data-search] a[href="/projects/jpext"]').click();
+    await expect(page.locator(".back")).toHaveText("← All projects");
+    await page.locator(".back").click();
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+  });
+
   test("filter survives a detail visit and stays in this tab", async ({ page }) => {
     await page.goto("/projects?tag=Hackathon&sort=oldest");
     await page.locator("article:visible .plink").click();
+    await expect(page.locator("[data-collection-back]")).toHaveText([
+      "← Projects · Hackathon",
+      "← Projects · Hackathon",
+    ]);
+    await expect(page.locator(".back")).toHaveAttribute("href", /projects[?]tag=Hackathon&sort=oldest$/);
     await page.locator(".back").click();
     await expect(page).toHaveURL(/projects[?]tag=Hackathon&sort=oldest$/);
     await page.goto("/timeline");

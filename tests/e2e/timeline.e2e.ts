@@ -83,8 +83,9 @@ test("Year in review is shareable, months first, and links to the full entry", a
   await expect(year.locator("li:visible")).toHaveCount(6);
   await year.locator("[data-month-reset]:visible").click();
   await expect(year.locator("li:visible")).toHaveCount(13);
-  await page.locator('[data-view="list"]').click();
+  await year.getByRole("link", { name: /Browse all 13 entries in 2024/ }).click();
   await expect(page.locator("#y2024 h2")).toBeInViewport();
+  await expect(page.locator("#y2024 .trow:visible")).toHaveCount(13);
   await expect(page.locator("[data-chronology]")).toBeVisible();
   await page.goBack();
   await expect(year).toBeVisible();
@@ -223,6 +224,67 @@ test("Home month shortcut shows every item in that month", async ({ page }) => {
   await page.locator('[data-month="2024-08"] span').first().click();
   await page.locator("[data-pk-month]:visible").click();
   await expect(page.locator(".trow:visible")).toHaveCount(6);
-  await page.locator("[data-remove-month]").click();
+  await expect(page.locator("[data-selected-count]")).toHaveText("1");
+  await page.locator("[data-filters-toggle]").click();
+  await expect(page.locator("[data-picker-count]")).toHaveText("Aug 2024 · 6 entries");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Remove Aug 2024" }).click();
   await expect(page.locator(".trow:visible")).toHaveCount(45);
+});
+
+test("the Timeline tab keeps the default Highlights view when the review year changes", async ({ page }) => {
+  await page.goto("/timeline");
+  await page.locator('[data-view="review"]').click();
+  await page.locator('[data-review-link="2024"]').click();
+  await page.locator('[data-view="list"]').click();
+  await expect(page).toHaveURL(/\/timeline$/);
+  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await expect(page.locator("[data-toolbar] [data-scope-choice=highlights]")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("a filtered Timeline survives the review tab, review year changes, and a fresh visit", async ({
+  page,
+}) => {
+  await page.goto("/timeline?scope=all&tag=Work&tag=AI&sort=oldest");
+  await page.locator('[data-view="review"]').click();
+  await page.locator('[data-review-link="2024"]').click();
+  await page.locator('[data-review-month="2024-10"]').click();
+  await page.reload();
+  await page.locator('[data-view="list"]').click();
+  await expect(page.locator(".trow:visible")).toHaveCount(3);
+  await expect(page.locator("[data-sort]")).toHaveValue("oldest");
+  await expect(page.locator("[data-remove]:visible")).toHaveCount(2);
+  await page.goto("/projects");
+  await page.goto("/timeline");
+  await expect(page.locator(".trow:visible")).toHaveCount(3);
+  await expect(page.locator("[data-sort]")).toHaveValue("oldest");
+  await page.goto("/timeline?scope=all");
+  await expect(page.locator(".trow:visible")).toHaveCount(45);
+});
+
+test("sort never broadens Highlights, even from a shared URL", async ({ page }) => {
+  await page.goto("/timeline?scope=highlights&sort=featured");
+  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await expect(page.locator("[data-sort]")).toHaveValue("newest");
+  await expect(page.locator("[data-sort] option[value=featured]")).toBeDisabled();
+  await page.locator("[data-sort]").selectOption("oldest");
+  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await page.locator("[data-toolbar] [data-scope-choice=all]").click();
+  await page.locator("[data-sort]").selectOption("featured");
+  await expect(page.locator(".trow:visible")).toHaveCount(45);
+});
+
+test("empty highlights offer the matching entries right in the picker", async ({ page }) => {
+  await page.goto("/timeline");
+  await page.locator("[data-filters-toggle]").click();
+  await page.locator("[data-option=Cybersecurity]").click();
+  await expect(page.locator("[data-picker-count]")).toHaveText("No highlights");
+  await page.locator("[data-tag-panel]").getByRole("button", { name: "View all 7" }).click();
+  await expect(page.locator("[data-filters-toggle]")).toBeFocused();
+  await expect(page.locator("[data-tag-panel]")).toBeHidden();
+  await expect(page.locator("[data-remove=Cybersecurity]")).toBeVisible();
+  await expect(page.locator(".trow:visible")).toHaveCount(7);
 });

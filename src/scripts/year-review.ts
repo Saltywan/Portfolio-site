@@ -20,7 +20,9 @@ function update(): void {
     const active = view.dataset["view"] === (reviewing ? "review" : "list");
     view.setAttribute("aria-current", active ? "page" : "false");
     if (view.dataset["view"] === "list")
-      view.href = reviewing ? `/timeline#y${year.dataset["reviewYear"]}` : "/timeline";
+      view.href = reviewing
+        ? (history.state?.timelineReturn ?? `/timeline#y${year.dataset["reviewYear"]}`)
+        : "/timeline";
   }
   for (const section of years) section.hidden = section !== year;
   for (const link of links) {
@@ -64,7 +66,9 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>(
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     if (link.getAttribute("aria-current") === "page") return;
-    history.pushState(null, "", link.href);
+    // Keep the list context private to this history entry, even across review years and reloads.
+    const timelineReturn = review?.hidden ? location.href : history.state?.timelineReturn;
+    history.pushState({ timelineReturn }, "", link.href);
     update();
     if (link.hasAttribute("data-open-review")) {
       document.querySelector<HTMLElement>('[data-view="review"]')?.focus({ preventScroll: true });

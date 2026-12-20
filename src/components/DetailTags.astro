@@ -1,0 +1,40 @@
+---
+interface Props {
+  page: "projects" | "journal";
+  tags: readonly string[];
+}
+const { page, tags } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <span class="detail-tags">
+    {tags.map((tag) => (
+      <a href={`/${page}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+    ))}
+  </span>
+)}
+<style>
+  .detail-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+  a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+  @media (max-width: 759px) {
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>
