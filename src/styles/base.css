@@ -327,7 +327,7 @@ html:not(.js) .needs-js {
   }
 }
 .hdr {
-  padding-bottom: clamp(36px, 5vw, 64px);
+  padding-bottom: clamp(20px, 2.5vw, 32px);
 }
 /* Reading pages (posts, notes, project pages) have no title in the band. */
 body:has(main.reading) .hdr {
@@ -1133,7 +1133,7 @@ body:has(main.reading) .hdr {
 }
 
 main.wrap {
-  padding-top: 32px;
+  padding-top: 16px;
   padding-bottom: 72px;
 }
 

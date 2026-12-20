@@ -156,6 +156,8 @@ const art = {
                           <a
                             class:list={["destination", { primary: i === 0 }]}
                             href={href}
+                            target={isExternalHref(href) ? "_blank" : undefined}
+                            rel={isExternalHref(href) ? "noopener noreferrer" : undefined}
                             aria-label={`${label} for ${entry.title}`}
                           >
                             {label}

@@ -51,7 +51,7 @@ const patched = formatEntryDate(site.lastPatched as YearMonth);
       <ul aria-label="Elsewhere">
         {site.elsewhere.map((link) => (
           <li>
-            <a href={link.href} rel="me">
+            <a href={link.href} target="_blank" rel="me noopener noreferrer">
               {link.label}
               <span class="away" aria-hidden="true">
                 ↗

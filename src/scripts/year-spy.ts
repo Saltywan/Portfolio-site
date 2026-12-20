@@ -47,7 +47,8 @@ function update(): void {
 
   if (rail) {
     const headerGone = header ? header.getBoundingClientRect().bottom < 0 : true;
-    const footerIn = footer ? footer.getBoundingClientRect().top < window.innerHeight * 0.6 : false;
+    const railBottom = window.innerHeight / 2 + rail.offsetHeight / 2;
+    const footerIn = footer ? footer.getBoundingClientRect().top < railBottom + 16 : false;
     rail.classList.toggle("rail-off", !headerGone || footerIn || list.length === 0);
   }
 }

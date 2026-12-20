@@ -2,8 +2,10 @@
    Ported from the Post, Note and Project boards. */
 
 .back {
-  display: inline-block;
-  padding: 12px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
   font-size: 16px;
 }
 .phead h1 {
@@ -198,6 +200,12 @@
 .codebox .copy:hover {
   color: var(--text);
 }
+@media (max-width: 759px) {
+  .codebox .copy {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
 @media (max-width: 640px) {
   .codebox .copy {
     right: 0;
@@ -289,7 +297,9 @@
   font-size: 22px;
 }
 .jback a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 8px 0;
   font-size: 18px;
   font-weight: 600;

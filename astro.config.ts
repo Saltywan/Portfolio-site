@@ -17,7 +17,7 @@ export default defineConfig({
       name: "Fraunces",
       cssVariable: "--font-display",
       weights: [500],
-      styles: ["normal"],
+      styles: ["normal", "italic"],
       subsets: ["latin"],
       fallbacks: ["Georgia", "serif"],
     },

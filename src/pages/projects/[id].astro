@@ -75,7 +75,11 @@ const posts = filterPublished(await getCollection("posts"), { showDrafts })
   {links.length > 0 && (
     <div class="plinks">
       {links.map((link) => (
-        <a href={link.href}>
+        <a
+          href={link.href}
+          target={isExternalHref(link.href) ? "_blank" : undefined}
+          rel={isExternalHref(link.href) ? "noopener noreferrer" : undefined}
+        >
           {link.label}
           {isExternalHref(link.href) && (
             <span class="go" aria-hidden="true">

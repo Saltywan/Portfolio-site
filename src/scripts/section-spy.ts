@@ -30,8 +30,10 @@ function update(): void {
   if (now && label) now.textContent = label.textContent;
 
   const pastHeader = header ? header.getBoundingClientRect().bottom < 0 : true;
-  const footerIn = footer ? footer.getBoundingClientRect().top < window.innerHeight * 0.6 : false;
-  const off = !pastHeader || footerIn;
+  const railBottom = rail ? window.innerHeight / 2 + rail.offsetHeight / 2 : window.innerHeight * 0.6;
+  const footerIn = footer ? footer.getBoundingClientRect().top < railBottom + 16 : false;
+  const focused = Boolean(rail?.contains(document.activeElement) || bar?.contains(document.activeElement));
+  const off = !focused && (!pastHeader || footerIn);
   rail?.classList.toggle("rail-off", off);
   bar?.classList.toggle("rail-off", off);
   if (off) setOpen(false);

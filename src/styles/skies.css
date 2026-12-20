@@ -293,6 +293,21 @@
   --rule: #ffffff33;
 }
 /* About and Journal: night and overcast skies, with their own footers in light mode */
+.s-journal {
+  --sky-g: url("/sky/clouds-storm.webp");
+  --sky-c: url("/sky/day-clouds-storm.webp");
+  --ar: 2.58;
+  --secs: 300s;
+}
+.t-light .s-journal .hdr .ssky {
+  filter: brightness(0.62);
+}
+.t-light :is(.s-journal, .s-about) .hdr .nav a[aria-current="page"] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 .t-light .s-about .band,
 .t-light .s-journal .band {
   --ptint: var(--far);
@@ -300,7 +315,7 @@
 /* Keep the night and storm skies dark behind the white headings. The fade
    starts just above the bottom of the title, reaching the body's first colour. */
 :is(.s-about, .s-journal) .hdr {
-  --blend: clamp(62px, 7vw, 96px);
+  --blend: clamp(40px, 4vw, 56px);
   padding-bottom: var(--blend);
 }
 :is(.s-about, .s-journal) .hdr .hfade {

@@ -53,7 +53,9 @@ const art = {
           {site.elsewhere.map((link, i) => (
             <>
               {i > 0 && " · "}
-              <a href={link.href}>{link.label}</a>
+              <a href={link.href} target="_blank" rel="me noopener noreferrer">
+                {link.label}
+              </a>
             </>
           ))}
         </dd>

@@ -108,7 +108,7 @@ const TILTS = ["-3deg", "2.5deg", "-1.5deg"];
       <p class="tagline">{site.tagline}</p>
       <div class="links">
         {site.elsewhere.map((link) => (
-          <a href={link.href} rel="me">
+          <a href={link.href} target="_blank" rel="me noopener noreferrer">
             {link.label}
           </a>
         ))}
@@ -117,7 +117,7 @@ const TILTS = ["-3deg", "2.5deg", "-1.5deg"];
     <div class="prints">
       {site.heroPhotos.slice(0, 3).map((photo, i) => (
         <div class={`pslot p${i + 1}`}>
-          <PhotoPrint caption={photo.caption} tilt={TILTS[i] ?? "0deg"} />
+          <PhotoPrint caption={photo.caption} tilt={TILTS[i] ?? "0deg"} photo={photo.photo} alt={photo.alt} />
         </div>
       ))}
     </div>

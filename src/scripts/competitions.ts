@@ -16,9 +16,16 @@ if (section) {
   function updateArrows(): void {
     if (!fan || !previous || !next) return;
     const limit = fan.scrollWidth - fan.clientWidth;
-    previous.disabled = fan.scrollLeft <= 1;
-    next.disabled = fan.scrollLeft >= limit - 1;
-    fan.toggleAttribute("data-end", next.disabled);
+    const prevDisabled = fan.scrollLeft <= 1;
+    const nextDisabled = fan.scrollLeft >= limit - 1;
+    if (document.activeElement === previous && prevDisabled && !nextDisabled) {
+      next.focus({ preventScroll: true });
+    } else if (document.activeElement === next && nextDisabled && !prevDisabled) {
+      previous.focus({ preventScroll: true });
+    }
+    previous.disabled = prevDisabled;
+    next.disabled = nextDisabled;
+    fan.toggleAttribute("data-end", nextDisabled);
     if (previous.parentElement) previous.parentElement.hidden = limit <= 1;
   }
   fan?.addEventListener("scroll", updateArrows, { passive: true });
