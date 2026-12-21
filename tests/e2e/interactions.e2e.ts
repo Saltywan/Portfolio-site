@@ -239,3 +239,36 @@ test("a click outside the open desktop filter panel only closes it", async ({ pa
   await link.click();
   await expect(page).toHaveURL(/\/notes\//);
 });
+
+test("the intro line rotates, waits on hover and stops on click", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  const line = page.locator("[data-intro]");
+  const seen = new Set<string>();
+  const total = await line.evaluate((el) => (JSON.parse(el.dataset["intro"] ?? "[]") as string[]).length);
+  for (let i = 0; i < total; i++) {
+    seen.add(await line.innerText());
+    await page.clock.runFor(6500);
+  }
+  expect(seen.size).toBe(total);
+
+  await line.hover();
+  const held = await line.innerText();
+  await page.clock.runFor(20_000);
+  await expect(line).toHaveText(held);
+
+  await line.click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(20_000);
+  await expect(line).toHaveText(held);
+});
+
+test("the intro line stays put under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/");
+  const line = page.locator("[data-intro]");
+  const first = await line.innerText();
+  await page.clock.runFor(30_000);
+  await expect(line).toHaveText(first);
+});

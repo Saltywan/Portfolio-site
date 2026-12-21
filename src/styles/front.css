@@ -198,6 +198,16 @@
   min-height: 2.8em;
   font-size: clamp(20px, 2.1vw, 25px);
   line-height: 1.35;
+  transition: opacity 0.4s ease;
+}
+.intro-line.fading {
+  opacity: 0;
+}
+@media (max-width: 359px) {
+  .intro-line {
+    /* The longest line takes three rows here; keep the page still as lines rotate. */
+    min-height: 4.05em;
+  }
 }
 .tagline {
   margin: 0;

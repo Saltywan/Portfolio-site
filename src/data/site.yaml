@@ -31,13 +31,15 @@
     - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
     - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit" }
 
-  # Front hero. One intro line is picked at random on each visit.
+  # Front hero. The intro lines rotate in a random order. Keep each under about 70
+  # characters so it fits the two lines reserved for it on phones.
   tagline: Computer Engineering at KMUTT, Bangkok.
   intros:
     - AI / ML engineer who can do a little data science and cybersecurity.
     - Cybersecurity guy who can do a bit of AI and ML.
     - I work on AI and ML, mostly Thai language and speech.
     - AI engineer. Sometimes a cybersecurity guy.
+    - Am I a SWE?
   # Captions of the three photo prints in the hero (photos go through bun run photo:prep).
   heroPhotos:
     - { caption: "[Mountains or a trip]" }
