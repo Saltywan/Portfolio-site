@@ -36,6 +36,8 @@ const timeline = defineCollection({
         alt: z.string().optional(),
       })
       .optional(),
+    /** Other pages about the entry, shown as buttons on its Timeline row. */
+    links: z.array(link).optional(),
     draft: z.boolean().optional(),
   }),
 });

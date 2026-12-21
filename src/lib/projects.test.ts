@@ -114,4 +114,13 @@ describe("Timeline destinations", () => {
       ]);
     }
   });
+  test("an entry's own links work alone, come after the project, and never repeat", () => {
+    const article = { label: "Article", href: "https://example.com/news" };
+    expect(entryDestinations(undefined, undefined, undefined, [article])).toEqual([article]);
+    const url = "https://github.com/example/project";
+    const repo = { label: "Repo", href: url };
+    expect(
+      entryDestinations({ id: "example", data: { url, links: [] } }, undefined, undefined, [article, repo]),
+    ).toEqual([{ label: "Project", href: "/projects/example" }, repo, article]);
+  });
 });

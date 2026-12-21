@@ -194,6 +194,9 @@ test("direct entries show available resources without disclosures", async ({ pag
   await expect(row).toBeInViewport();
   await expect(page.locator(".trow details")).toHaveCount(0);
   await expect(page.locator('[id="2024-stdio-ctf"] a')).toHaveCount(0);
+  const article = page.locator('[id="2026-aihack-thailand"]').getByRole("link", { name: /^Article/ });
+  await expect(article).toHaveAttribute("href", /^https:\/\/conomi\.co\//);
+  await expect(article).toHaveAttribute("target", "_blank");
   await expect(page.locator('[id$="-binoculars"] a[href="/projects/thai-binoculars"]')).toHaveCount(3);
   await expect(
     page.locator('[id$="-binoculars"] a[href="https://github.com/Saltywan/Binoculars"]'),

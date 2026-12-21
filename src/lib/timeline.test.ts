@@ -518,3 +518,29 @@ describe("entryMark", () => {
     expect(missing.map((e) => e.id)).toEqual([]);
   });
 });
+
+describe("entry links", () => {
+  const entry = { id: "2026-x", date: "2026-12", title: "X", tags: ["AI"], star: false };
+
+  test("keeps labelled web addresses and site paths", () => {
+    const links = [
+      { label: "Article", href: "https://example.com/news" },
+      { label: "Post", href: "/posts/x" },
+    ];
+    expect(validateTimelineEntries([{ ...entry, links }])[0]?.links).toEqual(links);
+    expect(validateTimelineEntries([entry])[0]).not.toHaveProperty("links");
+  });
+
+  test("fails the build on an unlabelled or unusable link", () => {
+    const bad = [
+      { label: " ", href: "https://example.com" },
+      { label: "Article", href: "example.com" },
+      { label: "Article", href: "//example.com" },
+      { label: "Article", href: "javascript:alert(1)" },
+      "https://example.com",
+    ];
+    for (const link of bad)
+      expect(() => validateTimelineEntries([{ ...entry, links: [link] }])).toThrow(/link/);
+    expect(() => validateTimelineEntries([{ ...entry, links: "https://example.com" }])).toThrow(/links/);
+  });
+});

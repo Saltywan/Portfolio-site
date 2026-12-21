@@ -66,6 +66,12 @@ export interface CompetitionMeta {
   readonly alt?: string;
 }
 
+/** A page about the entry that isn't a project, note or paper, such as a news article. */
+export interface EntryLink {
+  readonly label: string;
+  readonly href: string;
+}
+
 export interface TimelineEntry {
   readonly id: string;
   readonly date: YearMonth;
@@ -79,6 +85,7 @@ export interface TimelineEntry {
   readonly host?: string;
   readonly competition?: CompetitionMeta;
   readonly research?: ResearchMeta;
+  readonly links?: readonly EntryLink[];
   readonly draft?: boolean;
 }
 
@@ -469,6 +476,22 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
       }
     }
 
+    const links: EntryLink[] = [];
+    if (item.links !== undefined) {
+      if (!Array.isArray(item.links)) {
+        issues.push(`${label}: "links" must be a list of { label, href }.`);
+      } else {
+        for (const link of item.links as unknown[]) {
+          const text = isPlainRecord(link) && typeof link.label === "string" ? link.label.trim() : "";
+          const href = isPlainRecord(link) && typeof link.href === "string" ? link.href.trim() : "";
+          if (text === "") issues.push(`${label}: every link needs a non-empty "label".`);
+          else if (!/^(https?:\/\/|\/(?!\/))\S+$/.test(href))
+            issues.push(`${label}: link "${text}" needs an http(s) address or a path starting with "/".`);
+          else links.push({ label: text, href });
+        }
+      }
+    }
+
     let short: string | undefined;
     if (item.short !== undefined) {
       if (typeof item.short !== "string" || item.short.trim() === "") {
@@ -491,6 +514,7 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
         ...(host !== undefined ? { host } : {}),
         ...(competition !== undefined ? { competition } : {}),
         ...(research !== undefined ? { research } : {}),
+        ...(links.length > 0 ? { links } : {}),
         ...(draft !== undefined ? { draft } : {}),
       });
     }

@@ -113,7 +113,7 @@ const art = {
           );
           const paper = entry.research;
           const host = entry.host === "[host?]" ? undefined : entry.host;
-          const links = entryDestinations(project, note?.id, paper?.url);
+          const links = entryDestinations(project, note?.id, paper?.url, entry.links);
           return (
             <>
               {divider?.beforeEntryId === entry.id && (

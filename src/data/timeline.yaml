@@ -4,6 +4,7 @@
 # - Start and end months are quoted "YYYY-MM" strings.
 # - Tag competitions with Competition. Select Home picks in site.yaml.
 # - star marks a highlight independently of the Home selection.
+# - links adds buttons to a row (an article, a results page). Projects, notes and papers link themselves.
 # - Placings live in their own field; titles can be edited without breaking links.
 
 # 2026
@@ -17,6 +18,8 @@
   host: AIFUL
   competition:
     name: Aihack Thailand 2026
+  links:
+    - { label: Article, href: "https://conomi.co/japanandthailand/aihack-thailand-2026/" }
 
 - id: 2026-codex-hackathon
   date: "2026-11"

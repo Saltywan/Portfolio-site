@@ -43,11 +43,15 @@ export function projectExternalLinks(project: {
   return links;
 }
 
-/** The first destination gets the row hit area. The rest keep their own links. */
+/**
+ * Everything a Timeline row links to. The first destination gets the row hit area, so the
+ * site's own pages come first and the entry's own `links` (an article, say) come last.
+ */
 export function entryDestinations(
   project: { id: string; data: { url?: string | undefined; links: readonly Destination[] } } | undefined,
   noteId: string | undefined,
   paperUrl: string | undefined,
+  entryLinks: readonly Destination[] = [],
 ): Destination[] {
   const links: Destination[] = [];
   if (project) links.push({ label: "Project", href: projectHref(project) });
@@ -62,6 +66,9 @@ export function entryDestinations(
     for (const link of projectExternalLinks(project)) {
       if (!links.some((l) => l.href === link.href)) links.push(link);
     }
+  }
+  for (const link of entryLinks) {
+    if (!links.some((l) => l.href === link.href)) links.push(link);
   }
   return links;
 }
