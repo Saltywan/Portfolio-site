@@ -13,6 +13,7 @@ import MonthPanel from "../components/MonthPanel.astro";
 import SectionRail from "../components/SectionRail.astro";
 import Page from "../layouts/Page.astro";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+import { workRowId } from "../lib/return-link";
 import {
   chartMonths,
   deriveCompetitions,
@@ -169,7 +170,7 @@ const sections = [
         <h2>Work</h2>
       </div>
       {work.map(({ note: n, entry }) => (
-        <details class="experience" name="experience">
+        <details class="experience" name="experience" id={workRowId(n.id)}>
           <summary class="job">
             <span class="when2">
               {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
@@ -369,5 +370,6 @@ const sections = [
   import "../scripts/plant";
   import "../scripts/month-panel";
   import "../scripts/section-spy";
+  import "../scripts/work-rows";
   import "../scripts/competitions";
 </script>

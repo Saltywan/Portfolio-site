@@ -970,6 +970,7 @@
   font-size: 16px;
 }
 .sec .job,
+.sec .experience,
 .sec summary.job {
   scroll-margin-top: 72px;
 }
@@ -978,6 +979,7 @@
 }
 @media (max-width: 1359px) {
   .sec .job,
+  .sec .experience,
   .sec summary.job {
     scroll-margin-top: 116px;
   }

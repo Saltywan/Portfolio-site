@@ -212,6 +212,55 @@ test.describe("projects list", () => {
     await expect(page.locator("#projects h2")).toBeInViewport();
   });
 
+  test("a work note returns to its open row on Home, and to the Journal from there", async ({ page }) => {
+    await page.goto("/");
+    const row = page.locator("#work details").nth(1);
+    await row.locator("summary").click();
+    await row.getByRole("link", { name: /Read work note/ }).click();
+    await expect(page.locator("[data-collection-back]")).toHaveText(["← Home", "← Home"]);
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/\/#work-/);
+    await expect(row).toHaveAttribute("open", "");
+    await expect(row.locator("summary")).toBeInViewport();
+    // Clear of the sticky bars at the top.
+    await expect.poll(async () => (await row.locator("summary").boundingBox())?.y ?? 0).toBeGreaterThan(56);
+
+    await row.getByRole("link", { name: /Read work note/ }).click();
+    await expect(page.locator(".back")).toHaveText("← Home");
+    await page.goBack();
+    await expect(row).toHaveAttribute("open", "");
+
+    await page.goto("/journal");
+    await page.locator("main a[href^='/notes/']").first().click();
+    await expect(page.locator(".back")).toHaveText(/^← Journal/);
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/\/journal/);
+  });
+
+  test("a work note opened in a new tab from Home still goes back Home", async ({ page, context }) => {
+    await page.goto("/");
+    const row = page.locator("#work details").first();
+    await row.locator("summary").click();
+    const opened = context.waitForEvent("page");
+    await row.getByRole("link", { name: /Read work note/ }).click({ modifiers: ["ControlOrMeta"] });
+    const tab = await opened;
+    await expect(tab.locator(".back")).toHaveText("← Home");
+    await tab.locator(".back").click();
+    await expect(tab.locator("#work details").first()).toHaveAttribute("open", "");
+  });
+
+  test("a project and its post don't loop: Back ends where the reader started", async ({ page }) => {
+    await page.goto("/projects");
+    await page.locator("main a[href='/projects/ais-jump-2026']").first().click();
+    await page.locator(".jback a").first().click();
+    await expect(page.locator(".back")).toHaveText("← Back");
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/projects\/ais-jump-2026$/);
+    await expect(page.locator(".back")).toHaveText("← All projects");
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/\/projects(\?|$)/);
+  });
+
   test("filter survives a detail visit and stays in this tab", async ({ page }) => {
     await page.goto("/projects?tag=Hackathon&sort=oldest");
     await page.locator("article:visible .plink").first().click();
