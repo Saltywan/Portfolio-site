@@ -33,6 +33,7 @@
 - id: 2026-thai-llm-guardrails
   date: "2026-10"
   title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
+  detail: Compares six ways of adding safety models to a Thai LLM. Adding more didn't always help.
   short: Guardrails paper accepted at iSAI‑NLP
   tags: [Research, AI]
   star: true
@@ -126,6 +127,7 @@
 - id: 2025-cyber-top-talent
   date: "2025-08"
   title: Cyber Top Talent 2025
+  detail: 496 teams in the university division.
   placing: "team 8th, me 5th"
   tags: [Cybersecurity, Competition]
   host: NCSA
@@ -188,6 +190,7 @@
 - id: 2024-stdio-ctf
   date: "2024-10"
   title: STDiO CTF 2024, qualifier round
+  detail: A CTF for university students.
   placing: Top 20
   tags: [Cybersecurity, Competition]
   host: 2600 Thailand
@@ -195,6 +198,7 @@
 - id: 2024-cyber-top-talent
   date: "2024-09"
   title: Cyber Top Talent 2024
+  detail: 340 teams in the university division.
   placing: "team 12th, me 45th"
   tags: [Cybersecurity, Competition]
   host: NCSA
@@ -280,6 +284,7 @@
 - id: 2023-cyber-top-talent
   date: "2023-09"
   title: Cyber Top Talent 2023
+  detail: 354 teams in the university division.
   placing: "team 24th, me 13th"
   tags: [Cybersecurity, Competition]
   host: NCSA
@@ -287,6 +292,7 @@
 - id: 2023-superai-season-3
   date: "2023-08"
   title: SuperAI Engineer Season 3
+  detail: An AI training program with a lot of online hackathons.
   placing: Bronze
   tags: [Program, AI, Competition]
   star: true
@@ -303,15 +309,16 @@
 - id: 2023-ai-text-detection
   date: "2023-07"
   title: Detection of AI-generated Texts Hackathon
+  detail: Given two summaries, tell which one a person wrote and which one AI wrote.
   placing: 1st
   tags: [AI, Hackathon, Before uni, Competition]
   star: true
-  host: "[host?]"
+  host: SuperAI
 
 - id: 2023-thai-name-matching
   date: "2023-06"
   title: Thai Name Matching Hackathon
-  detail: mT5 and PyThaiNLP, with rules to clean up the output.
+  detail: PyThaiNLP and mT5, with rules to clean up the output.
   placing: 1st
   tags: [AI, Hackathon, Before uni, Competition]
   star: true
@@ -339,20 +346,23 @@
 - id: 2022-ict-challenge
   date: "2022-11"
   title: ICT Challenge 2022, out of 90+ teams
+  detail: A quiz on computing and IT for high school teams.
   placing: Winner
-  tags: [Hackathon, Before uni, Competition]
+  tags: [Before uni, Competition]
   star: true
   host: SIT KMUTT
 
 - id: 2022-ku01
   date: "2022-11"
   title: KU01 competitive programming, reached the onsite round
+  detail: Two-hour online rounds with three problems each.
   tags: [Before uni, Competition]
-  host: "[host?]"
+  host: Kasetsart University
 
 - id: 2022-caicamp-gen-5
   date: "2022-10"
   title: CAICAMP Gen 5
+  detail: An AI camp with online classes and a group project to pitch.
   tags: [Program, AI, Before uni]
   host: CP ALL
 
@@ -366,12 +376,14 @@
 - id: 2022-pentest-course
   date: "2022-09"
   title: Penetration testing course
+  detail: A weekend online course with a test at the end.
   tags: [Cybersecurity, Program, Before uni]
   host: ICT Mahidol
 
 - id: 2022-discovery-piscine
   date: "2022-07"
   title: Discovery Piscine
+  detail: A coding program for high school students.
   tags: [Program, Before uni]
   host: 42 Bangkok
 
@@ -384,5 +396,6 @@
 - id: 2022-tobeit-66
   date: "2022-06"
   title: ToBeIT'66
+  detail: Two weekends on computational thinking and building IT projects.
   tags: [Program, Before uni]
   host: KMITL IT
