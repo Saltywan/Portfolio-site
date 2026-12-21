@@ -207,18 +207,17 @@ test("direct entries show available resources without disclosures", async ({ pag
 
 test("an entry with its own page opens it, and the back link returns to the row", async ({ page }) => {
   await page.goto("/timeline?scope=all&tag=Competition");
-  const row = page.locator('[id="2026-aihack-thailand"]');
+  const row = page.locator('[id="2025-cpe342-kaggle-player-intel"]');
   await row.getByRole("link", { name: /^Details/ }).click();
-  await expect(page).toHaveURL(/timeline\/2026-aihack-thailand$/);
-  await expect(page.locator("h1")).toHaveText("Aihack Thailand 2026 (Jumbo37)");
-  await expect(page.locator(".pmeta")).toContainText("1st");
-  await expect(page.getByRole("link", { name: "Article" })).toHaveAttribute(
-    "href",
-    /^https:\/\/conomi\.co\//,
+  await expect(page).toHaveURL(/timeline\/2025-cpe342-kaggle-player-intel$/);
+  await expect(page.locator("h1")).toHaveText(
+    "CPE342 Machine Learning class Kaggle, Player Intelligence System",
   );
+  await expect(page.locator(".pmeta")).toContainText("1st");
+  await expect(page.getByRole("link", { name: "Repo" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
   await expect(page.locator(".back")).toHaveText("← Timeline");
   await page.locator(".back").click();
-  await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2026-aihack-thailand$/);
+  await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2025-cpe342-kaggle-player-intel$/);
   await expect(row).toBeInViewport();
 });
 

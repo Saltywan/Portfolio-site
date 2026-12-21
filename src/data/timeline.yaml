@@ -12,6 +12,7 @@
 - id: 2026-aihack-thailand
   date: "2026-12"
   title: Aihack Thailand 2026 (Jumbo37)
+  detail: Credit risk for a Japanese lender, with 106 teams.
   short: 1st place at Aihack Thailand 2026
   placing: 1st
   tags: [AI, Competition]
@@ -51,6 +52,7 @@
 - id: 2026-ai-benchmark-guardrail
   date: "2026-07"
   title: AI Thailand Benchmark 2026, LLM Trustworthiness Safety Guardrail
+  detail: Refusing harmful requests without refusing the normal ones. 86 teams signed up and 21 got in.
   short: 3rd place in LLM Trustworthiness Safety Guardrail, AI Thailand Benchmark 2026
   placing: 3rd
   tags: [AI, Competition]
@@ -71,6 +73,7 @@
   date: "2026-05"
   end: "2026-06"
   title: AI Benchmark 2026, Meeting Minutes Summarization
+  detail: Summarizing the minutes of parliamentary committee meetings around a given question.
   tags: [AI, Competition]
   host: NECTEC
 
@@ -87,6 +90,7 @@
 - id: 2026-ai-benchmark-lotusdis
   date: "2026-03"
   title: AI Benchmark 2026, LOTUSDIS Distant Meeting Transcription
+  detail: Transcribing real Thai meetings from microphones placed far from the speakers.
   tags: [AI, Competition]
   host: NECTEC
 
@@ -136,6 +140,7 @@
 - id: 2025-ai-benchmark-qa
   date: "2025-06"
   title: AI Benchmark 2025, QA task
+  detail: Answering questions from Thai documents, with both a quote and a written answer.
   placing: 3rd
   tags: [AI, Competition]
   host: NECTEC
@@ -241,6 +246,7 @@
 - id: 2024-open-parliament-hackathon
   date: "2024-08"
   title: Open Parliament Hackathon 2024
+  detail: Two days at parliament with its open data. I worked on document embeddings.
   tags: [Hackathon, Competition]
   host: Thai Parliament
 
