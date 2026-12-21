@@ -14,6 +14,13 @@ const {
   data: { image, imageAlt, name },
 } = project;
 const width = large ? 1320 : 800;
+// Video chaptering: one colour per chapter, in the transcript, the chapter list and the player bar.
+const CHAPTERS = [
+  { ink: "sun", y: 62, lines: [168, 142, 156], time: "0:00", title: 88, from: 72, to: 180 },
+  { ink: "spruce", y: 118, lines: [160, 168], time: "2:14", title: 62, from: 188, to: 296 },
+  { ink: "ridge", y: 158, lines: [150, 166, 120, 158], time: "5:40", title: 96, from: 304, to: 462 },
+  { ink: "gold", y: 230, lines: [164, 104], time: "9:03", title: 74, from: 470, to: 568 },
+] as const;
 ---
 
 {image ? (
@@ -219,6 +226,45 @@ const width = large ? 1320 : 800;
       ))}
       <path d="M107 205h167m112 0h88" stroke="var(--cover-sun)" stroke-width="5" />
     </g>
+  </svg>
+) : id === "video-chaptering" ? (
+  <svg viewBox="0 0 640 360" aria-hidden="true" class="chapters">
+    <path fill="var(--cover-lilac)" d="M0 0H640V360H0Z" />
+    <g transform="rotate(-4 178 158)">
+      <rect x="72" y="38" width="212" height="238" rx="8" fill="var(--cover-paper)" />
+      {CHAPTERS.map(({ ink, y, lines }) =>
+        lines.map((length, i) => (
+          <path
+            d={`M94 ${y + i * 16}h${length}`}
+            stroke={`var(--cover-${ink})`}
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+        )),
+      )}
+    </g>
+    <path
+      d="M306 158h34m-12-11 12 11-12 11"
+      fill="none"
+      stroke="var(--cover-ink)"
+      stroke-width="4"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    {CHAPTERS.map(({ ink, time, title }, i) => (
+      <g transform={`translate(366 ${44 + i * 59})`}>
+        <rect width="212" height="46" rx="8" fill="var(--cover-paper)" />
+        <path fill={`var(--cover-${ink})`} d="M8 0h10v46H8q-8 0-8-8V8q0-8 8-8Z" />
+        <text x="32" y="31" font-family="var(--display)" font-size="22" fill="var(--cover-ink)">
+          {time}
+        </text>
+        <path d={`M92 23h${title}`} stroke="var(--cover-ink)" stroke-width="7" stroke-linecap="round" />
+      </g>
+    ))}
+    {CHAPTERS.map(({ ink, from, to }) => (
+      <path d={`M${from} 318H${to}`} stroke={`var(--cover-${ink})`} stroke-width="9" />
+    ))}
+    <circle cx="262" cy="318" r="12" fill="var(--cover-ink)" />
   </svg>
 ) : (
   <span>{shotPlaceholder(name)}</span>

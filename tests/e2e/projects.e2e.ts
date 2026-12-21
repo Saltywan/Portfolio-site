@@ -53,7 +53,7 @@ test.describe("projects list", () => {
 
   test("illustrated covers use the full card link", async ({ page }) => {
     const covers = page.locator(".pcard .shot svg");
-    await expect(covers).toHaveCount(5);
+    await expect(covers).toHaveCount(6);
     const card = page.locator("[data-project-list] .pcard", { has: page.locator(".trajectory") });
     const box = await card.locator(".shot").boundingBox();
     expect(box && Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.01);
