@@ -3,6 +3,7 @@
 // Text comes from src/data/site.yaml (opening line, facts, contact) and src/data/about.yaml.
 import { getEntry } from "astro:content";
 import AboutSky from "../components/AboutSky.astro";
+import FactValue from "../components/FactValue.astro";
 import Page from "../layouts/Page.astro";
 
 const site = (await getEntry("site", "site"))?.data;
@@ -44,7 +45,9 @@ const art = {
       {site.about.facts.map((fact) => (
         <div>
           <dt>{fact.label}</dt>
-          <dd class:list={tbd(fact.value)}>{fact.value}</dd>
+          <dd>
+            <FactValue text={fact.value} />
+          </dd>
         </div>
       ))}
       <div>

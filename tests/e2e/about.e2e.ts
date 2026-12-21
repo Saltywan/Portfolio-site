@@ -23,7 +23,9 @@ test.describe("about", () => {
     await page.goto("/about");
     const main = page.locator("main");
     await expect(main.getByText("I go by Wan (ว่าน)")).toBeVisible();
-    await expect(main.locator("dt")).toHaveText(["Right now", "Into", "Contact"]);
+    await expect(main.locator("dt")).toHaveText(["Right now", "Into", "Languages", "Contact"]);
+    await expect(main.locator("dd").nth(2)).toContainText("Thai native");
+    await expect(main.locator("dd [lang=ja]")).toHaveText("こんにちは");
     for (const name of ["GitHub", "LinkedIn", "Kaggle"]) {
       await expect(main.getByRole("link", { name })).toHaveAttribute("href", /^https:\/\//);
     }

@@ -8,6 +8,7 @@ import EdgeArt from "../components/EdgeArt.astro";
 import EntryArt from "../components/EntryArt.astro";
 import EntryLogo from "../components/EntryLogo.astro";
 import EntryScenes from "../components/EntryScenes.astro";
+import FactValue from "../components/FactValue.astro";
 import FrontHero from "../components/FrontHero.astro";
 import MonthPanel from "../components/MonthPanel.astro";
 import SectionRail from "../components/SectionRail.astro";
@@ -129,10 +130,12 @@ const sections = [
         </p>
         <dl class="afacts">
           {site.about.facts.map((f) => (
-            <>
+            <div>
               <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
-            </>
+              <dd>
+                <FactValue text={f.value} />
+              </dd>
+            </div>
           ))}
         </dl>
       </div>
