@@ -10,8 +10,8 @@ const { page, groups } = Astro.props;
 const choices =
   page === "projects"
     ? [
-        { value: "featured", label: "Featured", star: true },
         { value: "all", label: "All projects" },
+        { value: "featured", label: "Featured", star: true },
       ]
     : page === "journal"
       ? [
