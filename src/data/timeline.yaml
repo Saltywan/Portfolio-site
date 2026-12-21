@@ -7,6 +7,24 @@
 # - Placings live in their own field; titles can be edited without breaking links.
 
 # 2026
+- id: 2026-aihack-thailand
+  date: "2026-12"
+  title: Aihack Thailand 2026 (Jumbo37)
+  short: 1st place at Aihack Thailand 2026
+  placing: 1st
+  tags: [AI, Competition]
+  star: true
+  host: AIFUL
+  competition:
+    name: Aihack Thailand 2026
+
+- id: 2026-codex-hackathon
+  date: "2026-11"
+  title: Sea x OpenAI Regional Codex Hackathon (Medication Reader)
+  short: Sea x OpenAI Regional Codex Hackathon
+  tags: [AI, Hackathon, Competition]
+  host: "Sea, OpenAI"
+
 - id: 2026-thai-llm-guardrails
   date: "2026-10"
   title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models

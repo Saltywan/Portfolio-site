@@ -5,19 +5,19 @@
   brand: Wan
   tabTitle: John Engineer
   description: Work and life of Thanapol Popit.
-  # Shown in the footer as "Last patched Nov 2026". Update it when the site changes.
-  lastPatched: "2026-11"
+  # Shown in the footer as "Last patched Dec 2026". Update it when the site changes.
+  lastPatched: "2026-12"
   email: "[public email]"
 
   # Selected competitions on Home, in display order. Use up to six Timeline IDs.
   # Remove a line to show fewer or use [] to hide the section.
   selectedCompetitions:
+    - 2026-aihack-thailand
     - 2023-superai-season-3
     - 2026-ai-benchmark-guardrail
     - 2025-new-gen-inventors-paimai
     - 2024-northern-thai-translation
     - 2024-ticta-binoculars
-    - 2023-thai-name-matching
 
   nav:
     - { key: timeline, label: Timeline, href: /timeline }
@@ -73,7 +73,9 @@
     CP ALL: CPA
     "[host?]": "?"
     "AI / Robotics for All, CMU": CMU
+    AIFUL: AIF
     AIS: AIS
+    "Sea, OpenAI": SEA
     SuperAI: SAI
     APICTA: APICTA
     ATCI: ATCI

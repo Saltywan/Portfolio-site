@@ -40,14 +40,21 @@ test.describe("projects list", () => {
 
   test("featured first, then the rest, and the Backlog", async ({ page }) => {
     const names = page.locator("[data-project-list] .plink");
-    await expect(names).toHaveText([/^jpext/, /^Peer/, /^arXiv cs\.AI map/, /^\[Project name\]/]);
+    await expect(names).toHaveText([
+      /^jpext/,
+      /^Peer/,
+      /^arXiv cs\.AI map/,
+      /^\[Project name\]/,
+      /^Medication Reader/,
+      /^Video chaptering/,
+    ]);
     await expect(page.locator("[data-project-backlog] .plink")).toHaveText([/^Thai Binoculars/]);
   });
 
   test("illustrated covers use the full card link", async ({ page }) => {
     const covers = page.locator(".pcard .shot svg");
     await expect(covers).toHaveCount(5);
-    const card = page.locator("[data-project-list] .pcard").last();
+    const card = page.locator("[data-project-list] .pcard", { has: page.locator(".trajectory") });
     const box = await card.locator(".shot").boundingBox();
     expect(box && Math.abs(box.width / box.height - 16 / 9)).toBeLessThan(0.01);
     await card.click();
@@ -90,7 +97,7 @@ test.describe("projects list", () => {
     await expect(page.locator("[data-filter-count]")).toHaveText("2 projects tagged Vibe");
     await expect(page.locator("[data-project-backlog]")).toBeHidden();
     await page.locator('[data-option="AI"]').click();
-    await expect(rows).toHaveCount(5);
+    await expect(rows).toHaveCount(7);
     await page.locator('[data-option="Hobby"]').click();
     await expect(page.locator("[data-picker-count]")).toHaveText("3 projects");
     await page.getByRole("button", { name: "Close filters" }).click();
@@ -99,7 +106,7 @@ test.describe("projects list", () => {
     await page.locator('[data-remove="Vibe"]').click();
     await expect(rows).toHaveCount(2);
     await page.locator("[data-picker-clear]").click();
-    await expect(rows).toHaveCount(5);
+    await expect(rows).toHaveCount(7);
     await expect(page.locator("[data-filters-toggle]")).toBeFocused();
     await expect(page).toHaveURL(/projects$/);
   });
@@ -110,7 +117,7 @@ test.describe("projects list", () => {
     await expect(page).toHaveURL(/projects[?]tag=Vibe$/);
     await expect(tag).toHaveAttribute("aria-pressed", "true");
     await tag.click();
-    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(7);
   });
 
   test("an empty Featured view can show the matching Backlog project without dropping its tag", async ({
@@ -125,7 +132,7 @@ test.describe("projects list", () => {
     await expect(page.locator("[data-project-backlog] article:visible")).toHaveCount(1);
     await expect(page.locator("[data-remove=Competition]")).toBeVisible();
     await page.locator("[data-picker-clear]").click();
-    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(7);
   });
 
   test("date order includes labeled Backlog cards and restores the curated grid", async ({ page }) => {
@@ -135,7 +142,7 @@ test.describe("projects list", () => {
     await expect(names.first()).toContainText("Thai Binoculars");
     await expect(page.locator("[data-date-label]").first()).toContainText("Apr 2024 · Backlog");
     await sort.selectOption("newest");
-    await expect(names.nth(2)).toContainText("[Project name]");
+    await expect(names.nth(4)).toContainText("[Project name]");
     await expect(names.last()).toContainText("Thai Binoculars");
     await sort.selectOption("featured");
     await expect(names.nth(2)).toContainText("arXiv");
@@ -157,7 +164,7 @@ test.describe("projects list", () => {
     await page.goto("/projects?scope=featured&tag=AI&sort=oldest");
     await page.goto("/");
     await page.getByRole("link", { name: "All projects", exact: true }).click();
-    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(7);
     await expect(page.locator("[data-sort]")).toHaveValue("featured");
     await expect(page.locator("[data-selected]")).toBeHidden();
   });
@@ -167,7 +174,7 @@ test.describe("projects list", () => {
     await page.goto("/projects/jpext");
     await expect(page.locator(".back")).toHaveText("← All projects");
     await page.locator(".back").click();
-    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(7);
     await page.goto("/projects/jpext");
     await page.locator(".pmeta").getByRole("link", { name: "Vibe" }).click();
     await expect(page.locator("[data-list-item]:visible")).toHaveCount(2);
@@ -181,12 +188,12 @@ test.describe("projects list", () => {
     await page.locator('[data-search] a[href="/projects/jpext"]').click();
     await expect(page.locator(".back")).toHaveText("← All projects");
     await page.locator(".back").click();
-    await expect(page.locator("[data-list-item]:visible")).toHaveCount(5);
+    await expect(page.locator("[data-list-item]:visible")).toHaveCount(7);
   });
 
   test("filter survives a detail visit and stays in this tab", async ({ page }) => {
     await page.goto("/projects?tag=Hackathon&sort=oldest");
-    await page.locator("article:visible .plink").click();
+    await page.locator("article:visible .plink").first().click();
     await expect(page.locator("[data-collection-back]")).toHaveText([
       "← Projects · Hackathon",
       "← Projects · Hackathon",
@@ -197,7 +204,7 @@ test.describe("projects list", () => {
     await page.goto("/timeline");
     await page.goto("/projects");
     await expect(page.locator('[data-option="Hackathon"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article[data-tags]:visible")).toHaveCount(1);
+    await expect(page.locator("article[data-tags]:visible")).toHaveCount(2);
   });
 });
 
@@ -206,7 +213,7 @@ test.describe("projects list without JavaScript", () => {
 
   test("every card shows and the filter is hidden", async ({ page }) => {
     await page.goto("/projects");
-    await expect(page.locator("article[data-tags]")).toHaveCount(5);
+    await expect(page.locator("article[data-tags]")).toHaveCount(7);
     await expect(page.locator("[data-filters]")).toBeHidden();
   });
 });

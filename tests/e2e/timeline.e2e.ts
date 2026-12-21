@@ -119,13 +119,13 @@ test("opening filters keeps the list in place and an outside tap keeps the choic
   const panel = page.locator("[data-tag-panel]");
   await expect(panel).toBeVisible();
   expect(await results.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(top);
-  await expect(page.locator("[data-picker-count]")).toHaveText("13 highlights");
+  await expect(page.locator("[data-picker-count]")).toHaveText("14 highlights");
   await page.locator('[data-option="AI"]').click();
-  await expect(page.locator("[data-picker-count]")).toHaveText("12 highlights");
+  await expect(page.locator("[data-picker-count]")).toHaveText("13 highlights");
   await page.mouse.click(12, 140);
   await expect(panel).toBeHidden();
   await expect(page.locator('[data-remove="AI"]')).toBeVisible();
-  await expect(page.locator(".trow:visible")).toHaveCount(12);
+  await expect(page.locator(".trow:visible")).toHaveCount(13);
 });
 
 test("the filter close button fills the top-right corner down to the divider", async ({ page }) => {
@@ -220,8 +220,8 @@ test("multi-select filters survive a sort, a reload, and a trip to Review", asyn
   await expect(page.locator(".trow:visible")).toHaveCount(3);
   await page.locator("[data-picker-clear]").click();
   await page.locator("[data-sort]").selectOption("featured");
-  await expect(page.locator("#y2026 [data-entry]").nth(3)).toHaveAttribute("data-star", "true");
-  await expect(page.locator("#y2026 [data-entry]").nth(4)).toHaveAttribute("data-star", "false");
+  await expect(page.locator("#y2026 [data-entry]").nth(4)).toHaveAttribute("data-star", "true");
+  await expect(page.locator("#y2026 [data-entry]").nth(5)).toHaveAttribute("data-star", "false");
 });
 test("Home work expands and competition shortlist links into highlights", async ({ page }) => {
   await page.goto("/#work");
@@ -241,10 +241,10 @@ test("Home work expands and competition shortlist links into highlights", async 
   const link = page.locator("#competitions .head a");
   if (await link.isVisible()) await link.click();
   else await page.goto("/timeline?tag=Competition");
-  await expect(page.locator('.toolbar [data-scope-choice="all"] small')).toHaveText("32");
-  await expect(page.locator(".trow:visible")).toHaveCount(8);
+  await expect(page.locator('.toolbar [data-scope-choice="all"] small')).toHaveText("34");
+  await expect(page.locator(".trow:visible")).toHaveCount(9);
   await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
-  await expect(page.locator(".trow:visible")).toHaveCount(32);
+  await expect(page.locator(".trow:visible")).toHaveCount(34);
   await expect(page.locator('[id="2026-ais-jump-hackathon"]')).toBeVisible();
 });
 test("Home month shortcut shows every item in that month", async ({ page }) => {
@@ -257,7 +257,7 @@ test("Home month shortcut shows every item in that month", async ({ page }) => {
   await expect(page.locator("[data-picker-count]")).toHaveText("Aug 2024 · 6 entries");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Remove Aug 2024" }).click();
-  await expect(page.locator(".trow:visible")).toHaveCount(45);
+  await expect(page.locator(".trow:visible")).toHaveCount(47);
 });
 
 test("the Timeline tab keeps the default Highlights view when the review year changes", async ({ page }) => {
@@ -266,7 +266,7 @@ test("the Timeline tab keeps the default Highlights view when the review year ch
   await page.locator('[data-review-link="2024"]').click();
   await page.locator('[data-view="list"]').click();
   await expect(page).toHaveURL(/\/timeline$/);
-  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await expect(page.locator(".trow:visible")).toHaveCount(14);
   await expect(page.locator("[data-toolbar] [data-scope-choice=highlights]")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -290,19 +290,19 @@ test("a filtered Timeline survives the review tab, review year changes, and a fr
   await expect(page.locator(".trow:visible")).toHaveCount(3);
   await expect(page.locator("[data-sort]")).toHaveValue("oldest");
   await page.goto("/timeline?scope=all");
-  await expect(page.locator(".trow:visible")).toHaveCount(45);
+  await expect(page.locator(".trow:visible")).toHaveCount(47);
 });
 
 test("sort never broadens Highlights, even from a shared URL", async ({ page }) => {
   await page.goto("/timeline?scope=highlights&sort=featured");
-  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await expect(page.locator(".trow:visible")).toHaveCount(14);
   await expect(page.locator("[data-sort]")).toHaveValue("newest");
   await expect(page.locator("[data-sort] option[value=featured]")).toBeDisabled();
   await page.locator("[data-sort]").selectOption("oldest");
-  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await expect(page.locator(".trow:visible")).toHaveCount(14);
   await page.locator("[data-toolbar] [data-scope-choice=all]").click();
   await page.locator("[data-sort]").selectOption("featured");
-  await expect(page.locator(".trow:visible")).toHaveCount(45);
+  await expect(page.locator(".trow:visible")).toHaveCount(47);
 });
 
 test("empty highlights offer the matching entries right in the picker", async ({ page }) => {

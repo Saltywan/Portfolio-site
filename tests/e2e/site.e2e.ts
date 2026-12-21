@@ -51,7 +51,7 @@ test.describe("timeline", () => {
   });
 
   test("a tag filter, its live count and Clear", async ({ page }) => {
-    await expect(page.locator(".trow:visible")).toHaveCount(13);
+    await expect(page.locator(".trow:visible")).toHaveCount(14);
     await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
     await expect(page.locator("#tl-tags")).toBeHidden();
     await page.getByRole("button", { name: "Filters" }).click();
@@ -60,7 +60,7 @@ test.describe("timeline", () => {
     await expect(page.locator(".trow:visible")).toHaveCount(7);
     await page.getByRole("button", { name: "Close filters" }).click();
     await page.locator("[data-picker-clear]").click();
-    await expect(page.locator(".trow:visible")).toHaveCount(45);
+    await expect(page.locator(".trow:visible")).toHaveCount(47);
   });
 
   test("a direct #id link overrides a filter that would hide it", async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe("front", () => {
     const open = page.locator("[data-pk-open]");
     await open.click();
     const panel = page.locator(".peek:visible");
-    await expect(panel.locator("[data-pk-title]")).toHaveText("Oct 2026");
+    await expect(panel.locator("[data-pk-title]")).toHaveText("Dec 2026");
     await expect(panel.locator('[data-pk-step="1"]')).toBeDisabled();
     await panel.locator("[data-pk-select]").click();
     await panel.locator('[data-pk-era="2024"]').click();

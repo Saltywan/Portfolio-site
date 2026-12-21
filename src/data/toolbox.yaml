@@ -16,6 +16,7 @@
     - "gpt-realtime"
     - "Cascaded voice pipeline"
     - "Google Cloud TTS"
+    - "MLX Whisper"
 
 - id: llms
   order: 2
@@ -40,6 +41,8 @@
     - "LangChain"
     - "PromptGuard"
     - "QwenGuard"
+    - "T5Gemma"
+    - "Rejection-sampling fine-tuning"
 
 - id: llm-apis
   order: 3
@@ -55,6 +58,13 @@
     - "Gemini 2.5 Pro"
     - "Mistral Small 3.1 24B"
     - "Copilot in VS Code"
+    - "OpenRouter"
+    - "Gemini 3.8 Flash"
+    - "GPT-5.4"
+    - "GPT-6 Luna"
+    - "Claude Code"
+    - "Codex"
+    - "Antigravity"
 
 - id: nlp
   order: 4
@@ -131,6 +141,12 @@
     - "AutoGluon"
     - "Optuna"
     - "Google Earth Engine"
+    - "TabM"
+    - "TabICL"
+    - "Kumo"
+    - "TabFM"
+    - "Causilo"
+    - "Kronos"
 
 - id: reinforcement-learning
   order: 8
@@ -188,6 +204,7 @@
     - "Colab"
     - "Kaggle notebooks"
     - "RunPod"
+    - "B200"
 
 - id: systems
   order: 11
@@ -201,6 +218,9 @@
     - "Mamba"
     - "uv"
     - "Cloudflare Tunnel"
+    - "PostgreSQL"
+    - "SQLite"
+    - "nginx"
 
 - id: mlops
   order: 12
@@ -229,6 +249,14 @@
     - "Rust"
     - "mdBook"
     - "LaTeX"
+    - "TypeScript"
+    - "React"
+    - "Astro"
+    - "Vite"
+    - "Bun"
+    - "Chrome extensions"
+    - "KaTeX"
+    - "Playwright"
 
 - id: hardware
   order: 14
