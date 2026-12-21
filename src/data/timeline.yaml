@@ -33,7 +33,7 @@
 - id: 2026-thai-llm-guardrails
   date: "2026-10"
   title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
-  detail: Compares six ways of adding safety models to a Thai LLM. Adding more didn't always help.
+  detail: Compares six ways of adding safety models to a Thai LLM.
   short: Guardrails paper accepted at iSAI‑NLP
   tags: [Research, AI]
   star: true
