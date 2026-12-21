@@ -6,6 +6,7 @@ import { getCollection, getEntry } from "astro:content";
 import ActivityChart from "../components/ActivityChart.astro";
 import EdgeArt from "../components/EdgeArt.astro";
 import EntryArt from "../components/EntryArt.astro";
+import EntryLogo from "../components/EntryLogo.astro";
 import EntryScenes from "../components/EntryScenes.astro";
 import FrontHero from "../components/FrontHero.astro";
 import MonthPanel from "../components/MonthPanel.astro";
@@ -37,6 +38,7 @@ const competitions = filterPublished(deriveCompetitions(timeline, site.selectedC
 const notes = filterPublished(await getCollection("notes"), { showDrafts }).sort((a, b) =>
   b.data.start.localeCompare(a.data.start),
 );
+const work = notes.map((note) => ({ note, entry: entries.find((e) => e.id === note.data.timeline) }));
 const projects = filterPublished(await getCollection("projects"), { showDrafts })
   .filter((p) => p.data.featured !== undefined && !p.data.backlog)
   .sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0))
@@ -99,7 +101,7 @@ const sections = [
         <a class="job mid" href={`/timeline#${e.id}`}>
           <span class="when2">{formatEntryDate(e.date)}</span>
           <span class="logo">
-            <EntryArt entry={e} />
+            <EntryLogo entry={e} />
           </span>
           <span class="grow">
             <span class="what">
@@ -144,7 +146,7 @@ const sections = [
         <a class="job" href={`/timeline#${e.id}`}>
           <span class="when2">{formatEntryDate(e.date)}</span>
           <span class="logo">
-            <EntryArt entry={e} />
+            <EntryLogo entry={e} />
           </span>
           <div>
             <p class="t1">
@@ -166,14 +168,14 @@ const sections = [
       <div class="head">
         <h2>Work</h2>
       </div>
-      {notes.map((n) => (
+      {work.map(({ note: n, entry }) => (
         <details class="experience" name="experience">
           <summary class="job">
             <span class="when2">
               {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
             </span>
             <span class="logo" aria-hidden="true">
-              {n.data.logo}
+              {entry ? <EntryLogo entry={entry} /> : n.data.logo}
             </span>
             <span class="grow">
               <span class="t1">{n.data.company}</span>
@@ -278,7 +280,7 @@ const sections = [
           >
             <span class="when2">{formatEntryDate(e.date)}</span>
             <span class="logo">
-              <EntryArt entry={e} />
+              <EntryLogo entry={e} />
             </span>
             <span class="grow">
               <span class="t1">

@@ -2,7 +2,7 @@
 // Timeline: every entry from src/data/timeline.yaml, newest first, grouped by year.
 import FilterTag from "../components/FilterTag.astro";
 import { getCollection, getEntry } from "astro:content";
-import EntryArt from "../components/EntryArt.astro";
+import EntryLogo from "../components/EntryLogo.astro";
 import EntryScenes from "../components/EntryScenes.astro";
 
 import YearReview from "../components/YearReview.astro";
@@ -139,7 +139,7 @@ const art = {
               >
                 <span class="td">{formatMonthRange(entry.date, entry.end)}</span>
                 <span class="tlogo">
-                  <EntryArt entry={entry} />
+                  <EntryLogo entry={entry} />
                 </span>
                 <div class="tt">
                   <div class="entry-title">

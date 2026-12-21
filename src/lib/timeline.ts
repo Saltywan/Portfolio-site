@@ -1006,22 +1006,10 @@ export function formatFilterAnnouncement(count: number, state: TimelineFilterSta
   return `${count} ${noun}`;
 }
 
-const TITLE_MARKS: readonly (readonly [RegExp, string])[] = [
-  [/^LINE MAN/, "LMWN"],
-  [/^SCBX/, "SCBX"],
-  [/^Connected/, "CT"],
-];
-
-/**
- * Initials for a row's logo tile until real logos exist: the host's initials from
- * site.yaml's `hosts` map, else "PDF" for papers, else a known employer.
- */
-export function entryMark(
-  entry: Pick<TimelineEntry, "host" | "tags" | "title">,
-  hosts: Readonly<Record<string, string>>,
-): string {
-  const fromHost = entry.host === undefined ? undefined : hosts[entry.host];
-  if (fromHost !== undefined) return fromHost;
-  if (entry.tags.includes("Research")) return "PDF";
-  return TITLE_MARKS.find(([pattern]) => pattern.test(entry.title))?.[1] ?? "";
+/** Logo file name for an entry's tile, looked up by host, or by id when the entry has no host. */
+export function entryLogo(
+  entry: Pick<TimelineEntry, "id" | "host">,
+  logos: Readonly<Record<string, string>>,
+): string | undefined {
+  return logos[entry.host ?? entry.id];
 }

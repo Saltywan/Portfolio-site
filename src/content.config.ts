@@ -67,7 +67,7 @@ const site = defineCollection({
       facts: z.array(z.object({ label: z.string(), value: z.string() })),
     }),
     uniDivider: z.string(),
-    hosts: z.record(z.string(), z.string()),
+    logos: z.record(z.string(), z.string()),
     weather: z.object({
       mode: z.enum(["calendar", "off"]),
       seed: z.string().min(1),
