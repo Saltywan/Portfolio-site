@@ -1,0 +1,349 @@
+.edges {
+  display: none;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+  --column: 1040px;
+}
+@media (min-width: 1360px) {
+  .edges {
+    display: block;
+  }
+}
+@media (min-width: 1087px) {
+  :is(.s-about, .s-projects, .s-toolbox) .edges,
+  .edgebox:has(> .reading) > .edges {
+    display: block;
+  }
+  .edgebox:has(> .reading) > .edges {
+    --column: 660px;
+  }
+}
+/* Measure from the text outward. On ultrawide displays the drawings stay
+   within reach of the column, even when the viewport edges are far away. */
+.edges .margin {
+  container-type: inline-size;
+  --space: calc((100% - var(--column)) / 2 - 18px);
+  position: absolute;
+  inset-block: 0;
+  width: min(460px, var(--space) - var(--rail, 0px));
+}
+/* The content column can fill most of a laptop. Keep only drawings with
+   enough actual paper on their side, including around the scroll rail. */
+@container (width < 76px) {
+  .sketch {
+    display: none;
+  }
+}
+.edges .left {
+  right: calc(100% - var(--space));
+}
+.edges .right {
+  left: calc(100% - var(--space));
+}
+:is(.s-timeline, .s-home) .edges .left {
+  --rail: 56px;
+}
+.sketch {
+  position: absolute;
+  top: var(--at);
+  left: 50%;
+  translate: -50% calc(-1 * var(--at));
+  width: min(96%, var(--size));
+  height: min(25cqh, var(--size));
+  background: linear-gradient(var(--art), var(--art));
+  mask: var(--drawing) center / contain no-repeat;
+}
+.sketch:is(.ink-wisteria, .ink-sakura, .ink-monstera, .ink-coral, .ink-kelp, .ink-cirrus, .ink-cumulus) {
+  width: min(116%, var(--size));
+}
+.left .sketch:is(.ink-sakura, .ink-monstera, .ink-coral) {
+  left: auto;
+  right: max(0px, 100% - var(--size));
+  translate: 0 calc(-1 * var(--at));
+}
+.right .sketch:is(.ink-sakura, .ink-wisteria, .ink-fern, .ink-kelp, .ink-cirrus, .ink-cumulus) {
+  left: max(0px, 100% - var(--size));
+  translate: 0 calc(-1 * var(--at));
+}
+.right .sketch:is(.ink-sakura, .ink-fern) {
+  scale: -1 1;
+}
+.sketch:is(.ink-sakura, .ink-petals) {
+  --art: var(--season-ink);
+  height: min(90cqh, var(--size));
+}
+.sketch.ink-sakura {
+  top: max(16px, var(--at));
+  mask-position: center top;
+}
+.sketch.ink-petals {
+  width: min(56%, 155px);
+}
+.t-dark .sketch.ink-sakura {
+  mask-image: url("/art/sketch/maple.webp");
+}
+.t-dark .sketch.ink-petals {
+  mask-image: url("/art/sketch/leaves.webp");
+}
+
+/* Tall lists have room for the smaller discoveries between primary subjects. */
+@container (height < 900px) {
+  .sketch.medium {
+    display: none;
+  }
+}
+@container (height < 1400px) {
+  .sketch.tall {
+    display: none;
+  }
+}
+@container (height < 3000px) {
+  .sketch.extended {
+    display: none;
+  }
+}
+
+/* Keep the current year legible when the flight drawings pass the rail. */
+.s-timeline .srail .tick-label {
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
+}
+
+/* Each panorama follows the last visible item in normal flow. */
+.s-timeline {
+  --scene: url("/art/sketch/fuji.webp");
+  --scene-width: min(100%, 1296px);
+  --scene-ratio: 2155 / 549;
+}
+.s-timeline .edges {
+  bottom: min(25.48vw, 330px);
+}
+:is(.s-timeline, .s-about, .s-projects, .s-toolbox) .edgebox::after {
+  content: "";
+  display: block;
+  width: var(--scene-width, min(92%, 640px));
+  margin-inline: auto;
+  aspect-ratio: var(--scene-ratio);
+  background: linear-gradient(var(--art), var(--art));
+  mask: var(--scene) center bottom / contain no-repeat;
+}
+.s-projects {
+  --scene: url("/art/sketch/observatory.webp");
+  --scene-ratio: 1233 / 265;
+}
+.s-about {
+  --scene: url("/art/sketch/garden.webp");
+  --scene-ratio: 1245 / 380;
+}
+.s-toolbox {
+  --scene: url("/art/sketch/reef.webp");
+  --scene-ratio: 1233 / 323;
+}
+:is(.s-timeline, .s-about, .s-projects, .s-toolbox) main.wrap {
+  padding-bottom: clamp(24px, 4vw, 56px);
+}
+.s-timeline .ysec:nth-last-child(1 of .ysec:not([hidden])) {
+  padding-bottom: 0;
+}
+
+/* On narrow pages, give the sketches actual space alongside a heading.
+   Flex shrinks the drawing first and preserves the text and touch targets. */
+@media (width < 1360px) {
+  .t-light {
+    --bough: url("/art/sketch/blossom-bough.webp");
+  }
+  .t-dark {
+    --bough: url("/art/sketch/maple-bough.webp");
+  }
+  /* These are already in the heading or between sections at this size. */
+  .s-about :is(.ink-dragonfly, .ink-sprig),
+  .s-projects :is(.ink-saturn, .ink-orbit),
+  .s-toolbox :is(.ink-boat, .ink-manta) {
+    display: none;
+  }
+  .edgebox {
+    --small-ink: color-mix(in srgb, var(--art) 65%, var(--text));
+  }
+  .s-about .intro {
+    --illustration: url("/art/sketch/dragonfly.webp");
+  }
+  .s-projects .intro {
+    --illustration: url("/art/sketch/saturn.webp");
+  }
+  .s-toolbox .intro {
+    --illustration: url("/art/sketch/boat.webp");
+  }
+  .s-timeline .intro {
+    --illustration: url("/art/sketch/iss.webp");
+  }
+  .s-journal .intro {
+    --illustration: var(--bough);
+  }
+  :is(.s-about, .s-projects, .s-toolbox, .s-timeline, .s-journal) .intro h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+  :is(.s-about, .s-projects, .s-toolbox, .s-timeline, .s-journal) .intro h1::after {
+    content: "";
+    width: 2em;
+    min-width: 0;
+    height: 1.1em;
+    background: currentColor;
+    mask: var(--illustration) left center / contain no-repeat;
+  }
+  .s-journal .intro h1::after {
+    background: color-mix(in srgb, var(--season-ink) 38%, currentColor);
+    margin-left: auto;
+    width: min(54vw, 340px);
+    height: 1.24em;
+    mask-position: right center;
+  }
+  .s-about .intro h1::after {
+    width: 1.2em;
+    rotate: 18deg;
+  }
+
+  .s-home #about .head {
+    --illustration: url("/art/sketch/sprig.svg");
+  }
+  .s-home #research .head {
+    --illustration: url("/art/sketch/stars.webp");
+  }
+  .s-home #work .head {
+    --illustration: url("/art/sketch/paper-plane.webp");
+  }
+  .s-home #projects .head {
+    --illustration: url("/art/sketch/saturn.webp");
+  }
+  .s-home :is(#latest, #about, #research, #work, #projects) .head::after,
+  .s-timeline .era::after {
+    content: "";
+    flex: 1;
+    height: clamp(38px, 5vw, 56px);
+    background: var(--small-ink);
+    /* Layer the same mask to retain thin strokes when downsampling. */
+    mask-image: var(--illustration), var(--illustration);
+    mask-size: contain;
+    mask-position: left center;
+    mask-repeat: no-repeat;
+    align-self: center;
+  }
+  .s-home #latest .head {
+    --illustration: url("/art/sketch/aloe.webp");
+  }
+  .s-home #work .head::after {
+    max-width: 220px;
+  }
+  .s-home #projects::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    width: min(58%, 240px);
+    height: 54px;
+    pointer-events: none;
+    background: var(--season-ink);
+    mask: var(--bough) right center / contain no-repeat;
+  }
+  .s-home #toolbox::after {
+    content: "";
+    position: absolute;
+    inset: auto 4% 0 auto;
+    width: 88px;
+    height: 50px;
+    pointer-events: none;
+    background: var(--small-ink);
+    mask: url("/art/sketch/boat.webp") center bottom / contain no-repeat;
+  }
+  .s-timeline .era a {
+    order: 1;
+  }
+  .s-timeline .era::after {
+    height: clamp(32px, 4vw, 46px);
+    margin-bottom: 8px;
+  }
+  .s-timeline .ysec:nth-child(1 of .ysec:not([hidden])) {
+    --illustration: url("/art/sketch/plane.webp");
+  }
+  .s-timeline .ysec:nth-child(2 of .ysec:not([hidden])) {
+    --illustration: url("/art/sketch/cirrus.webp");
+  }
+  .s-timeline .ysec:nth-child(3 of .ysec:not([hidden])) {
+    --illustration: url("/art/sketch/balloon.webp");
+  }
+  .s-timeline .ysec:nth-child(4 of .ysec:not([hidden])) {
+    --illustration: url("/art/sketch/kite.svg");
+  }
+  .s-timeline .ysec:nth-child(n + 5 of .ysec:not([hidden])) {
+    --illustration: url("/art/sketch/cumulus.webp");
+  }
+  .s-timeline .ysec:nth-last-child(1 of .ysec:not([hidden])):nth-child(n + 2 of .ysec:not([hidden])) {
+    --illustration: url("/art/sketch/swallows.webp");
+  }
+
+  /* Use the existing 80px section gaps without adding space to a short list. */
+  .s-about .story {
+    --illustration: url("/art/sketch/sprig.svg");
+  }
+  .s-toolbox .later {
+    --illustration: url("/art/sketch/manta.webp");
+  }
+  .s-projects .backlog {
+    --illustration: url("/art/sketch/orbit.svg");
+  }
+  :is(.s-about .story, .s-toolbox .later, .s-projects .backlog) {
+    position: relative;
+  }
+  :is(.s-about .story, .s-toolbox .later, .s-projects .pgrid:not([hidden]) + .backlog)::before {
+    content: "";
+    position: absolute;
+    top: -72px;
+    right: 6%;
+    width: 66px;
+    height: 64px;
+    pointer-events: none;
+    background: var(--small-ink);
+    mask: var(--illustration) center / contain no-repeat;
+  }
+  .s-journal main::after {
+    content: "";
+    position: absolute;
+    bottom: -26px;
+    right: 22%;
+    width: 60px;
+    height: 128px;
+    rotate: 74deg;
+    pointer-events: none;
+    background: var(--season-ink);
+    mask: url("/art/sketch/petals.webp") center / contain no-repeat;
+  }
+  .t-dark .s-journal main::after {
+    mask-image: url("/art/sketch/leaves.webp");
+  }
+}
+
+@media (width < 760px) {
+  :is(.s-timeline, .s-about, .s-projects, .s-toolbox) .edgebox::after {
+    background: var(--small-ink);
+  }
+}
+
+@media (width < 1087px) {
+  .reading[data-section]::after {
+    content: "";
+    display: block;
+    width: min(72%, 330px);
+    aspect-ratio: 4 / 1;
+    margin: 36px 0 0 auto;
+    background: var(--season-ink);
+    mask: var(--bough) right center / contain no-repeat;
+  }
+  .reading[data-section="projects"]::after {
+    background: var(--small-ink);
+    mask-image: url("/art/sketch/observatory.webp");
+  }
+}

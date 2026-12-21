@@ -1,7 +1,7 @@
 ---
 // Frame for reading pages (posts, notes, project pages): the sky band holds only the
 // header, and the content is a 660px column with prose styles.
-import type { ArtPiece, MidPiece } from "../components/EdgeArt.astro";
+import type { MarginArt } from "../components/EdgeArt.astro";
 import Page from "./Page.astro";
 import "../styles/prose.css";
 
@@ -10,7 +10,7 @@ interface Props {
   description: string;
   sky?: string;
   current?: string;
-  art?: { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: MidPiece | readonly MidPiece[] };
+  art?: MarginArt;
 }
 const { title, description, sky = "note", current, art } = Astro.props;
 ---

@@ -17,6 +17,7 @@ dist/
 agent-notes/
 
 # Test and tool output
+/generated_images/
 coverage/
 test-results/
 playwright-report/

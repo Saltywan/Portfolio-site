@@ -15,20 +15,16 @@ const tags = projectFilterTags(projects);
 
 const art = {
   left: [
-    { art: "saturn", top: 70 },
-    { art: "jupiter", top: 1450 },
-    { art: "moon", top: 2350 },
+    { art: "saturn", at: 3 },
+    { art: "stars", at: 48, size: 145, minHeight: "medium" },
+    { art: "moon", at: 94, size: 170 },
   ],
   right: [
-    { art: "comet", top: 340 },
-    { art: "eclipse", top: 1850 },
-    { art: "eclipse_moon", top: 2500 },
+    { art: "comet", at: 12, size: 165 },
+    { art: "orbit", at: 45, size: 124, minHeight: "medium" },
+    { art: "galaxy", at: 84 },
   ],
-  mid: [
-    { art: "orion_xl", top: 480, side: "left" as const, width: 780 },
-    { art: "m51_xl", top: 1120, side: "right" as const, width: 720 },
-  ],
-};
+} as const;
 ---
 
 <Page

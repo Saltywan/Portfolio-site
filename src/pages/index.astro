@@ -4,6 +4,7 @@
 import { projectExternalLinks, projectHref } from "../lib/projects";
 import { getCollection, getEntry } from "astro:content";
 import ActivityChart from "../components/ActivityChart.astro";
+import EdgeArt from "../components/EdgeArt.astro";
 import EntryArt from "../components/EntryArt.astro";
 import EntryScenes from "../components/EntryScenes.astro";
 import FrontHero from "../components/FrontHero.astro";
@@ -76,26 +77,9 @@ const sections = [
   { id: "projects", label: "Projects" },
   { id: "toolbox", label: "Toolbox" },
 ];
-const art = {
-  left: [
-    { art: "fern", top: 380, flip: true },
-    { art: "saturn", top: 1500 },
-    { art: "jelly_s", top: 2480 },
-  ],
-  right: [
-    { art: "aloe5", top: 40 },
-    { art: "fern", top: 1000 },
-    { art: "cumulus", top: 1950 },
-    { art: "kelp", top: 2440 },
-  ],
-  mid: [
-    { art: "aloe4_xl", top: 760, side: "right" as const, width: 700 },
-    { art: "orion_xl", top: 1380, side: "left" as const, width: 720 },
-  ],
-};
 ---
 
-<Page title={site.tabTitle} description={site.description} sky="home" footer="sea" bare art={art}>
+<Page title={site.tabTitle} description={site.description} sky="home" footer="sea" bare>
   <Fragment slot="top">
     <MonthPanel variant="as-sheet" months={months} />
     <EntryScenes />
@@ -107,6 +91,7 @@ const art = {
   <SectionRail sections={sections} />
   <div class="wrap first">
     <section class="sec" id="latest">
+      <EdgeArt right={[{ art: "aloe", at: 45 }]} />
       <div class="head">
         <h2>Latest</h2>
       </div>
@@ -131,6 +116,7 @@ const art = {
 
   <div class="wrap">
     <section class="sec" id="about">
+      <EdgeArt left={[{ art: "fern", at: 50 }]} right={[{ art: "sprig", at: 30, size: 90 }]} />
       <div class="head">
         <h2>About</h2>
       </div>
@@ -150,6 +136,7 @@ const art = {
     </section>
 
     <section class="sec" id="research">
+      <EdgeArt right={[{ art: "stars", at: 45, size: 145 }]} />
       <div class="head">
         <h2>Research</h2>
       </div>
@@ -175,6 +162,7 @@ const art = {
     </section>
 
     <section class="sec" id="work">
+      <EdgeArt left={[{ art: "plane", at: 23, size: 235 }]} />
       <div class="head">
         <h2>Work</h2>
       </div>
@@ -207,6 +195,7 @@ const art = {
     </section>
 
     <section class="sec" id="competitions" data-competitions hidden={!competitions.length}>
+      <EdgeArt left={[{ art: "kite", at: 79, size: 118 }]} right={[{ art: "balloon", at: 16, size: 235 }]} />
       <div class="head">
         <h2>Selected competitions</h2>
         <a href="/timeline?tag=Competition">Timeline highlights →</a>
@@ -311,6 +300,7 @@ const art = {
     </section>
 
     <section class="sec" id="projects">
+      <EdgeArt left={[{ art: "saturn", at: 12 }]} right={[{ art: "sakura", at: 94 }]} />
       <div class="head">
         <h2>Projects</h2>
       </div>
@@ -354,6 +344,7 @@ const art = {
     </section>
 
     <section class="sec" id="toolbox">
+      <EdgeArt left={[{ art: "jellyfish", at: 56 }]} right={[{ art: "kelp", at: 100 }]} />
       <div class="head">
         <h2>Toolbox</h2>
         <a href="/toolbox">Full toolbox</a>

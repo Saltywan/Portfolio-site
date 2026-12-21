@@ -15,13 +15,19 @@ const isPlaceholder = (text: string) => /^\[.*\]$/.test(text.trim());
 const tbd = (text: string) => ({ tbd: isPlaceholder(text) });
 
 const art = {
-  left: [{ art: "fern", top: 620, flip: true }],
-  right: [{ art: "aloe5", top: 1500 }],
-  mid: [
-    { art: "aloe4_xl", top: 60, side: "right" as const, width: 660 },
-    { art: "fern_xl", top: 1300, side: "left" as const, width: 720 },
+  left: [
+    { art: "aloe", at: 8 },
+    { art: "butterflies", at: 44, size: 120, minHeight: "medium" },
+    { art: "sprig", at: 68, size: 94, minHeight: "tall" },
+    { art: "monstera", at: 95 },
   ],
-};
+  right: [
+    { art: "wisteria", at: 0 },
+    { art: "dragonfly", at: 29, size: 92, minHeight: "tall" },
+    { art: "aloe-bloom", at: 53, size: 248, minHeight: "medium" },
+    { art: "fern", at: 97 },
+  ],
+} as const;
 ---
 
 <Page title="About" description={site.about.blurb} sky="about" current="about" art={art}>

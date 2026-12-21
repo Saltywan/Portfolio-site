@@ -37,7 +37,7 @@
 /* Timeline */
 .t-light .s-timeline {
   --bg0: #fbebe1;
-  --art: #c2ceda;
+  --art: #8797b6;
 }
 .t-light .s-timeline .band {
   --sky2: #cbd8ec;
@@ -55,7 +55,7 @@
 }
 .t-dark .s-timeline {
   --bg0: #241f2e;
-  --art: #33394a;
+  --art: #7886ac;
 }
 .t-dark .s-timeline .band {
   --sky2: #0f1c33;
@@ -75,7 +75,7 @@
 /* Front (placeholder page until the Front is built) */
 .t-light .s-home {
   --bg0: #dceef8;
-  --art: #b9d2e0;
+  --art: #79a3b8;
 }
 .t-light .s-home .band {
   --sky2: #8ec6e8;
@@ -93,7 +93,7 @@
 }
 .t-dark .s-home {
   --bg0: #12242f;
-  --art: #25394a;
+  --art: #64879d;
 }
 .t-dark .s-home .band {
   --sky2: #0e1f2e;
@@ -114,7 +114,7 @@
    Board class names: s-jank is s-toolbox, s-ranting is s-journal. */
 .t-light .s-projects {
   --bg0: #dceef8;
-  --art: #b9d2e0;
+  --art: #779cbb;
 }
 .t-light .s-projects .band {
   --sky2: #8ec6e8;
@@ -132,7 +132,7 @@
 }
 .t-dark .s-projects {
   --bg0: #12242f;
-  --art: #25394a;
+  --art: #6988ae;
 }
 .t-dark .s-projects .band {
   --sky2: #0e1f2e;
@@ -150,7 +150,7 @@
 }
 .t-light .s-toolbox {
   --bg0: #f7e7f1;
-  --art: #cdbbdd;
+  --art: #a387bd;
 }
 .t-light .s-toolbox .band {
   --sky2: #c9a8e8;
@@ -168,7 +168,7 @@
 }
 .t-dark .s-toolbox {
   --bg0: #251a35;
-  --art: #3a2f52;
+  --art: #977abb;
 }
 .t-dark .s-toolbox .band {
   --sky2: #2a1b4f;
@@ -186,7 +186,7 @@
 }
 .t-light .s-about {
   --bg0: #e5e2f3;
-  --art: #bfc0dd;
+  --art: #769e96;
 }
 .t-light .s-about .band {
   --sky2: #2a2f5e;
@@ -204,7 +204,7 @@
 }
 .t-dark .s-about {
   --bg0: #141c35;
-  --art: #2c3656;
+  --art: #719a94;
 }
 .t-dark .s-about .band {
   --sky2: #0b1530;
@@ -222,7 +222,7 @@
 }
 .t-light .s-journal {
   --bg0: #dae1e7;
-  --art: #b5c2cc;
+  --art: #9aa7af;
 }
 .t-light .s-journal .band {
   --sky2: #36424e;
@@ -240,7 +240,7 @@
 }
 .t-dark .s-journal {
   --bg0: #1a2229;
-  --art: #2d3a45;
+  --art: #748796;
 }
 .t-dark .s-journal .band {
   --sky2: #1a222b;
@@ -258,7 +258,7 @@
 }
 .t-light .s-note {
   --bg0: #e4eaef;
-  --art: #bccad4;
+  --art: #93a7b5;
 }
 .t-light .s-note .band {
   --sky2: #b8c6d0;
@@ -276,7 +276,7 @@
 }
 .t-dark .s-note {
   --bg0: #16212a;
-  --art: #2b3945;
+  --art: #688798;
 }
 .t-dark .s-note .band {
   --sky2: #18232d;
@@ -333,4 +333,11 @@
 .t-light .s-about .ftr.band,
 .t-light .s-journal .ftr.band {
   --ptint: color-mix(in srgb, var(--far) 55%, #fff);
+}
+
+.t-light {
+  --season-ink: #cc7d91;
+}
+.t-dark {
+  --season-ink: #d68c65;
 }

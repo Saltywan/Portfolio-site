@@ -3,7 +3,7 @@
 import { Font } from "astro:assets";
 import { getEntry } from "astro:content";
 import Dock from "../components/Dock.astro";
-import EdgeArt, { type ArtPiece, type MidPiece } from "../components/EdgeArt.astro";
+import EdgeArt, { type MarginArt } from "../components/EdgeArt.astro";
 import SearchDialog from "../components/SearchDialog.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SkyHeader from "../components/SkyHeader.astro";
@@ -11,6 +11,7 @@ import { canonicalPath } from "../lib/urls";
 import "../styles/tokens.css";
 import "../styles/skies.css";
 import "../styles/base.css";
+import "../styles/sketches.css";
 
 interface Props {
   title: string;
@@ -19,9 +20,7 @@ interface Props {
   intro?: string;
   sky: string;
   current?: string | undefined;
-  art?:
-    | { left?: readonly ArtPiece[]; right?: readonly ArtPiece[]; mid?: MidPiece | readonly MidPiece[] }
-    | undefined;
+  art?: MarginArt | undefined;
   /** "sea" is the Front's footer; inner pages use the valley. */
   footer?: "valley" | "sea";
   /** Leave the content column to the page (the Front lays out its own .wrap blocks). */
@@ -38,7 +37,7 @@ const {
   intro,
   sky,
   current,
-  art = {},
+  art,
   footer = "valley",
   bare = false,
   reading = false,
@@ -85,8 +84,8 @@ const fullTitle = sky === "home" ? title : `${title} · ${site.tabTitle}`;
       />
     )}
     <div class="edgebox">
-      <EdgeArt left={art.left} right={art.right} mid={art.mid} />
-      <main id="main" class:list={[{ wrap: !bare, reading }]}>
+      {art && <EdgeArt {...art} />}
+      <main id="main" class:list={[{ wrap: !bare, reading }]} data-section={current}>
         <slot />
       </main>
     </div>

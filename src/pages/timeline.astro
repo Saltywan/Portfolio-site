@@ -36,19 +36,19 @@ const MEDAL = { gold: "g", silver: "s", bronze: "b", plain: "" } as const;
 
 const art = {
   left: [
-    { art: "cirrus", top: 760 },
-    { art: "balloon", top: 1950 },
-    { art: "cumulus", top: 2950 },
-    { art: "nimbus", top: 3720 },
+    { art: "stars", at: 2, size: 100, minHeight: "tall" },
+    { art: "plane", at: 22, size: 255 },
+    { art: "balloon", at: 58, size: 235 },
+    { art: "cirrus", at: 78, size: 185, minHeight: "extended" },
+    { art: "swallows", at: 97, size: 155, minHeight: "medium" },
   ],
   right: [
-    { art: "iss", top: 50 },
-    { art: "plane", top: 1180 },
-    { art: "cirrocu", top: 1640 },
-    { art: "cumulus2", top: 3250 },
+    { art: "iss", at: 3, size: 255 },
+    { art: "cirrus", at: 40, minHeight: "medium" },
+    { art: "cumulus", at: 70, size: 380 },
+    { art: "kite", at: 94, size: 122, minHeight: "tall" },
   ],
-  mid: { art: "cumulus_xl", top: 2250 },
-};
+} as const;
 ---
 
 <Page

@@ -929,7 +929,14 @@
 }
 
 /* ---------- sections ---------- */
+.sec > .edges {
+  inset-inline: calc(50% - 50vw);
+}
+.sec .sketch {
+  height: min(92cqh, var(--size));
+}
 .sec {
+  position: relative;
   padding-top: 16px;
   padding-bottom: 80px;
   scroll-margin-top: 16px;

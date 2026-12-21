@@ -17,12 +17,16 @@ const patched = formatEntryDate(site.lastPatched as YearMonth);
 
 const art = {
   left: [
-    { art: "jelly_o", top: 90 },
-    { art: "jelly_s", top: 1920 },
+    { art: "fish", at: 5, size: 190 },
+    { art: "bubbles", at: 30, size: 98, minHeight: "tall" },
+    { art: "jellyfish", at: 54 },
+    { art: "coral", at: 99 },
   ],
-  mid: [
-    { art: "jelly_xl", top: 170, side: "right", width: 840 },
-    { art: "weed1_xl", top: 1180, side: "left", width: 700 },
+  right: [
+    { art: "boat", at: 1, size: 130, minHeight: "tall" },
+    { art: "manta", at: 29 },
+    { art: "kelp", at: 72 },
+    { art: "nautilus", at: 99, size: 170, minHeight: "medium" },
   ],
 } as const;
 ---
