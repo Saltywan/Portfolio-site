@@ -7,8 +7,9 @@ const from = `${site}/timeline?scope=all`;
 const origin = { detail: here, from, anchor: "2026-x" };
 
 describe("isDetailPath", () => {
-  test("only single projects, posts and notes", () => {
-    for (const path of ["/projects/x", "/posts/x/", "/notes/x"]) expect(isDetailPath(path)).toBe(true);
+  test("only single projects, Timeline entries, posts and notes", () => {
+    for (const path of ["/projects/x", "/timeline/2026-x", "/posts/x/", "/notes/x"])
+      expect(isDetailPath(path)).toBe(true);
     for (const path of ["/", "/projects", "/projects/", "/timeline", "/journal"])
       expect(isDetailPath(path)).toBe(false);
   });

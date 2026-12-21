@@ -43,6 +43,11 @@ export function projectExternalLinks(project: {
   return links;
 }
 
+/** A Timeline entry's own page, for entries with a file in src/content/entries. */
+export function entryHref(id: string): string {
+  return `/timeline/${id}`;
+}
+
 /**
  * Everything a Timeline row links to. The first destination gets the row hit area, so the
  * site's own pages come first and the entry's own `links` (an article, say) come last.
@@ -52,8 +57,10 @@ export function entryDestinations(
   noteId: string | undefined,
   paperUrl: string | undefined,
   entryLinks: readonly Destination[] = [],
+  pageId?: string,
 ): Destination[] {
   const links: Destination[] = [];
+  if (pageId) links.push({ label: "Details", href: entryHref(pageId) });
   if (project) links.push({ label: "Project", href: projectHref(project) });
   if (noteId) links.push({ label: "Work note", href: `/notes/${noteId}` });
   if (paperUrl && isExternalHref(paperUrl)) links.push({ label: "Paper", href: paperUrl });

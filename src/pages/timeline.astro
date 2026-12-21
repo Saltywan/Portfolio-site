@@ -29,6 +29,7 @@ const raw = (await getCollection("timeline")).map((entry) => entry.data);
 const entries = filterPublished(validateTimelineEntries(raw), { showDrafts });
 const notes = filterPublished(await getCollection("notes"), { showDrafts });
 const projects = filterPublished(await getCollection("projects"), { showDrafts });
+const pages = new Set(filterPublished(await getCollection("entries"), { showDrafts }).map((page) => page.id));
 const years = groupEntriesByYear(entries);
 const reviews = availableReviewYears(entries).map((year) => deriveYearInReview(entries, year));
 const divider = findUniDividerPosition(entries);
@@ -113,7 +114,13 @@ const art = {
           );
           const paper = entry.research;
           const host = entry.host === "[host?]" ? undefined : entry.host;
-          const links = entryDestinations(project, note?.id, paper?.url, entry.links);
+          const links = entryDestinations(
+            project,
+            note?.id,
+            paper?.url,
+            entry.links,
+            pages.has(entry.id) ? entry.id : undefined,
+          );
           return (
             <>
               {divider?.beforeEntryId === entry.id && (
@@ -149,6 +156,7 @@ const art = {
                     </span>
                   )}
                   {entry.competition?.blurb && <span class="venue">{entry.competition.blurb}</span>}
+                  {entry.detail && <span class="venue">{entry.detail}</span>}
                   <div class="rtags">
                     {links.length > 0 && (
                       <span class="destinations">

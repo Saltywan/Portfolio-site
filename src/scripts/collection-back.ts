@@ -8,7 +8,8 @@ function restoreReturnLinks(): void {
   if (!path || !document.referrer) return;
   const from = new URL(document.referrer);
   if (from.origin !== location.origin) return;
-  if (from.pathname.replace(/\/$/, "") !== path) {
+  // The Timeline returns to the clicked row; Projects and Journal restore their own list below.
+  if (path === "/timeline" || from.pathname.replace(/\/$/, "") !== path) {
     try {
       const here = location.href.split("#")[0] ?? "";
       const saved = sessionStorage.getItem(originKey(here));

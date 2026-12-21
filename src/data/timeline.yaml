@@ -4,6 +4,7 @@
 # - Start and end months are quoted "YYYY-MM" strings.
 # - Tag competitions with Competition. Select Home picks in site.yaml.
 # - star marks a highlight independently of the Home selection.
+# - detail is one line under the title. For more, add src/content/entries/<id>.md, which gives the entry a page.
 # - links adds buttons to a row (an article, a results page). Projects, notes and papers link themselves.
 # - Placings live in their own field; titles can be edited without breaking links.
 
@@ -99,10 +100,12 @@
     title: Thai Semantic End-of-Turn Detection for Real-Time Voice Agents
     venue: IEEE ICSEC 2025
     status: published
+    url: https://arxiv.org/abs/2510.04016
 
 - id: 2025-stdio-ctf
   date: "2025-11"
   title: STDiO CTF 2025, qualifier round
+  detail: Solved 12 of 32 challenges.
   placing: 21st
   tags: [Cybersecurity, Competition]
   host: 2600 Thailand
@@ -113,6 +116,8 @@
   placing: 1st
   tags: [AI, Uni, Competition]
   host: KMUTT
+  links:
+    - { label: Repo, href: "https://github.com/Saltywan/CPE342-KAGGLE" }
 
 - id: 2025-cyber-top-talent
   date: "2025-08"
@@ -144,6 +149,7 @@
 - id: 2025-cpe232-kaggle-house-price
   date: "2025-04"
   title: CPE232 Data Models class Kaggle, House Price Prediction
+  detail: LightGBM tuned with Optuna, on about 25,000 houses.
   placing: 4th
   tags: [AI, Uni, Competition]
   host: KMUTT
@@ -151,6 +157,7 @@
 - id: 2025-cpe232-kaggle-loan-approval
   date: "2025-03"
   title: CPE232 Data Models class Kaggle, Loan Approval Prediction
+  detail: XGBoost, CatBoost and LightGBM, all at about 0.67 F1 in cross-validation.
   placing: 1st
   tags: [AI, Uni, Competition]
   host: KMUTT
@@ -158,6 +165,7 @@
 - id: 2025-new-gen-inventors-paimai
   date: "2025-01"
   title: Thailand New Gen Inventors Award 2025 (PAIMAI)
+  detail: An AI agent that plans personalized trips in Thailand. I mostly tagged along.
   placing: Gold
   tags: [Award, AI, Competition]
   host: NRCT
@@ -214,6 +222,7 @@
 - id: 2024-krungsri-kmitl-mindai
   date: "2024-08"
   title: Krungsri Universe x KMITL Hackathon 2024 (MindAI)
+  detail: MindAI makes learning flashcards for people with autism.
   placing: 2nd
   tags: [AI, Hackathon, Competition]
   host: "Krungsri, KMITL"
@@ -221,6 +230,7 @@
 - id: 2024-northern-thai-translation
   date: "2024-08"
   title: Translating Northern Thai Texts into Thai Hackathon
+  detail: Fine-tuned Llama 3.1 and Gemma 2 with LoRA on free Colab.
   placing: 1st
   tags: [AI, Hackathon, Competition]
   star: true
@@ -256,6 +266,7 @@
 - id: 2024-exxon-hackathon
   date: "2024-06"
   title: Exxon Hackathon 💩
+  detail: A generative AI bootcamp, mostly RAG.
   tags: [Hackathon, Competition]
   host: ExxonMobil Thailand
 
@@ -294,6 +305,7 @@
 - id: 2023-thai-name-matching
   date: "2023-06"
   title: Thai Name Matching Hackathon
+  detail: mT5 and PyThaiNLP, with rules to clean up the output.
   placing: 1st
   tags: [AI, Hackathon, Before uni, Competition]
   star: true
@@ -304,6 +316,7 @@
 - id: 2023-plant-seed-detection
   date: "2023-06"
   title: Plant Seed Detection Hackathon
+  detail: 20 kinds of seed, with YOLO and EVA02.
   placing: 3rd
   tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, CMU"
@@ -311,6 +324,7 @@
 - id: 2023-diabetic-retinopathy
   date: "2023-05"
   title: Diabetic Retinopathy Hackathon
+  detail: Spotting diabetic eye disease in retina photos.
   placing: Consolation prize
   tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, KKU"

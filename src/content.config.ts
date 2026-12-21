@@ -36,6 +36,8 @@ const timeline = defineCollection({
         alt: z.string().optional(),
       })
       .optional(),
+    /** One line under the title on the Timeline. Longer details go in src/content/entries. */
+    detail: z.string().min(1).optional(),
     /** Other pages about the entry, shown as buttons on its Timeline row. */
     links: z.array(link).optional(),
     draft: z.boolean().optional(),
@@ -134,6 +136,17 @@ const projects = defineCollection({
     }),
 });
 
+// Entries: the longer story of a Timeline entry that isn't a project, at /timeline/<id>.
+// The file name is the entry's id; the title, date, placing and links come from timeline.yaml.
+const entries = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "src/content/entries" }),
+  schema: z.object({
+    /** Opening line on the page, and its description. */
+    summary: z.string().min(1),
+    draft: z.boolean().optional(),
+  }),
+});
+
 // Notes: one per job. They feed the Front's Work rows, the Journal and /notes/<id>.
 const notes = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "src/content/notes" }),
@@ -166,4 +179,4 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { timeline, site, about, toolbox, projects, notes, posts };
+export const collections = { timeline, site, about, toolbox, projects, entries, notes, posts };

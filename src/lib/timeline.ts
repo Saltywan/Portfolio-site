@@ -85,6 +85,8 @@ export interface TimelineEntry {
   readonly host?: string;
   readonly competition?: CompetitionMeta;
   readonly research?: ResearchMeta;
+  /** One line under the title on the Timeline. */
+  readonly detail?: string;
   readonly links?: readonly EntryLink[];
   readonly draft?: boolean;
 }
@@ -501,6 +503,15 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
       }
     }
 
+    let detail: string | undefined;
+    if (item.detail !== undefined) {
+      if (typeof item.detail !== "string" || item.detail.trim() === "") {
+        issues.push(`${label}: "detail" must be a non-empty string when provided.`);
+      } else {
+        detail = item.detail.trim();
+      }
+    }
+
     if (id !== "" && date !== null && title !== "" && tags.length > 0) {
       entries.push({
         id,
@@ -508,6 +519,7 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
         ...(end !== undefined ? { end } : {}),
         title,
         ...(short !== undefined ? { short } : {}),
+        ...(detail !== undefined ? { detail } : {}),
         ...(placing !== undefined ? { placing } : {}),
         tags,
         star,

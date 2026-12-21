@@ -17,9 +17,9 @@ export function originKey(detail: string): string {
   return "wan-origin:" + detail;
 }
 
-/** Projects, posts and notes. Their list pages are not detail pages. */
+/** Projects, Timeline entries, posts and notes. Their list pages are not detail pages. */
 export function isDetailPath(pathname: string): boolean {
-  return /^\/(?:projects|posts|notes)\/[^/]+\/?$/.test(pathname);
+  return /^\/(?:projects|timeline|posts|notes)\/[^/]+\/?$/.test(pathname);
 }
 
 /**

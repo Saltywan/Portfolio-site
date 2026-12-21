@@ -2,7 +2,7 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { buildJournalList } from "../lib/journal";
-import { projectHref } from "../lib/projects";
+import { entryHref, projectHref } from "../lib/projects";
 import { filterPublished, isPublished, parseShowDraftsEnv } from "../lib/publish";
 import { buildIndex, type SearchRecord } from "../lib/search";
 import { formatEntryDate, validateTimelineEntries } from "../lib/timeline";
@@ -21,6 +21,12 @@ export const GET: APIRoute = async () => {
   const posts = filterPublished(await getCollection("posts"), { showDrafts });
   const notes = filterPublished(await getCollection("notes"), { showDrafts });
   const toolbox = await getCollection("toolbox");
+  const pages = new Map(
+    filterPublished(await getCollection("entries"), { showDrafts }).map((page) => [
+      page.id,
+      page.data.summary,
+    ]),
+  );
   const summaries = new Map<string, string>();
   for (const p of posts) if (p.data.summary) summaries.set(`/posts/${p.id}`, p.data.summary);
   for (const n of notes) summaries.set(`/notes/${n.id}`, `${n.data.role}. ${n.data.summary}`);
@@ -33,13 +39,15 @@ export const GET: APIRoute = async () => {
         entry.research ? `${entry.research.status} at ${entry.research.venue}` : undefined,
         entry.competition?.name,
         entry.competition?.blurb,
+        entry.detail,
+        pages.get(entry.id),
         placingPhrase(entry.placing),
       ].filter((part): part is string => Boolean(part));
       const summary = [...new Set(summaryParts)].join(" · ");
       return {
         kind: "timeline" as const,
         title: entry.placing ? `${entry.title}, ${entry.placing}` : entry.title,
-        href: `/timeline#${entry.id}`,
+        href: pages.has(entry.id) ? entryHref(entry.id) : `/timeline#${entry.id}`,
         date: entry.date,
         meta: formatEntryDate(entry.date, entry.end),
         tags: entry.tags,

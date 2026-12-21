@@ -1,4 +1,4 @@
-// Remembers which page, and which row on it, opened a project, post or note, so that page's
+// Remembers which page, and which row on it, opened a project, Timeline entry, post or note, so that page's
 // back link can return there (collection-back.ts). Projects and Journal also save their own
 // filters and scroll position in collection-filters.ts.
 import { isDetailPath, originKey, type Origin } from "../lib/return-link";

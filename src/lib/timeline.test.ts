@@ -519,6 +519,18 @@ describe("entryMark", () => {
   });
 });
 
+describe("entry detail", () => {
+  const entry = { id: "2026-x", date: "2026-01", title: "X", tags: ["AI"] };
+  test("is kept, trimmed, and optional", () => {
+    expect(validateTimelineEntries([{ ...entry, detail: " One line. " }])[0]?.detail).toBe("One line.");
+    expect(validateTimelineEntries([entry])[0]).not.toHaveProperty("detail");
+  });
+  test("must say something", () => {
+    for (const detail of ["", "  ", 3])
+      expect(() => validateTimelineEntries([{ ...entry, detail }])).toThrow(/detail/);
+  });
+});
+
 describe("entry links", () => {
   const entry = { id: "2026-x", date: "2026-12", title: "X", tags: ["AI"], star: false };
 

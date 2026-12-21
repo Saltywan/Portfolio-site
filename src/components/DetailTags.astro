@@ -1,15 +1,17 @@
 ---
 interface Props {
-  page: "projects" | "journal";
+  page: "projects" | "journal" | "timeline";
   tags: readonly string[];
 }
 const { page, tags } = Astro.props;
+// The Timeline opens on Highlights, which could hide the entry whose tag was clicked.
+const list = page === "timeline" ? "/timeline?scope=all&" : `/${page}?`;
 ---
 
 {tags.length > 0 && (
   <span class="detail-tags">
     {tags.map((tag) => (
-      <a href={`/${page}?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+      <a href={`${list}tag=${encodeURIComponent(tag)}`}>{tag}</a>
     ))}
   </span>
 )}

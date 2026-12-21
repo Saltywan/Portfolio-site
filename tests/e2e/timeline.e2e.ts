@@ -205,6 +205,37 @@ test("direct entries show available resources without disclosures", async ({ pag
   await expect(page).toHaveURL(/notes\/line-man-wongnai$/);
 });
 
+test("an entry with its own page opens it, and the back link returns to the row", async ({ page }) => {
+  await page.goto("/timeline?scope=all&tag=Competition");
+  const row = page.locator('[id="2026-aihack-thailand"]');
+  await row.getByRole("link", { name: /^Details/ }).click();
+  await expect(page).toHaveURL(/timeline\/2026-aihack-thailand$/);
+  await expect(page.locator("h1")).toHaveText("Aihack Thailand 2026 (Jumbo37)");
+  await expect(page.locator(".pmeta")).toContainText("1st");
+  await expect(page.getByRole("link", { name: "Article" })).toHaveAttribute(
+    "href",
+    /^https:\/\/conomi\.co\//,
+  );
+  await expect(page.locator(".back")).toHaveText("← Timeline");
+  await page.locator(".back").click();
+  await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2026-aihack-thailand$/);
+  await expect(row).toBeInViewport();
+});
+
+test("an entry page opened directly goes back to its row", async ({ page }) => {
+  await page.goto("/timeline/2024-electricity-forecasting");
+  await page.locator(".back").click();
+  await expect(page).toHaveURL(/timeline.*#2024-electricity-forecasting$/);
+  await expect(page.locator('[id="2024-electricity-forecasting"]')).toBeInViewport();
+});
+
+test("All entries comes before Highlights, and Highlights stays the default", async ({ page }) => {
+  await page.goto("/timeline");
+  const choices = page.locator("[data-toolbar] [data-scope-choice]");
+  await expect(choices).toContainText(["All entries", "Highlights"]);
+  await expect(choices.nth(1)).toHaveAttribute("aria-pressed", "true");
+});
+
 test("multi-select filters survive a sort, a reload, and a trip to Review", async ({ page }) => {
   await page.goto("/timeline?scope=all");
   await page.locator("[data-filters-toggle]").click();

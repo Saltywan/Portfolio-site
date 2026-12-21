@@ -86,7 +86,7 @@ test("Enter after replacing a search follows the new result", async ({ page }) =
     el.dispatchEvent(new Event("input", { bubbles: true }));
     el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   });
-  await expect(page).toHaveURL(/#2025-thai-semantic-eot$/);
+  await expect(page).toHaveURL(/\/timeline\/2025-thai-semantic-eot$/);
 });
 
 test("a month shares one preview across its stack and supports arrow keys", async ({ page }) => {

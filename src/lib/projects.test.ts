@@ -114,6 +114,12 @@ describe("Timeline destinations", () => {
       ]);
     }
   });
+  test("an entry's own page comes first", () => {
+    expect(entryDestinations(undefined, undefined, "https://example.com/paper", [], "2026-example")).toEqual([
+      { label: "Details", href: "/timeline/2026-example" },
+      { label: "Paper", href: "https://example.com/paper" },
+    ]);
+  });
   test("an entry's own links work alone, come after the project, and never repeat", () => {
     const article = { label: "Article", href: "https://example.com/news" };
     expect(entryDestinations(undefined, undefined, undefined, [article])).toEqual([article]);
