@@ -12,6 +12,10 @@ preview: "Finding objects and reading text in images."
 summary: "Object detection and OCR with OpenCV and YOLO."
 ---
 
-*[Rough notes in your own words. What you worked on, what was hard, what you would do differently. It does not need to be polished.]*
+An internship from before university. It was the last stage of the SuperAI Engineer program, which places people with partner companies.
 
-*[Add a screenshot or a diagram only if it helps, and only what you are allowed to share.]*
+## What I did
+
+- Built image processing and object detection with OpenCV and YOLO.
+- Used OCR to pull text out of images.
+- Cleaned and explored data with Pandas, and made charts with Matplotlib and Seaborn.

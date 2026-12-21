@@ -44,7 +44,7 @@ test.describe("projects list", () => {
       /^jpext/,
       /^Peer/,
       /^arXiv cs\.AI map/,
-      /^\[Project name\]/,
+      /^AniLearn/,
       /^Medication Reader/,
       /^Video chaptering/,
     ]);
@@ -63,7 +63,7 @@ test.describe("projects list", () => {
   });
 
   test("the grid opens local project pages", async ({ page }) => {
-    await expect(page.getByRole("link", { name: /^\[Project name\]/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /^AniLearn/ })).toHaveAttribute(
       "href",
       "/projects/ais-jump-2026",
     );
@@ -142,7 +142,7 @@ test.describe("projects list", () => {
     await expect(names.first()).toContainText("Thai Binoculars");
     await expect(page.locator("[data-date-label]").first()).toContainText("Apr 2024 · Backlog");
     await sort.selectOption("newest");
-    await expect(names.nth(4)).toContainText("[Project name]");
+    await expect(names.nth(4)).toContainText("AniLearn");
     await expect(names.last()).toContainText("Thai Binoculars");
     await sort.selectOption("featured");
     await expect(names.nth(2)).toContainText("arXiv");
@@ -191,6 +191,27 @@ test.describe("projects list", () => {
     await expect(page.locator("[data-list-item]:visible")).toHaveCount(7);
   });
 
+  test("the back link returns to the Timeline row or Home section that was clicked", async ({ page }) => {
+    await page.goto("/timeline?scope=all&tag=Hackathon");
+    const row = page.locator('[id="2026-codex-hackathon"]');
+    await row.getByRole("link", { name: /^Project/ }).click();
+    await expect(page).toHaveURL(/projects\/medication-reader$/);
+    await expect(page.locator("[data-collection-back]")).toHaveText(["← Timeline", "← Timeline"]);
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/timeline\?.*tag=Hackathon.*#2026-codex-hackathon$/);
+    await expect(row).toBeInViewport();
+
+    await page.goto("/");
+    await page.locator("#projects .xlink").first().click();
+    await expect(page.locator(".back")).toHaveText("← Home");
+    await page.locator(".adjacent [rel=next]").click();
+    await expect(page.locator(".back")).toHaveText("← All projects");
+    await page.goBack();
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/\/#projects$/);
+    await expect(page.locator("#projects h2")).toBeInViewport();
+  });
+
   test("filter survives a detail visit and stays in this tab", async ({ page }) => {
     await page.goto("/projects?tag=Hackathon&sort=oldest");
     await page.locator("article:visible .plink").first().click();
@@ -224,7 +245,7 @@ test.describe("project page", () => {
   });
 
   test("header, event line and links", async ({ page }) => {
-    await expect(page.locator("h1")).toHaveText("[Project name]");
+    await expect(page.locator("h1")).toHaveText("AniLearn");
     await expect(page.locator(".pmeta")).toContainText("Team Jumbo37");
     const event = page.locator(".pevent a");
     await expect(event).toHaveAttribute("href", "/timeline#2026-ais-jump-hackathon");
@@ -237,7 +258,7 @@ test.describe("project page", () => {
   });
 
   test("the body renders and the Journal backlink lists its post", async ({ page }) => {
-    await expect(page.locator(".prose h2").first()).toHaveText("[Why we built it]");
+    await expect(page.locator(".prose h2").first()).toHaveText("What it does");
     const jback = page.locator(".jback");
     await expect(jback.getByRole("link")).toHaveAttribute("href", "/posts/building-the-hackathon-project");
     await expect(jback).toContainText("Post · Nov 2026");

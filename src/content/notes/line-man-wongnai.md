@@ -12,6 +12,15 @@ preview: "Personalized menu suggestions at checkout."
 summary: "Shipped a personalized ranker to the checkout page and built an agentic workflow for deploying models."
 ---
 
-*[Rough notes in your own words. What you worked on, what was hard, what you would do differently. It does not need to be polished.]*
+I worked on People Also Order, the suggestions you see at checkout in the LINE MAN app.
 
-*[Add a screenshot or a diagram only if it helps, and only what you are allowed to share.]*
+## What I did
+
+- Put a personalized LightGBM ranker on the checkout page. It picks which menu items to suggest to each person.
+- Built the service around it with gRPC and connected it to the feature store.
+- Load tested it with k6 and tuned it for busy hours.
+- Released it in stages, starting with a small share of real traffic.
+
+I also built an agentic workflow that helps with deploying and tuning models, which made getting a model to production about twice as fast.
+
+At the end, our project was one of six picked to present to the CEO and CTO.
