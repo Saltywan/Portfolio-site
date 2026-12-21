@@ -1,11 +1,29 @@
-// Only an actual click from the matching list earns a contextual return link.
-// A search, Home or adjacent item keeps the explicit unfiltered destination.
+import { originKey, returnLink, type Origin } from "../lib/return-link";
+
+// Only an actual click earns a contextual return link: back to the filtered list, or to the
+// Timeline row or Home section that was clicked. A search or adjacent item keeps the default.
 function restoreReturnLinks(): void {
   const links = document.querySelectorAll<HTMLAnchorElement>("[data-collection-back]");
   const path = links[0]?.pathname;
   if (!path || !document.referrer) return;
   const from = new URL(document.referrer);
-  if (from.origin !== location.origin || from.pathname.replace(/\/$/, "") !== path) return;
+  if (from.origin !== location.origin) return;
+  if (from.pathname.replace(/\/$/, "") !== path) {
+    try {
+      const here = location.href.split("#")[0] ?? "";
+      const saved = sessionStorage.getItem(originKey(here));
+      const origin = saved ? (JSON.parse(saved) as Origin) : undefined;
+      const target = returnLink(origin, here, document.referrer);
+      if (!target) return;
+      for (const link of links) {
+        link.href = target.href;
+        link.textContent = target.label;
+      }
+    } catch {
+      // Storage unavailable or invalid: keep the default link.
+    }
+    return;
+  }
   try {
     const saved = sessionStorage.getItem("wan-filters-" + path.slice(1) + "-scroll");
     if (!saved) return;
