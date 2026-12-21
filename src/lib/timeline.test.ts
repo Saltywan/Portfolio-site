@@ -253,10 +253,9 @@ describe("chartMonths, busyMonths and entriesInMonth", () => {
     // Connected Tech is 2023-04..2023-07: counted once in 2023-04, not repeated in 2023-07
     const apr2023 = series.find((item) => item.month === "2023-04");
     const jul2023 = series.find((item) => item.month === "2023-07");
-    expect(apr2023?.count).toBe(1);
-    expect(apr2023?.blocks).toEqual([{ entryId: "2023-connected-tech-intern", category: "work" }]);
-    expect(jul2023?.count).toBe(1);
-    expect(jul2023?.blocks.map((block) => block.entryId)).toEqual(["2023-ai-text-detection"]);
+    expect(apr2023?.count).toBe(3);
+    expect(apr2023?.blocks).toContainEqual({ entryId: "2023-connected-tech-intern", category: "work" });
+    expect(jul2023?.count).toBe(0);
 
     // LINE MAN Wongnai is 2026-06..2026-07: counted once in 2026-06
     const jun2026 = series.find((item) => item.month === "2026-06");

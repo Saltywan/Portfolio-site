@@ -61,6 +61,8 @@
   host: NECTEC
   competition:
     name: AI Thailand Benchmark, Safety Guardrail
+  links:
+    - { label: Results, href: "https://www.facebook.com/aithailandcommu/posts/1035331969288034/" }
 
 - id: 2026-lmwn-intern
   date: "2026-06"
@@ -170,17 +172,18 @@
   host: KMUTT
 
 - id: 2025-new-gen-inventors-paimai
-  date: "2025-01"
+  date: "2025-02"
   title: Thailand New Gen Inventors Award 2025 (PAIMAI)
   detail: An AI agent that plans personalized trips in Thailand. I mostly tagged along.
   placing: Gold
   tags: [Award, AI, Competition]
   host: NRCT
-
-# 2024
   competition:
     name: Thailand New Gen Inventors Award 2025
+  links:
+    - { label: KMUTT post, href: "https://www.facebook.com/eng.kmutt/posts/1048462207326300/" }
 
+# 2024
 - id: 2024-apicta-binoculars
   date: "2024-12"
   title: Asia Pacific ICT Award 2024 (Binoculars)
@@ -209,6 +212,8 @@
   placing: 3rd
   tags: [AI, Hackathon, Competition]
   host: "SuperAI, CMU"
+  links:
+    - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/1069375768528290/" }
 
 - id: 2024-ticta-binoculars
   date: "2024-08"
@@ -231,10 +236,12 @@
 - id: 2024-krungsri-kmitl-mindai
   date: "2024-08"
   title: Krungsri Universe x KMITL Hackathon 2024 (MindAI)
-  detail: MindAI makes learning flashcards for people with autism.
+  detail: MindAI makes learning flashcards for people with autism. 122 teams signed up.
   placing: 2nd
   tags: [AI, Hackathon, Competition]
   host: "Krungsri, KMITL"
+  links:
+    - { label: Results, href: "https://www.facebook.com/SciKmitl/posts/1030047865792323/" }
 
 - id: 2024-northern-thai-translation
   date: "2024-08"
@@ -246,6 +253,8 @@
   host: "SuperAI, CMU"
   competition:
     name: Translating Northern Thai Texts into Thai
+  links:
+    - { label: Results, href: "https://www.facebook.com/DataScienceCMU/posts/993197282602764/" }
 
 - id: 2024-open-parliament-hackathon
   date: "2024-08"
@@ -299,21 +308,14 @@
   host: AIAT
   competition:
     name: SuperAI Engineer Season 3
+  links:
+    - { label: Medal list, href: "https://superai.aiat.or.th/2023/hall-of-fame-2022/bronze-medal/" }
 
 - id: 2023-connected-tech-intern
   date: "2023-04"
   end: "2023-07"
   title: Connected Tech, Data Scientist Intern
   tags: [Work, AI, Before uni]
-
-- id: 2023-ai-text-detection
-  date: "2023-07"
-  title: Detection of AI-generated Texts Hackathon
-  detail: Given two summaries, tell which one a person wrote and which one AI wrote.
-  placing: 1st
-  tags: [AI, Hackathon, Before uni, Competition]
-  star: true
-  host: SuperAI
 
 - id: 2023-thai-name-matching
   date: "2023-06"
@@ -334,13 +336,26 @@
   tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, CMU"
 
+- id: 2023-ai-text-detection
+  date: "2023-04"
+  title: Detection of AI-generated Texts Hackathon
+  detail: Given two summaries, tell which one a person wrote and which one AI wrote.
+  placing: 1st
+  tags: [AI, Hackathon, Before uni, Competition]
+  star: true
+  host: SuperAI
+  links:
+    - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/712071740925363/" }
+
 - id: 2023-diabetic-retinopathy
-  date: "2023-05"
+  date: "2023-04"
   title: Diabetic Retinopathy Hackathon
   detail: Spotting diabetic eye disease in retina photos.
   placing: Consolation prize
   tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, KKU"
+  links:
+    - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/692721619527042/" }
 
 # 2022
 - id: 2022-ict-challenge
@@ -361,6 +376,7 @@
 
 - id: 2022-caicamp-gen-5
   date: "2022-10"
+  end: "2022-12"
   title: CAICAMP Gen 5
   detail: An AI camp with online classes and a group project to pitch.
   tags: [Program, AI, Before uni]
