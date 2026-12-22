@@ -5,6 +5,7 @@ import {
   CATEGORY_LABEL,
   deriveCategory,
   formatMonthRange,
+  reviewMonth,
   SHORT_MONTHS,
   type YearInReview,
   type YearMonth,
@@ -85,8 +86,10 @@ const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC"
             <ul>
               {entries.map((entry) => (
                 <li>
-                  <a href={`/timeline#${entry.id}`}>
-                    {!month && <time datetime={entry.date}>{formatMonthRange(entry.date)}</time>}
+                  <a href={`/timeline#${entry.id}`} draggable="false">
+                    {!month && (
+                      <time datetime={reviewMonth(entry)}>{formatMonthRange(reviewMonth(entry))}</time>
+                    )}
                     <span>
                       {month && entry.star && (
                         <span class="star" role="img" aria-label="Highlight">

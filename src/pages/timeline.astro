@@ -133,13 +133,14 @@ const art = {
                 class="trow"
                 id={entry.id}
                 data-entry
+                data-row={links.length > 0 ? "" : undefined}
                 data-date={entry.date}
                 data-tags={entry.tags.join("|")}
                 data-star={String(entry.star)}
               >
-                <span class="td">{formatMonthRange(entry.date, entry.end)}</span>
+                <span class="td">{formatMonthRange(entry.date, entry.end, entry.separateMonths)}</span>
                 <span class="tlogo">
-                  <EntryLogo entry={entry} />
+                  <EntryLogo entry={entry} size={56} />
                 </span>
                 <div class="tt">
                   <div class="entry-title">
@@ -162,7 +163,8 @@ const art = {
                       <span class="destinations">
                         {links.map(({ label, href }, i) => (
                           <a
-                            class:list={["destination", { primary: i === 0 }]}
+                            class:list={["destination", { "primary row-link": i === 0 }]}
+                            data-row-link={i === 0 ? "" : undefined}
                             href={href}
                             target={isExternalHref(href) ? "_blank" : undefined}
                             rel={isExternalHref(href) ? "noopener noreferrer" : undefined}
@@ -372,7 +374,7 @@ const art = {
     grid-column-end: -1;
   }
   .trow.hit,
-  .trow:has(.primary:is(:hover, :focus-visible)) {
+  .trow[data-row]:is(:hover, :has(.primary:focus-visible)) {
     --hv: color-mix(in srgb, var(--accent) 8%, transparent);
     background: var(--hv);
     box-shadow:
@@ -438,7 +440,7 @@ const art = {
     .row-arrow {
       transition: translate 0.15s;
     }
-    .trow:has(.primary:is(:hover, :focus-visible)) .row-arrow {
+    .trow[data-row]:is(:hover, :has(.primary:focus-visible)) .row-arrow {
       translate: 3px;
     }
   }
@@ -465,8 +467,6 @@ const art = {
     background: var(--tile);
   }
   .primary::after {
-    content: "";
-    position: absolute;
     inset: 0 -10px;
     border-radius: 8px;
   }
@@ -477,11 +477,7 @@ const art = {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
   }
-  .destination:not(.primary) {
-    position: relative;
-    z-index: 1;
-  }
-  .trow:has(.primary:is(:hover, :focus-visible)) .entry-title {
+  .trow[data-row]:is(:hover, :has(.primary:focus-visible)) .entry-title {
     color: var(--accent-strong);
   }
   @media (prefers-reduced-motion: no-preference) {

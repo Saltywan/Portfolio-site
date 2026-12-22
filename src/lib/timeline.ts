@@ -76,6 +76,8 @@ export interface TimelineEntry {
   readonly id: string;
   readonly date: YearMonth;
   readonly end?: YearMonth;
+  /** True when it happened in those two months but not in between: "Jul, Oct", not "Jul–Oct". */
+  readonly separateMonths?: boolean;
   readonly title: string;
   /** One-line wording for the Front's Latest list ("Guardrails paper accepted at iSAI-NLP"). */
   readonly short?: string;
@@ -266,8 +268,18 @@ function shortMonthName(monthNumber: number): string {
   return SHORT_MONTHS[monthNumber - 1] ?? "";
 }
 
-function effectiveDate(entry: TimelineEntry): YearMonth {
+/** The month an entry finished, which is where the Timeline lists it. */
+export function effectiveDate(entry: TimelineEntry): YearMonth {
   return entry.end ?? entry.date;
+}
+
+/**
+ * The month Year in review files an entry under: its start month, or its last month when it
+ * ran into a later year, so the review matches the Timeline's year sections.
+ */
+export function reviewMonth(entry: TimelineEntry): YearMonth {
+  const finish = effectiveDate(entry);
+  return finish.slice(0, 4) === entry.date.slice(0, 4) ? entry.date : finish;
 }
 
 /**
@@ -332,6 +344,17 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
         issues.push(`${label}: "end" (${item.end}) cannot be earlier than "date" (${date}).`);
       } else {
         end = item.end;
+      }
+    }
+
+    let separateMonths: boolean | undefined;
+    if (item.separateMonths !== undefined) {
+      if (typeof item.separateMonths !== "boolean") {
+        issues.push(`${label}: "separateMonths" must be a boolean.`);
+      } else if (item.end === undefined) {
+        issues.push(`${label}: "separateMonths" needs an "end" month.`);
+      } else {
+        separateMonths = item.separateMonths;
       }
     }
 
@@ -517,6 +540,7 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
         id,
         date,
         ...(end !== undefined ? { end } : {}),
+        ...(separateMonths !== undefined ? { separateMonths } : {}),
         title,
         ...(short !== undefined ? { short } : {}),
         ...(detail !== undefined ? { detail } : {}),
@@ -599,7 +623,7 @@ export function toBangkokYearMonth(now: Date): YearMonth {
 /**
  * Formats an entry date for Front rows ("Oct 2026", "Jun–Jul 2026", "Nov 2025–Feb 2026").
  */
-export function formatEntryDate(date: YearMonth, end?: YearMonth): string {
+export function formatEntryDate(date: YearMonth, end?: YearMonth, separateMonths = false): string {
   const start = parseYearMonthParts(date);
   const startLabel = shortMonthName(start.monthNumber);
   if (end === undefined || end === date) {
@@ -607,16 +631,17 @@ export function formatEntryDate(date: YearMonth, end?: YearMonth): string {
   }
   const finish = parseYearMonthParts(end);
   const finishLabel = shortMonthName(finish.monthNumber);
+  const to = separateMonths ? ", " : "–";
   if (start.year === finish.year) {
-    return `${startLabel}–${finishLabel} ${start.year}`;
+    return `${startLabel}${to}${finishLabel} ${start.year}`;
   }
-  return `${startLabel} ${start.year}–${finishLabel} ${finish.year}`;
+  return `${startLabel} ${start.year}${to}${finishLabel} ${finish.year}`;
 }
 
 /**
  * Formats a month or range for Timeline rows under a year heading ("Oct", "Jun–Jul").
  */
-export function formatMonthRange(date: YearMonth, end?: YearMonth): string {
+export function formatMonthRange(date: YearMonth, end?: YearMonth, separateMonths = false): string {
   const start = parseYearMonthParts(date);
   const startLabel = shortMonthName(start.monthNumber);
   if (end === undefined || end === date) {
@@ -624,10 +649,12 @@ export function formatMonthRange(date: YearMonth, end?: YearMonth): string {
   }
   const finish = parseYearMonthParts(end);
   const finishLabel = shortMonthName(finish.monthNumber);
+  const to = separateMonths ? ", " : "–";
   if (start.year === finish.year) {
-    return `${startLabel}–${finishLabel}`;
+    return `${startLabel}${to}${finishLabel}`;
   }
-  return `${startLabel} ${start.year}–${finishLabel} ${finish.year}`;
+  // Non-breaking spaces, so the narrow date column only wraps after the dash.
+  return `${startLabel}\u00a0${start.year}${to}${finishLabel}\u00a0${finish.year}`;
 }
 
 /**
@@ -830,12 +857,12 @@ export function findUniDividerPosition(entries: readonly TimelineEntry[]): UniDi
 }
 
 /**
- * Distinct start years present in the timeline, descending.
+ * Distinct years in Year in review, descending.
  */
 export function availableReviewYears(entries: readonly TimelineEntry[]): number[] {
   const years = new Set<number>();
   for (const entry of entries) {
-    years.add(parseYearMonthParts(entry.date).year);
+    years.add(parseYearMonthParts(reviewMonth(entry)).year);
   }
   return [...years].sort((a, b) => b - a);
 }
@@ -846,7 +873,9 @@ export function availableReviewYears(entries: readonly TimelineEntry[]): number[
  */
 export function deriveYearInReview(entries: readonly TimelineEntry[], year: number): YearInReview {
   const yearPrefix = `${String(year).padStart(4, "0")}-`;
-  const yearEntries = sortEntriesNewestFirst(entries).filter((entry) => entry.date.startsWith(yearPrefix));
+  const yearEntries = sortEntriesNewestFirst(entries).filter((entry) =>
+    reviewMonth(entry).startsWith(yearPrefix),
+  );
 
   const byMonth = new Map<YearMonth, TimelineEntry[]>();
   const categoryCounts: Record<Category, number> = {
@@ -861,11 +890,12 @@ export function deriveYearInReview(entries: readonly TimelineEntry[], year: numb
     const category = deriveCategory(entry.tags);
     categoryCounts[category] += 1;
 
-    const existing = byMonth.get(entry.date);
+    const month = reviewMonth(entry);
+    const existing = byMonth.get(month);
     if (existing !== undefined) {
       existing.push(entry);
     } else {
-      byMonth.set(entry.date, [entry]);
+      byMonth.set(month, [entry]);
     }
   }
 

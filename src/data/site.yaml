@@ -7,7 +7,8 @@
   description: Work and life of Thanapol Popit.
   # Shown in the footer as "Last patched Dec 2026". Update it when the site changes.
   lastPatched: "2026-12"
-  email: "[public email]"
+  # Keep the [at] and [dot]: they hide the address from spam bots (EmailLink.astro).
+  email: hello [at] saltywan [dot] com
 
   # Selected competitions on Home, in display order. Use up to six Timeline IDs.
   # Remove a line to show fewer or use [] to hide the section.
@@ -35,11 +36,11 @@
   # characters so it fits the two lines reserved for it on phones.
   tagline: Computer Engineering at KMUTT, Bangkok.
   intros:
-    - AI / ML engineer who can do a little data science and cybersecurity.
-    - Cybersecurity guy who can do a bit of AI and ML.
-    - I work on AI and ML, mostly Thai language and speech.
-    - AI engineer. Sometimes a cybersecurity guy.
-    - Sometimes a "Software Engineer"
+    - AI / ML engineer who can do a little data science and cybersecurity
+    - Cybersecurity guy who can do a bit of AI and ML
+    - I work on AI and ML, mostly Thai language and speech
+    - AI engineer, sometimes a cybersecurity guy
+    - Sometimes a "software engineer"
     - Please hire me
     - John AI
     - John Engineer
@@ -62,9 +63,9 @@
   about:
     blurb: I go by Wan (ว่าน), which is a kind of plant, hence the icon. I live in Bangkok and study Computer Engineering at KMUTT.
     facts:
-      - { label: Right now, value: "[What you are working on]" }
-      - { label: Into, value: "[Mountains? Japanese? Your call]" }
-      - { label: Languages, value: "Thai native\nEnglish fluent, C1 (TOEIC 985: 495\_listening, 490\_reading)\nJapanese こんにちは" }
+      - { label: Right now, value: "My senior project, and planning for jobs after I graduate" }
+      - { label: Into, value: "YouTube, anime, movies, VTubers, mountains, and games now and then" }
+      - { label: Languages, value: "Thai (native)\nEnglish (fluent, C1), TOEIC 985: 495\_listening, 490\_reading\nJapanese (こんにちは)" }
 
   # Timeline: label of the divider above the newest "Before uni" entry.
   uniDivider: Started at KMUTT, 2023
@@ -73,7 +74,6 @@
   logos:
     NECTEC: nectec
     NCSA: ncsa
-    KMUTT: kmutt
     "2600 Thailand": 2600-thailand
     NRCT: nrct
     "SuperAI, CMU": super-ai-engineer
@@ -92,7 +92,6 @@
     "Krungsri, KMITL": kmitl
     Thai Parliament: thai-parliament
     KMUTT CPE: cpe-kmutt
-    ExxonMobil Thailand: exxonmobil
     SIT KMUTT: sit-kmutt
     ICT Mahidol: mahidol
     42 Bangkok: 42-bangkok

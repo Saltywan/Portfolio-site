@@ -2,6 +2,8 @@
 // The Front's hero: a sky that follows Bangkok time (src/lib/sky.ts), the header,
 // the intro and three photo prints. The build bakes in a fixed midday sky so the page
 // reads without JavaScript; src/scripts/front-sky.ts then moves it to the real time.
+// .view fills the first screen. The "panel" slot sits below it, so opening the month
+// panel adds height underneath and the scene stays still.
 import type { CollectionEntry } from "astro:content";
 import { DEFAULT_STATIC_INSTANT, skyAt, skyCssVars, skyGradient } from "../lib/sky";
 import PhotoPrint from "./PhotoPrint.astro";
@@ -71,56 +73,64 @@ const TILTS = ["-3deg", "2.5deg", "-1.5deg"];
 ---
 
 <div class="skybox" id="top" style={skyStyle} data-sky data-meteor={JSON.stringify(site.meteor)}>
-  <div class="fx" aria-hidden="true">
-    <div class="realsky">
-      <div class="drift g"></div>
-      <div class="drift c"></div>
+  <div class="view">
+    <div class="fx" aria-hidden="true">
+      <div class="realsky">
+        <div class="drift g"></div>
+        <div class="drift c"></div>
+      </div>
+      <span class="meteor" hidden data-meteor></span>
+      {STARS.map(([x, y, size]) => (
+        <span class="star" style={`left:${x}%;top:${y}%;width:${size}px;height:${size}px`} />
+      ))}
+      <div class="sun" data-sun></div>
+      <div class="moon" hidden data-moon></div>
+      <svg class="flock f1" viewBox="0 0 160 50">
+        <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
+        <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
+        <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
+        <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
+      </svg>
+      <svg class="flock f2" viewBox="0 0 160 50">
+        <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
+        <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
+        <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
+        <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
+      </svg>
+      <div class="branch"></div>
     </div>
-    <span class="meteor" hidden data-meteor></span>
-    {STARS.map(([x, y, size]) => (
-      <span class="star" style={`left:${x}%;top:${y}%;width:${size}px;height:${size}px`} />
-    ))}
-    <div class="sun" data-sun></div>
-    <div class="moon" hidden data-moon></div>
-    <svg class="flock f1" viewBox="0 0 160 50">
-      <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
-    </svg>
-    <svg class="flock f2" viewBox="0 0 160 50">
-      <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0"></path>
-      <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0"></path>
-    </svg>
-    <div class="branch"></div>
-  </div>
-  <SiteHeader site={site} />
-  <div class="wrap hero">
-    <div class="hi">
-      <h1>
-        {site.brand} <span lang="ja">です</span>
-      </h1>
-      <p class="intro-line" data-intro={JSON.stringify(site.intros)}>
-        {site.intros[0]}
-      </p>
-      <p class="tagline">{site.tagline}</p>
-      <div class="links">
-        {site.elsewhere.map((link) => (
-          <a href={link.href} target="_blank" rel="me noopener noreferrer">
-            {link.label}
-          </a>
+    <SiteHeader site={site} />
+    <div class="wrap hero">
+      <div class="hi">
+        <h1>
+          {site.brand} <span lang="ja">です</span>
+        </h1>
+        <p class="intro-line" data-intro={JSON.stringify(site.intros)}>
+          {site.intros[0]}
+        </p>
+        <p class="tagline">{site.tagline}</p>
+        <div class="links">
+          {site.elsewhere.map((link) => (
+            <a href={link.href} target="_blank" rel="me noopener noreferrer">
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="prints">
+        {site.heroPhotos.slice(0, 3).map((photo, i) => (
+          <div class={`pslot p${i + 1}`}>
+            <PhotoPrint
+              caption={photo.caption}
+              tilt={TILTS[i] ?? "0deg"}
+              photo={photo.photo}
+              alt={photo.alt}
+            />
+          </div>
         ))}
       </div>
     </div>
-    <div class="prints">
-      {site.heroPhotos.slice(0, 3).map((photo, i) => (
-        <div class={`pslot p${i + 1}`}>
-          <PhotoPrint caption={photo.caption} tilt={TILTS[i] ?? "0deg"} photo={photo.photo} alt={photo.alt} />
-        </div>
-      ))}
-    </div>
+    <slot />
   </div>
-  <slot />
+  <slot name="panel" />
 </div>

@@ -1,5 +1,5 @@
 ---
-name: arXiv cs.AI map
+name: arXiv cs.AI Map
 summary: "An interactive map of 36,585 arXiv abstracts using Stella embeddings and BERTopic."
 sortMonth: "2025-05"
 tags: [Uni, AI]

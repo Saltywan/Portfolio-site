@@ -1,5 +1,7 @@
 ---
 // The organizer's logo in an entry's small tile. Entries without one keep the drawn scene.
+// Logo files are 224px squares, twice the largest tile. There is no 3x version: it costs
+// more to download and looks the same at this size. Unreadably small taglines are cropped off.
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import { getEntry } from "astro:content";
@@ -9,15 +11,17 @@ import EntryArt from "./EntryArt.astro";
 
 interface Props {
   entry: TimelineEntry;
+  /** The tile's drawn size in px. Match it exactly, or the browser rescales and blurs the logo. */
+  size: number;
 }
-const { entry } = Astro.props;
+const { entry, size } = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>("../assets/logos/*.webp", { eager: true });
 const site = await getEntry("site", "site");
 const logo = files[`../assets/logos/${entryLogo(entry, site?.data.logos ?? {})}.webp`]?.default;
 ---
 
 {logo ? (
-  <Image src={logo} alt="" aria-hidden="true" width={56} height={56} densities={[1, 2, 3]} />
+  <Image src={logo} alt="" aria-hidden="true" width={size} height={size} densities={[1, 2]} quality={85} />
 ) : (
   <EntryArt entry={entry} />
 )}

@@ -40,13 +40,13 @@ const timelineEntries = validateTimelineEntries(Bun.YAML.parse(rawTimelineYaml))
 const siteYamlText = await Bun.file(new URL("../data/site.yaml", import.meta.url)).text();
 
 describe("src/data/timeline.yaml", () => {
-  test("parses natively via Bun.YAML and validates all 47 entries", () => {
-    expect(timelineEntries).toHaveLength(47);
+  test("parses natively via Bun.YAML and validates all 46 entries", () => {
+    expect(timelineEntries).toHaveLength(46);
   });
 
   test("has unique, stable permanent ids", () => {
     const ids = timelineEntries.map((entry) => entry.id);
-    expect(new Set(ids).size).toBe(47);
+    expect(new Set(ids).size).toBe(46);
     expect(ids).toContain("2026-ai-benchmark-guardrail");
     expect(ids).toContain("2026-thai-llm-guardrails");
     expect(ids).toContain("2024-ticta-binoculars");
@@ -221,7 +221,18 @@ describe("dates and Bangkok timezone", () => {
 
     expect(formatMonthRange("2026-10")).toBe("Oct");
     expect(formatMonthRange("2026-06", "2026-07")).toBe("Jun–Jul");
-    expect(formatMonthRange("2025-11", "2026-02")).toBe("Nov 2025–Feb 2026");
+    expect(formatMonthRange("2025-11", "2026-02")).toBe("Nov\u00a02025–Feb\u00a02026");
+  });
+
+  test("lists separate months with a comma", () => {
+    expect(formatMonthRange("2022-07", "2022-10", true)).toBe("Jul, Oct");
+    expect(formatEntryDate("2022-07", "2022-10", true)).toBe("Jul, Oct 2022");
+  });
+
+  test("Year in review files an entry that crossed a year under the year it ended", () => {
+    const ids = (year: number) => deriveYearInReview(timelineEntries, year).highlights.map(({ id }) => id);
+    expect(ids(2023)).toContain("2023-superai-season-3");
+    expect(ids(2022)).not.toContain("2023-superai-season-3");
   });
 });
 
@@ -248,7 +259,7 @@ describe("chartMonths, busyMonths and entriesInMonth", () => {
   test("counts every entry — including multi-month ranges — ONCE in its START month", () => {
     const series = chartMonths(timelineEntries, new Date("2026-12-19T12:00:00Z"));
     const totalCounted = series.reduce((sum, item) => sum + item.count, 0);
-    expect(totalCounted).toBe(47);
+    expect(totalCounted).toBe(46);
 
     // Connected Tech is 2023-04..2023-07: counted once in 2023-04, not repeated in 2023-07
     const apr2023 = series.find((item) => item.month === "2023-04");
@@ -292,7 +303,7 @@ describe("chartMonths, busyMonths and entriesInMonth", () => {
       next: "2024-09",
     });
 
-    expect(busy.reduce((sum, item) => sum + item.count, 0)).toBe(47);
+    expect(busy.reduce((sum, item) => sum + item.count, 0)).toBe(46);
     expect(newestBusyMonth(timelineEntries)).toBe("2026-12");
     expect(newestBusyMonth([])).toBeNull();
 
@@ -347,7 +358,7 @@ describe("Timeline grouping, uni divider and visible row tags", () => {
     expect(groups.map((group) => [group.year, group.entries.length])).toEqual([
       [2026, 9],
       [2025, 10],
-      [2024, 13],
+      [2024, 12],
       [2023, 7],
       [2022, 8],
     ]);
@@ -358,7 +369,7 @@ describe("Timeline grouping, uni divider and visible row tags", () => {
     expect(position).toEqual({
       beforeEntryId: "2023-connected-tech-intern",
       year: 2023,
-      index: 34,
+      index: 33,
     });
 
     const onlyUniEntries = timelineEntries.filter((entry) => !entry.tags.includes("Before uni"));
@@ -376,7 +387,7 @@ describe("deriveYearInReview", () => {
     const review2024 = deriveYearInReview(timelineEntries, 2024);
 
     expect(review2024.year).toBe(2024);
-    expect(review2024.totalEntries).toBe(13);
+    expect(review2024.totalEntries).toBe(12);
 
     // Sections order: months first, then highlights
     expect(review2024.sections.map((section) => section.kind)).toEqual(["months", "highlights"]);
@@ -385,7 +396,7 @@ describe("deriveYearInReview", () => {
 
     // Months are chronological ascending with entries
     expect(review2024.months.map((m) => [m.month, m.entries.length])).toEqual([
-      ["2024-06", 2],
+      ["2024-06", 1],
       ["2024-07", 1],
       ["2024-08", 6],
       ["2024-09", 2],
@@ -486,7 +497,7 @@ describe("draft exclusion across Timeline views", () => {
     const preview = filterPublished(withDraft, { showDrafts: true });
 
     expect(published).toHaveLength(46);
-    expect(preview).toHaveLength(48);
+    expect(preview).toHaveLength(47);
 
     expect(deriveLatest(published).some((e) => e.id === draftEntry.id)).toBe(false);
     expect(deriveResearch(published).some((e) => e.id === draftEntry.id)).toBe(false);

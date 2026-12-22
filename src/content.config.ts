@@ -14,6 +14,8 @@ const timeline = defineCollection({
     id: z.string(),
     date: yearMonth,
     end: yearMonth.optional(),
+    /** True when date and end are two separate months, shown as "Jul, Oct". */
+    separateMonths: z.boolean().optional(),
     title: z.string().min(1),
     short: z.string().min(1).optional(),
     placing: z.string().optional(),
@@ -53,7 +55,7 @@ const site = defineCollection({
     description: z.string(),
     lastPatched: yearMonth,
     selectedCompetitions: z.array(z.string().min(1)).max(HOME_COMPETITION_LIMIT),
-    email: z.string(),
+    email: z.string().refine((value) => !value.includes("@"), 'Write it as "name [at] domain [dot] com"'),
     nav: z.array(z.object({ key: z.string(), label: z.string(), href: z.string() })).min(1),
     elsewhere: z.array(link),
     tagline: z.string(),

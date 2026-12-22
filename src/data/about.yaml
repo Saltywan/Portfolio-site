@@ -7,13 +7,19 @@
   # Paragraphs after the opening line (site.yaml about.blurb).
   intro:
     - I'm shy and don't really approach people first, so feel free to say hi.
-    - "[A few more lines from you.]"
+    - I'm still figuring out my goals. One of them is to be rich.
 
   story:
-    heading: "[A heading in your words]"
+    heading: How I got into AI
     paragraphs:
-      - "[How you got into computers, AI or security. As long or short as you like.]"
-      - "[Another paragraph if there is more to say.]"
+      - In school I was only good at two things, English and computers. By computers I mean tech and IT, not so much coding.
+      - >-
+        In my last year of high school I knew a bit of Python and C and barely anything else. Then I found
+        Super AI Engineer on Facebook. It runs bootcamps that teach AI and has you train and use models on
+        real tasks. I joined, and came out of it with some idea of how to do AI.
+      - >-
+        I also played a few CTFs in high school and did all right. I think AI and cybersecurity are the two
+        areas of tech with the most potential. I've mostly focused on AI since then.
 
   # Shown next to the event photo.
   event:
@@ -24,9 +30,10 @@
       label: "[Hackathon or event photo]"
 
   outside:
-    heading: "[Outside of computers]"
+    heading: Outside of computers
     paragraphs:
-      - "[Whatever you do when you are not doing this.]"
+      - I watch a lot of YouTube, anime and movies, and VTubers too. I used to play games a lot, but now I barely do.
+      - I like mountains. I'm an introvert and I've been a shut-in for a while, so I want to get out to more places and visit other countries.
     photo:
       label: "[Big photo: mountains or a trip]"
       caption: "[Where, and roughly when]"

@@ -1,6 +1,7 @@
 ---
 // Footer over the landscape photo: name, last update, page links and elsewhere links.
 import type { CollectionEntry } from "astro:content";
+import EmailLink from "./EmailLink.astro";
 import { isPlaceholder } from "../lib/projects";
 import { formatEntryDate, type YearMonth } from "../lib/timeline";
 
@@ -36,7 +37,7 @@ const patched = formatEntryDate(site.lastPatched as YearMonth);
       <p class="t2">Last patched {patched}</p>
       {!isPlaceholder(site.email) && (
         <p class="contact">
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <EmailLink email={site.email} />
         </p>
       )}
     </div>

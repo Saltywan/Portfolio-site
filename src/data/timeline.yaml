@@ -48,7 +48,7 @@
 - id: 2026-ais-jump-hackathon
   date: "2026-09"
   title: AIS JUMP THAILAND Hackathon 2026 (AniLearn)
-  detail: AniLearn turns Thai maths and physics problems into animated solutions teachers can review before sharing.
+  detail: AniLearn turns Thai math and physics problems into animated solutions teachers can review before sharing.
   short: Top 10 finalist at AIS JUMP THAILAND Hackathon
   placing: Top 10 finalist
   tags: [AI, Hackathon, Competition]
@@ -74,6 +74,7 @@
   date: "2026-06"
   end: "2026-07"
   title: LINE MAN Wongnai, Machine Learning Engineer Intern
+  detail: I worked on personalized menu suggestions at checkout and a workflow for deploying models.
   short: ML engineering internship at LINE MAN Wongnai
   tags: [Work, AI]
   star: true
@@ -81,7 +82,7 @@
 - id: 2026-thai-duplex-bench
   date: "2026-06"
   title: Thai-Duplex-Bench
-  detail: We tested how Thai voice models handle interruptions, turn-taking and service roles.
+  detail: We tested how voice models handle interruptions, turn-taking and service roles in Thai.
   tags: [Research, AI]
   star: true
   research:
@@ -128,7 +129,7 @@
 
 - id: 2025-stdio-ctf
   date: "2025-11"
-  title: STDiO CTF 2025, qualifier round
+  title: STDiO CTF 2025, Qualifier
   detail: Solved 12 of 32 challenges.
   placing: 21st
   tags: [Cybersecurity, Competition]
@@ -140,16 +141,16 @@
   detail: We built models to detect cheating, group players and predict spending from game data.
   placing: 1st
   tags: [AI, Uni, Competition]
-  host: KMUTT
+  host: KMUTT CPE
   links:
     - { label: Repo, href: "https://github.com/Saltywan/CPE342-KAGGLE" }
     - { label: Kaggle, href: "https://www.kaggle.com/competitions/cpe342-karena" }
 
 - id: 2025-cyber-top-talent
   date: "2025-08"
-  title: Thailand Cyber Top Talent 2025, qualifier
+  title: Thailand Cyber Top Talent 2025, Qualifier
   detail: 496 teams in the university division.
-  placing: "Team 8th · individual 5th"
+  placing: Team 8th, Individual 5th
   tags: [Cybersecurity, Competition]
   host: NCSA
 
@@ -157,6 +158,7 @@
   date: "2025-06"
   end: "2025-07"
   title: SCBX R&D and Innovation Lab, AI Engineer Intern
+  detail: I worked on turn detection and speech recognition for a Thai call-center voice agent.
   tags: [Work, AI]
   star: true
 
@@ -187,7 +189,7 @@
   detail: LightGBM tuned with Optuna, on about 25,000 houses.
   placing: 4th
   tags: [AI, Uni, Competition]
-  host: KMUTT
+  host: KMUTT CPE
   links:
     - { label: Kaggle, href: "https://www.kaggle.com/competitions/house-price-prediction-cpe-232-data-models" }
 
@@ -197,7 +199,7 @@
   detail: XGBoost, CatBoost and LightGBM. I placed first out of 137 on Kaggle.
   placing: 1st
   tags: [AI, Uni, Competition]
-  host: KMUTT
+  host: KMUTT CPE
   links:
     - { label: Kaggle, href: "https://www.kaggle.com/competitions/loan-approval-prediction-cpe-232-data-models-2" }
 
@@ -225,16 +227,16 @@
 
 - id: 2024-stdio-ctf
   date: "2024-10"
-  title: STDiO CTF 2024, qualifier round
+  title: STDiO CTF 2024, Qualifier
   placing: Top 20
   tags: [Cybersecurity, Competition]
   host: 2600 Thailand
 
 - id: 2024-cyber-top-talent
   date: "2024-09"
-  title: Thailand Cyber Top Talent 2024, qualifier
+  title: Thailand Cyber Top Talent 2024, Qualifier
   detail: 340 teams in the university division.
-  placing: "Team 12th · individual 45th"
+  placing: Team 12th, Individual 45th
   tags: [Cybersecurity, Competition]
   host: NCSA
 
@@ -252,6 +254,7 @@
 - id: 2024-ticta-binoculars
   date: "2024-08"
   title: Thailand ICT Awards 2024, Tertiary Student (Thai Binoculars)
+  detail: We entered our detector for AI-generated Thai text.
   placing: Merit
   tags: [Award, AI, Competition]
   star: true
@@ -262,6 +265,7 @@
 - id: 2024-higher-ed-innovation-binoculars
   date: "2024-08"
   title: Higher Education Innovation Award (Thai Binoculars)
+  detail: Another award for our detector for AI-generated Thai text.
   placing: Silver
   tags: [Award, AI, Competition]
   star: true
@@ -293,7 +297,7 @@
 - id: 2024-open-parliament-hackathon
   date: "2024-08"
   title: Open Parliament Hackathon 2024
-  detail: I worked on document embeddings using Thai Parliament’s open data.
+  detail: I worked on document embeddings using the Thai Parliament's open data.
   tags: [Hackathon, Competition]
   host: Thai Parliament
   links:
@@ -311,20 +315,9 @@
   tags: [Program]
   host: KMUTT CPE
 
-- id: 2024-exxon-hackathon
-  date: "2024-06"
-  end: "2024-07"
-  title: ExxonMobil Bootcathon 2024
-  tags: [Hackathon, Competition]
-  host: ExxonMobil Thailand
-  draft: true
-  links:
-    - label: Event
-      href: https://corporate.exxonmobil.com/locations/thailand/thailand-news-and-views/viewpoints-and-perspectives/2024/202408-exxonmobil-bootcathon
-
 - id: 2024-ai-cooking-ep1
   date: "2024-06"
-  title: AI Cooking Ep.1, AI Engineer track
+  title: AI Cooking Ep. 1, AI Engineer Track
   detail: I worked on Thai dialect speech recognition, translation and other model tasks on LANTA.
   placing: Consolation prize
   tags: [AI, Hackathon, Competition]
@@ -333,16 +326,17 @@
 # 2023
 - id: 2023-cyber-top-talent
   date: "2023-09"
-  title: Thailand Cyber Top Talent 2023, qualifier
+  title: Thailand Cyber Top Talent 2023, Qualifier
   detail: 354 teams in the university division.
-  placing: "Team 24th · individual 13th"
+  placing: Team 24th, Individual 13th
   tags: [Cybersecurity, Competition]
   host: NCSA
 
 - id: 2023-superai-season-3
-  date: "2023-08"
+  date: "2022-10"
+  end: "2023-08"
   title: Super AI Engineer Season 3
-  detail: The training program combined AI challenges with an industry placement at Connected Tech.
+  detail: "An AI training program in three levels: online courses, hackathon camps, then a placement at Connected Tech."
   placing: Bronze
   tags: [Program, AI, Competition]
   star: true
@@ -377,7 +371,7 @@
 
 - id: 2023-ai-text-detection
   date: "2023-04"
-  title: Detection of AI-generated Texts Hackathon
+  title: Detection of AI-Generated Texts Hackathon
   detail: Given two summaries, tell which one a person wrote and which one AI wrote.
   placing: 1st
   tags: [AI, Hackathon, Before uni, Competition]
@@ -391,6 +385,7 @@
   date: "2023-04"
   end: "2023-07"
   title: Connected Tech, Data Scientist Intern
+  detail: I analyzed factory machine faults and helped build a prototype to automate recovery.
   tags: [Work, AI, Before uni]
 
 - id: 2023-diabetic-retinopathy
@@ -418,7 +413,7 @@
 
 - id: 2022-ku01
   date: "2022-11"
-  title: KU01 competitive programming
+  title: KU01 Competitive Programming
   detail: Two-hour online rounds with three problems each. I reached the onsite round.
   tags: [Before uni, Competition]
   host: Kasetsart University
@@ -433,14 +428,15 @@
 
 - id: 2022-cyber-top-talent
   date: "2022-10"
-  title: Thailand Cyber Top Talent 2022, qualifier
-  placing: "Team 7th of 166 · individual 9th"
+  title: Thailand Cyber Top Talent 2022, Qualifier
+  detail: Ranked out of 166 teams.
+  placing: Team 7th, Individual 9th
   tags: [Cybersecurity, Before uni, Competition]
   host: NCSA
 
 - id: 2022-pentest-course
   date: "2022-09"
-  title: Penetration testing course
+  title: Penetration Testing Course
   detail: A weekend online course with a test at the end.
   tags: [Cybersecurity, Program, Before uni]
   host: ICT Mahidol
@@ -448,6 +444,7 @@
 - id: 2022-discovery-piscine
   date: "2022-07"
   end: "2022-10"
+  separateMonths: true
   title: Discovery Piscine
   detail: I completed two 42 Bangkok coding camps, in July and October.
   tags: [Program, Before uni]

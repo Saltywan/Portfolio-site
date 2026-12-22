@@ -49,7 +49,7 @@ export const GET: APIRoute = async () => {
         title: entry.placing ? `${entry.title}, ${entry.placing}` : entry.title,
         href: pages.has(entry.id) ? entryHref(entry.id) : `/timeline#${entry.id}`,
         date: entry.date,
-        meta: formatEntryDate(entry.date, entry.end),
+        meta: formatEntryDate(entry.date, entry.end, entry.separateMonths),
         tags: entry.tags,
         ...(summary ? { summary } : {}),
         ...(entry.draft ? { draft: true } : {}),

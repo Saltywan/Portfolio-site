@@ -35,6 +35,7 @@ const art = {
     {items.map((item) => (
       <div
         class="rrow"
+        data-row
         data-kind={item.kind}
         data-date={item.month}
         data-list-item
@@ -47,7 +48,12 @@ const art = {
         </span>
         <span class="rt">
           <span class="rtitle">
-            <a class:list={["rlink", { ph: isPlaceholder(item.title) }]} href={item.href}>
+            <a
+              class:list={["rlink", "row-link", { ph: isPlaceholder(item.title) }]}
+              href={item.href}
+              draggable="false"
+              data-row-link
+            >
               {item.title}
               <span class="go" aria-hidden="true">
                 →
@@ -116,12 +122,6 @@ const art = {
   }
   .rlink {
     color: var(--text);
-  }
-  /* The whole row is the link; the tag buttons sit above it. */
-  .rlink::after {
-    content: "";
-    position: absolute;
-    inset: 0;
   }
   .rlink.ph {
     font-style: italic;

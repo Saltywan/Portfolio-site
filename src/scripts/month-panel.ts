@@ -169,6 +169,7 @@ if (chart && opener && acts && panels.length) {
         const link = document.createElement("a");
         link.className = "pkrow";
         link.href = row.href;
+        link.draggable = false;
         const text = document.createElement("span");
         text.textContent = row.t;
         const cat = document.createElement("span");

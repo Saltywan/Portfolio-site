@@ -23,7 +23,7 @@ We built an intake prototype that turns photos of Thai medication labels into ed
 
 An OpenAI model identifies separate packages in a photo and extracts fields such as medicine name, strength and directions. The review shows where each suggestion came from so staff can verify it. For example, the app can turn the Thai directions for morning, midday and evening doses into three editable schedule entries.
 
-In the local review flow, staff can confirm a match against Thai Medicines Terminology and check for possible interactions or shared ingredients. The checks use local SQLite copies of the catalogue and Norway’s FEST data. The FEST mapping covers only part of the Thai catalogue, and the review marks pairs it cannot assess.
+In the local review flow, staff can confirm a match against Thai Medicines Terminology and check for possible interactions or shared ingredients. The checks use local SQLite copies of the catalog and Norway’s FEST data. The FEST mapping covers only part of the Thai catalog, and the review marks pairs it cannot assess.
 
 ## Sea x OpenAI Regional Codex Hackathon
 

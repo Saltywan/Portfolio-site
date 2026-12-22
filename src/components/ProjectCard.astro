@@ -22,13 +22,14 @@ const Heading = level === 2 ? "h2" : "h3";
 
 <article
   class="pcard"
+  data-row
   data-list-item
   data-date={sortMonth}
   data-bucket={featured !== undefined && !backlog ? "featured" : "other"}
   data-tags={tags.join("|")}
 >
   <Heading class="pname">
-    <a class="plink" href={href}>
+    <a class="plink row-link" href={href} draggable="false" data-row-link>
       {name}
       <span class="go" aria-hidden="true">
         →
@@ -126,13 +127,6 @@ const Heading = level === 2 ? "h2" : "h3";
   }
   .plink {
     color: var(--text);
-  }
-  /* The name's link covers the card, so the image and text are clickable too. */
-  .plink::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
   }
   .go {
     display: inline-block;

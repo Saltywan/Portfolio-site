@@ -9,11 +9,27 @@
   background: var(--sky);
   --muted: color-mix(in srgb, var(--text) 86%, transparent);
 }
-.skybox > * {
+/* The first screen: fills the window, up to a cap so a tall monitor doesn't get an empty sky.
+   The chart stays on the bottom edge and the intro floats in the space above it. */
+.view {
+  --view-h: min(100svh, 960px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--view-h);
+}
+.view > * {
   position: relative;
   z-index: 1;
 }
-.skybox > .fx {
+.view > .wrap {
+  /* Auto side margins stop a flex item stretching, so set the width; .wrap is content-box. */
+  width: calc(100% - 2 * clamp(16px, 3vw, 24px));
+}
+.view > .hero {
+  margin-block: auto;
+}
+.view > .fx {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -26,7 +42,8 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 68%;
+  /* Ends behind the hills, below their lowest dip even on very wide screens. */
+  height: 82%;
   overflow: hidden;
   isolation: isolate;
   container-type: size;
@@ -255,6 +272,13 @@
   /* Hover the stationary slot so the raised print doesn't slip out from under the pointer. */
   .pslot:hover {
     z-index: 1;
+  }
+  /* Tilted corners stick out of the slot. Keep the hover when the print lifts away from them. */
+  .pslot:hover::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    z-index: -1;
   }
   .pslot:hover .print {
     transform: translateY(-12px) rotate(0) scale(1.07);
@@ -541,6 +565,15 @@
   text-decoration: underline;
 }
 
+@media (min-width: 760px) {
+  .scn {
+    /* Tall, narrow windows give the hills more of the extra height. Short ones shrink the hills
+       and the plant, so the chart still fits: 430px is the header, intro and axis band. */
+    --h: clamp(260px, min(max(26cqw, 0.4 * var(--view-h)), var(--view-h) - 430px), 400px);
+    --ps: min(clamp(92px, 13.2cqw, 190px), 0.52 * var(--h));
+  }
+}
+
 /* the axis band under the chart */
 .axis {
   padding: 0 0 14px;
@@ -629,13 +662,17 @@
 }
 
 /* ---------- month panel ("peek"): in the chart on wide screens, a bottom sheet on phones ---------- */
+.peekband {
+  display: flow-root;
+  background: var(--fore);
+}
 .peek {
   --bg: var(--page-bg);
   --text: var(--page-text);
   --muted: var(--page-muted);
   --rule: var(--page-rule);
   --accent: var(--page-accent);
-  margin: 14px 0 4px;
+  margin: 0 0 18px;
   padding: 16px 18px 10px;
   background: var(--bg);
   color: var(--text);
@@ -1255,11 +1292,6 @@
 .xlink {
   color: var(--text);
 }
-.xlink::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
 .prow:hover .xlink,
 .prow:hover .go {
   color: var(--accent);
@@ -1370,6 +1402,13 @@
   transform: translateY(-14px) rotate(0) scale(1.06);
   box-shadow: 0 14px 30px var(--card-shadow-up);
 }
+/* The print moves under the pointer, so cover the spot it left or the hover flickers. */
+.fp:hover::after {
+  content: "";
+  position: absolute;
+  inset: -4px -10px -34px;
+  z-index: -1;
+}
 .pph {
   display: block;
   aspect-ratio: 4 / 3;
@@ -1440,6 +1479,12 @@
   z-index: 2;
   transform: translateY(3px) rotate(0) scale(1.2);
   box-shadow: 0 8px 16px var(--card-shadow-up);
+}
+.mp:hover::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
 }
 @media (max-width: 1359px) {
   .cmini {
@@ -1628,8 +1673,15 @@
   transition: transform 0.2s;
 }
 .lab:hover {
+  position: relative;
+  z-index: 1;
   color: var(--accent);
   transform: none;
+}
+.lab:hover::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
 }
 @media (max-width: 759px) {
   .lab {

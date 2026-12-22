@@ -1,0 +1,14 @@
+---
+// The public email, written as "name [at] domain [dot] com" so spam bots that scrape the HTML
+// don't find an address. email-link.ts turns it into a working mail link in the browser.
+interface Props {
+  email: string;
+}
+const { email } = Astro.props;
+---
+
+<span data-email>{email}</span>
+
+<script>
+  import "../scripts/email-link";
+</script>

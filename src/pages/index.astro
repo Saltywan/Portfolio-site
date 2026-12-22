@@ -21,6 +21,7 @@ import {
   deriveLatest,
   deriveMedalTone,
   deriveResearch,
+  effectiveDate,
   formatEntryDate,
   validateTimelineEntries,
   type YearMonth,
@@ -90,6 +91,11 @@ const sections = [
   </Fragment>
   <FrontHero slot="hero" site={site}>
     <ActivityChart months={months} entries={entries} facts={site.facts} />
+    <div class="peekband" slot="panel">
+      <div class="wrap">
+        <MonthPanel variant="in-zone" months={months} />
+      </div>
+    </div>
   </FrontHero>
 
   <SectionRail sections={sections} />
@@ -100,10 +106,10 @@ const sections = [
         <h2>Latest</h2>
       </div>
       {latest.map((e) => (
-        <a class="job mid" href={`/timeline#${e.id}`}>
+        <a class="job mid" href={`/timeline#${e.id}`} draggable="false">
           <span class="when2">{formatEntryDate(e.date)}</span>
           <span class="logo">
-            <EntryLogo entry={e} />
+            <EntryLogo entry={e} size={52} />
           </span>
           <span class="grow">
             <span class="what">
@@ -147,10 +153,10 @@ const sections = [
         <h2>Research</h2>
       </div>
       {research.map((e) => (
-        <a class="job" href={`/timeline#${e.id}`}>
+        <a class="job" href={`/timeline#${e.id}`} draggable="false">
           <span class="when2">{formatEntryDate(e.date)}</span>
           <span class="logo">
-            <EntryLogo entry={e} />
+            <EntryLogo entry={e} size={52} />
           </span>
           <div>
             <p class="t1">
@@ -179,7 +185,7 @@ const sections = [
               {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
             </span>
             <span class="logo" aria-hidden="true">
-              {entry ? <EntryLogo entry={entry} /> : n.data.logo}
+              {entry ? <EntryLogo entry={entry} size={52} /> : n.data.logo}
             </span>
             <span class="grow">
               <span class="t1">{n.data.company}</span>
@@ -215,7 +221,7 @@ const sections = [
             aria-label={e.competition?.name ?? e.title}
             title={e.competition?.name ?? e.title}
             data-k={e.id}
-            data-date={e.date}
+            data-date={effectiveDate(e)}
             data-featured={i + 1}
             style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
           >
@@ -229,7 +235,7 @@ const sections = [
                 </span>
               </span>
             )}
-            <span class="fcap">{formatEntryDate(e.date)}</span>
+            <span class="fcap">{formatEntryDate(effectiveDate(e))}</span>
           </a>
         ))}
       </div>
@@ -262,7 +268,7 @@ const sections = [
               tabindex="-1"
               title={e.competition?.name ?? e.title}
               data-k={e.id}
-              data-date={e.date}
+              data-date={effectiveDate(e)}
               data-featured={i + 1}
               style={`--r: ${CARD_TILT[i % 6]}`}
             >
@@ -278,13 +284,14 @@ const sections = [
           <a
             class="job mid"
             href={`/timeline#${e.id}`}
+            draggable="false"
             data-k={e.id}
-            data-date={e.date}
+            data-date={effectiveDate(e)}
             data-featured={i + 1}
           >
-            <span class="when2">{formatEntryDate(e.date)}</span>
+            <span class="when2">{formatEntryDate(effectiveDate(e))}</span>
             <span class="logo">
-              <EntryLogo entry={e} />
+              <EntryLogo entry={e} size={52} />
             </span>
             <span class="grow">
               <span class="t1">
@@ -313,9 +320,9 @@ const sections = [
       {projects.map((p) => {
         const externalLinks = projectExternalLinks(p);
         return (
-          <div class="prow">
+          <div class="prow" data-row>
             <p class="t1">
-              <a class="xlink" href={projectHref(p)}>
+              <a class="xlink row-link" href={projectHref(p)} draggable="false" data-row-link>
                 {p.data.name}
                 <span class="go" aria-hidden="true">
                   →

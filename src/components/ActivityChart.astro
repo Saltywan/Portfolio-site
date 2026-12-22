@@ -1,9 +1,8 @@
 ---
 // The Front's activity chart: one block per Timeline entry, stacked in its start month,
-// over the landscape photo, with the aloe and the month panel.
+// over the landscape photo, with the aloe. The month panel it opens sits below the scene.
 import { formatEntryDate, type ChartMonth, type TimelineEntry, type YearMonth } from "../lib/timeline";
 import { CATEGORY_LABEL, activityLabel, deriveCategory, entriesInMonth } from "../lib/timeline";
-import MonthPanel from "./MonthPanel.astro";
 
 interface Props {
   months: readonly ChartMonth[];
@@ -90,9 +89,6 @@ const summary =
         Browse by month
       </button>
       <a href="/timeline?scope=all">Full timeline</a>
-    </div>
-    <div class="wrap">
-      <MonthPanel variant="in-zone" months={months} />
     </div>
   </section>
 </div>

@@ -43,10 +43,10 @@ test.describe("projects list", () => {
     await expect(names).toHaveText([
       /^jpext/,
       /^Peer/,
-      /^arXiv cs\.AI map/,
+      /^arXiv cs\.AI Map/,
       /^AniLearn/,
       /^Medication Reader/,
-      /^Video chaptering/,
+      /^Video Chaptering/,
     ]);
     await expect(page.locator("[data-project-backlog] .plink")).toHaveText([/^Thai Binoculars/]);
   });
@@ -76,12 +76,12 @@ test.describe("projects list", () => {
     await expect(repo).toHaveAttribute("target", "_blank");
     await expect(repo).toHaveAttribute("rel", /noopener/);
 
-    const website = page.getByRole("link", { name: "Website for arXiv cs.AI map" });
+    const website = page.getByRole("link", { name: "Website for arXiv cs.AI Map" });
     await expect(website).toHaveAttribute("href", "https://saltywan.github.io/Arxiv-Clustering/");
     await expect(website).toHaveAttribute("target", "_blank");
     await expect(website).toHaveAttribute("rel", /noopener/);
 
-    const arxivRepo = page.getByRole("link", { name: "Repo for arXiv cs.AI map" });
+    const arxivRepo = page.getByRole("link", { name: "Repo for arXiv cs.AI Map" });
     await expect(arxivRepo).toHaveAttribute("href", "https://github.com/Saltywan/Arxiv-Clustering");
     await expect(arxivRepo).toHaveAttribute("target", "_blank");
     await expect(arxivRepo).toHaveAttribute("rel", /noopener/);

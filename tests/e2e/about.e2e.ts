@@ -24,16 +24,29 @@ test.describe("about", () => {
     const main = page.locator("main");
     await expect(main.getByText("I go by Wan (ว่าน)")).toBeVisible();
     await expect(main.locator("dt")).toHaveText(["Right now", "Into", "Languages", "Contact"]);
-    await expect(main.locator("dd").nth(2)).toContainText("Thai native");
+    await expect(main.locator("dd").nth(2)).toContainText("Thai (native)");
     await expect(main.locator("dd [lang=ja]")).toHaveText("こんにちは");
     for (const name of ["GitHub", "LinkedIn", "Kaggle"]) {
       await expect(main.getByRole("link", { name })).toHaveAttribute("href", /^https:\/\//);
     }
   });
 
+  test("the email works as a link but isn't in the page source", async ({ page, request }) => {
+    for (const path of ["/about", "/"]) {
+      const html = await (await request.get(path)).text();
+      expect(html).toContain("hello [at] saltywan [dot] com");
+      expect(html).not.toMatch(/mailto:|hello@/);
+      await page.goto(path);
+      const links = page.getByRole("link", { name: "hello [at] saltywan [dot] com" });
+      await expect(links).toHaveCount(path === "/about" ? 2 : 1);
+      for (const link of await links.all())
+        await expect(link).toHaveAttribute("href", /^mailto:hello\x40saltywan\.com$/);
+    }
+  });
+
   test("placeholders stay marked until the owner writes them", async ({ page }) => {
     await page.goto("/about");
-    const heading = page.getByRole("heading", { level: 2, name: "[Outside of computers]" });
+    const heading = page.getByRole("heading", { level: 2, name: "[Another heading]" });
     await expect(heading).toHaveCSS("font-style", "italic");
     await expect(page.getByText("I'm shy")).toHaveCSS("font-style", "normal");
   });

@@ -3,6 +3,7 @@
 // Text comes from src/data/site.yaml (opening line, facts, contact) and src/data/about.yaml.
 import { getEntry } from "astro:content";
 import AboutSky from "../components/AboutSky.astro";
+import EmailLink from "../components/EmailLink.astro";
 import FactValue from "../components/FactValue.astro";
 import Page from "../layouts/Page.astro";
 
@@ -56,7 +57,7 @@ const art = {
           {isPlaceholder(site.email) ? (
             <span class="tbd">{site.email}</span>
           ) : (
-            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <EmailLink email={site.email} />
           )}
           <br />
           {site.elsewhere.map((link, i) => (
@@ -210,6 +211,17 @@ const art = {
         transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
         box-shadow 300ms;
     }
+    /* Tilted corners stick out of the slot. Keep the hover when the print lifts away from them. */
+    .shot:hover {
+      position: relative;
+      isolation: isolate;
+    }
+    .shot:hover::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      z-index: -1;
+    }
     .shot:hover .aprint {
       transform: translateY(-8px) rotate(0) scale(var(--zoom, 1.035));
       box-shadow: 0 14px 30px var(--card-shadow-up);
@@ -246,10 +258,10 @@ const art = {
       --r: 0deg;
     }
     /* 44px touch targets for the contact links */
-    .facts a {
+    .facts :global(a) {
       position: relative;
     }
-    .facts a::after {
+    .facts :global(a::after) {
       content: "";
       position: absolute;
       inset: -13px -5px;

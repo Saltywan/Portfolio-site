@@ -34,6 +34,56 @@ test("photo prints lift on hover and stay still with reduced motion", async ({ p
   }
 });
 
+for (const [path, item] of [
+  ["/", ".pslot"],
+  ["/", ".fp"],
+  ["/", ".lab"],
+  ["/about", ".shot"],
+] as const) {
+  test(`${item} doesn't flicker when the pointer rests on its tilted edge`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(path);
+    if (!(await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches))) return;
+    const target = page.locator(item).first();
+    await target.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    let tested = 0;
+    for (const [fx, fy] of [
+      [0, 0],
+      [1, 0],
+      [0, 1],
+      [1, 1],
+      [0.5, 1],
+    ] as const) {
+      await page.mouse.move(2, 300);
+      await page.waitForTimeout(350);
+      // Walk in from this corner of the bounding box to the item itself, then 1px further: the
+      // very first point can fall between two pixels, where Chrome reports no hover.
+      const edge = await target.evaluate(
+        (el, [cx, cy]) => {
+          const box = (el.querySelector(".print, .aprint") ?? el).getBoundingClientRect();
+          for (let step = 0; step < 60; step++) {
+            const x = box.left + box.width * cx + (cx === 0.5 ? 0 : cx ? -step : step);
+            const y = box.top + box.height * cy + (cy ? -step : step) * 0.4;
+            if (document.elementFromPoint(x, y)?.closest(".pslot, .fp, .lab, .shot") === el)
+              return { x: x + (cx === 0.5 ? 0 : cx ? -1 : 1), y: y + (cy ? -1 : 1) * 0.4 };
+          }
+          return null;
+        },
+        [fx, fy] as const,
+      );
+      if (!edge) continue; // This corner sits under a neighbour.
+      tested++;
+      for (let i = 0; i < 10; i++) {
+        await page.mouse.move(edge.x, edge.y + (i % 2) * 0.1);
+        const hovered = await target.evaluate((el) => el.matches(":hover"));
+        expect(hovered, `corner ${fx},${fy} move ${i}`).toBe(true);
+        await page.waitForTimeout(40);
+      }
+    }
+    expect(tested).toBeGreaterThan(1);
+  });
+}
+
 test("the August stack beside the aloe opens the picker and Escape returns to Browse", async ({ page }) => {
   await page.goto("/");
   await page.locator('[data-month="2024-08"] span').first().click();
@@ -272,3 +322,44 @@ test("the intro line stays put under reduced motion", async ({ page }) => {
   await page.clock.runFor(30_000);
   await expect(line).toHaveText(first);
 });
+
+for (const { name, path, row, text, url } of [
+  {
+    name: "Timeline row",
+    path: "/timeline",
+    row: '[id="2023-superai-season-3"]',
+    text: ".venue",
+    url: /\/timeline\/2023-superai-season-3$/,
+  },
+  { name: "Front row", path: "/", row: "#latest .job", text: ".what", url: /\/timeline#/ },
+  { name: "Front project", path: "/", row: ".prow", text: ".sub", url: /\/projects\// },
+  { name: "project card", path: "/projects", row: ".pcard", text: ".psum", url: /\/projects\/./ },
+  { name: "work row", path: "/", row: "#work summary", text: ".work-preview", url: /\/$/ },
+  { name: "Journal row", path: "/journal", row: ".rrow", text: ".rlink", url: /\/(posts|notes)\// },
+]) {
+  test(`dragging over the text of a ${name} selects it, and a click still opens it`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "phone", "mouse only");
+    await page.goto(path);
+    const target = page.locator(row).first().locator(text).first();
+    await target.scrollIntoViewIfNeeded();
+    const box = await target.boundingBox();
+    if (!box) throw new Error(`${name} text has no box`);
+    const y = box.y + 12;
+    await page.mouse.move(box.x + 4, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 90, y, { steps: 6 });
+    await page.mouse.up();
+    const selected = await page.evaluate(() => window.getSelection()?.toString().trim() ?? "");
+    expect(selected.length).toBeGreaterThan(4);
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    if (name === "work row") await expect(page.locator("#work details").first()).not.toHaveAttribute("open");
+
+    // A click elsewhere clears the selection, then the text opens the link as before.
+    await page.evaluate(() => window.getSelection()?.removeAllRanges());
+    await page.mouse.click(box.x + 30, y);
+    await expect(page).toHaveURL(url);
+    if (name === "work row") await expect(page.locator("#work details").first()).toHaveAttribute("open", "");
+  });
+}

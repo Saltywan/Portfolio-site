@@ -44,7 +44,7 @@ const art = {
   <div class="phead">
     <h1>{entry.title}</h1>
     <p class="pmeta">
-      <span>{formatEntryDate(entry.date, entry.end)}</span>
+      <span>{formatEntryDate(entry.date, entry.end, entry.separateMonths)}</span>
       {placing && <span class="placing">{placing}</span>}
       {host && <span>{host}</span>}
       <DetailTags page="timeline" tags={entry.tags} />
