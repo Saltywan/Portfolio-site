@@ -1,0 +1,143 @@
+/* Section rail stamps and the section bar, for SectionRail.astro. The rail itself is shared
+   with the Timeline and lives in base.css. */
+.secbar.rail-off {
+  /* Slid away (below), but still reachable with Tab: focus slides it back in. */
+  pointer-events: none;
+}
+.secbar.rail-off:focus-within {
+  transform: none;
+  pointer-events: auto;
+}
+/* The current section shows its ink stamp; the open rail shows them all. */
+.tick-stamp {
+  position: absolute;
+  left: var(--rail-marker-inset);
+  top: 50%;
+  display: none;
+  width: 23px;
+  height: 23px;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tick-stamp.fill {
+  fill: currentColor;
+  stroke: none;
+}
+.srail.stamped .tick[aria-current="true"] .tick-bar,
+.srail.stamped:is(:hover, :focus-within) .tick-bar {
+  display: none;
+}
+.srail .tick[aria-current="true"] .tick-stamp {
+  display: block;
+  color: var(--accent);
+}
+.srail:is(:hover, :focus-within) .tick-stamp {
+  display: block;
+}
+.secbar {
+  display: none;
+}
+@media (max-width: 1359px) {
+  .secbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 30;
+    display: block;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 8px 16px -14px var(--shadow-dock);
+    transition:
+      transform 0.25s,
+      visibility 0.25s,
+      top 0.22s;
+  }
+  .secbar.sec-open {
+    max-height: calc(100dvh - 57px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .secbar.rail-off {
+    transform: translateY(-110%);
+  }
+  .has-dock .secbar {
+    top: 57px;
+  }
+}
+.secbtn {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 1088px;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 24px);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.chev {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+[aria-expanded="true"] > .chev {
+  transform: rotate(180deg);
+}
+.seclist {
+  display: none;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 24px) 8px;
+}
+.sec-open .seclist {
+  display: flex;
+  flex-direction: column;
+}
+.secitem {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-top: 1px solid var(--rule);
+  font-size: 17px;
+  color: var(--text);
+}
+.secitem[aria-current="true"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.secbtn:focus-visible,
+.secitem:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Post headings are longer than section names, and have no stamps. */
+.srail.long:is(:hover, :focus-within) {
+  inline-size: 280px;
+}
+.srail.long .tick-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (prefers-reduced-motion: reduce) {
+  .secbar,
+  .chev {
+    transition: none;
+  }
+}

@@ -1,5 +1,6 @@
 ---
 // Section rail on wide screens and a section bar on narrower ones (BEHAVIOUR.md "Rails").
+import "../styles/section-rail.css";
 import Stamp from "./Stamp.astro";
 
 interface Section {
@@ -8,15 +9,21 @@ interface Section {
 }
 interface Props {
   sections: readonly Section[];
+  /** Home's sections each have an ink stamp. Without them, the rail makes room for long names. */
+  stamps?: boolean;
 }
-const { sections } = Astro.props;
+const { sections, stamps = true } = Astro.props;
 ---
 
-<nav class="srail rail-off needs-js" aria-label="Sections on this page" data-srail>
+<nav
+  class:list={["srail rail-off needs-js", stamps ? "stamped" : "long"]}
+  aria-label="Sections on this page"
+  data-srail
+>
   {sections.map((s) => (
     <a class="tick" href={`#${s.id}`} data-section-link={s.id} aria-current="false">
       <span class="tick-bar" aria-hidden="true" />
-      {s.id !== "top" && <Stamp class="tick-stamp" label={s.label} />}
+      {stamps && s.id !== "top" && <Stamp class="tick-stamp" label={s.label} />}
       <span class="tick-label">{s.label}</span>
     </a>
   ))}

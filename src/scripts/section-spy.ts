@@ -1,5 +1,6 @@
 // Marks the section being read in the section rail (wide screens) and the section bar
-// (narrower screens). Both appear once the hero has scrolled away.
+// (narrower screens), and in a long post's Contents list. Rail and bar appear once the
+// header has scrolled away.
 const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-section-link]")];
 const rail = document.querySelector<HTMLElement>("[data-srail]");
 const bar = document.querySelector<HTMLElement>("[data-secbar]");
@@ -19,8 +20,12 @@ const setOpen = (open: boolean): void => {
 
 function update(): void {
   queued = false;
-  const line = 120;
-  let current = sections[0]?.id;
+  // As the footer scrolls in, the line moves down with it, so a short last section still gets
+  // its turn before the rail makes way for the footer.
+  const footerTop = footer?.getBoundingClientRect().top ?? Infinity;
+  const line = 120 + Math.max(0, window.innerHeight - footerTop);
+  // "top" can be the page itself, with no element of its own.
+  let current = ids[0];
   for (const section of sections) if (section.getBoundingClientRect().top <= line) current = section.id;
   if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2)
     current = sections.at(-1)?.id;
@@ -31,7 +36,7 @@ function update(): void {
 
   const pastHeader = header ? header.getBoundingClientRect().bottom < 0 : true;
   const railBottom = rail ? window.innerHeight / 2 + rail.offsetHeight / 2 : window.innerHeight * 0.6;
-  const footerIn = footer ? footer.getBoundingClientRect().top < railBottom + 16 : false;
+  const footerIn = footerTop < railBottom + 16;
   const focused = Boolean(rail?.contains(document.activeElement) || bar?.contains(document.activeElement));
   const off = !focused && (!pastHeader || footerIn);
   rail?.classList.toggle("rail-off", off);

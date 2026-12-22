@@ -105,9 +105,34 @@ test.describe("posts", () => {
     await expect(page.locator(".pmeta")).toContainText(/\d+ min read/);
   });
 
+  test("the long post has a rail or section bar that follows its headings", async ({ page }, info) => {
+    const phone = info.project.name === "phone";
+    await page.goto(LONG_POST);
+    const nav = page.locator(phone ? "[data-secbar]" : "[data-srail]");
+    await expect(nav).toHaveClass(/rail-off/);
+    const current = nav.locator('[aria-current="true"]');
+    const headings = page.locator(".prose h2");
+
+    await headings.nth(2).evaluate((el) => el.scrollIntoView());
+    await expect(nav).not.toHaveClass(/rail-off/);
+    await expect(current).toHaveText("[How the pipeline works]");
+
+    // Jump up, then to the short last section, which must still become current.
+    for (const i of [0, 5]) {
+      if (phone) await page.locator("[data-secbtn]").click();
+      const link = nav.locator("[data-section-link]").nth(i + 1);
+      await link.click();
+      await expect(link).toHaveAttribute("aria-current", "true");
+      const bars = phone ? 44 : 0;
+      await expect.poll(async () => (await headings.nth(i).boundingBox())?.y ?? 0).toBeGreaterThan(bars);
+      await expect(headings.nth(i)).toBeInViewport();
+    }
+  });
+
   test("the short post stays plain", async ({ page }) => {
     await page.goto(SHORT_POST);
     await expect(page.locator("details.toc")).toHaveCount(0);
+    await expect(page.locator("[data-srail]")).toHaveCount(0);
     await expect(page.locator(".pref")).toHaveCount(0);
     await expect(page.locator(".endref")).toHaveCount(0);
   });
