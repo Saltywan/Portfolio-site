@@ -89,7 +89,15 @@
   text-align: left;
   cursor: pointer;
 }
+/* Long post headings stay on one line. */
+.secbtn [data-secnow] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .chev {
+  flex: none;
   fill: none;
   stroke: var(--muted);
   stroke-width: 2;
