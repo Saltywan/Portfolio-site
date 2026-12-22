@@ -64,7 +64,7 @@
     facts:
       - { label: Right now, value: "[What you are working on]" }
       - { label: Into, value: "[Mountains? Japanese? Your call]" }
-      - { label: Languages, value: "Thai native\nEnglish fluent (TOEIC 985)\nJapanese こんにちは" }
+      - { label: Languages, value: "Thai native\nEnglish fluent, C1 (TOEIC 985: 495\_listening, 490\_reading)\nJapanese こんにちは" }
 
   # Timeline: label of the divider above the newest "Before uni" entry.
   uniDivider: Started at KMUTT, 2023
