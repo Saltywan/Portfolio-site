@@ -29,7 +29,7 @@
   elsewhere:
     - { label: GitHub, href: "https://github.com/Saltywan/" }
     - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
-    - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit" }
+    - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit/competitions" }
 
   # Front hero. One intro line is picked at random on each visit.
   tagline: Computer Engineering at KMUTT, Bangkok.

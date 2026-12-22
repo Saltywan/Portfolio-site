@@ -25,7 +25,8 @@ interface Props {
   next: CollectionEntry<"projects"> | undefined;
 }
 const { project, next } = Astro.props;
-const { name, summary, lede, tags, when, team, timeline, url, links: namedLinks } = project.data;
+const { name, summary, lede, tags, when, sortMonth, team, timeline, url, links: namedLinks } = project.data;
+const displayedDate = when ?? sortMonth?.slice(0, 4);
 const links = [...namedLinks];
 if (url && !links.some((link) => link.href === url)) {
   links.push({ href: url, label: new URL(url).hostname === "github.com" ? "GitHub" : "Visit project" });
@@ -57,9 +58,9 @@ const posts = filterPublished(await getCollection("posts"), { showDrafts })
   </a>
   <div class="phead">
     <h1 class:list={{ ph: isPlaceholder(name) }}>{name}</h1>
-    {(when || tags.length > 0 || team) && (
+    {(displayedDate || tags.length > 0 || team) && (
       <p class="pmeta">
-        {when && <span>{when}</span>}
+        {displayedDate && <span>{displayedDate}</span>}
         <DetailTags page="projects" tags={tags} />
         {team && <span>Team {team}</span>}
       </p>

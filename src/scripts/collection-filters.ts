@@ -47,6 +47,8 @@ function reorder(): void {
     destination?.append(row.el);
     const dateLabel = row.el.querySelector<HTMLElement>("[data-date-label]");
     if (dateLabel) dateLabel.hidden = !byDate;
+    const yearLabel = row.el.querySelector<HTMLElement>("[data-year-label]");
+    if (yearLabel) yearLabel.hidden = byDate;
     if (row.inBacklog) row.el.querySelector("h3")?.setAttribute("aria-level", byDate ? "2" : "3");
   }
 }

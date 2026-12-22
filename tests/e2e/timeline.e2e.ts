@@ -63,7 +63,7 @@ test("Year in review is shareable, months first, and links to the full entry", a
   await expect(year.locator('[data-scope-choice="highlights"]')).toHaveAttribute("aria-pressed", "true");
   await expect(year.locator("li:visible")).toHaveCount(3);
   await expect(year.locator("[data-review-month]")).toHaveCount(12);
-  await expect(year.locator(".stack i")).toHaveCount(13);
+  await expect(year.locator(".stack i")).toHaveCount(12);
   const stack = year.locator('[data-review-month="2024-08"]');
   await expect(stack.locator("i")).toHaveCount(6);
   await stack.click();
@@ -83,14 +83,14 @@ test("Year in review is shareable, months first, and links to the full entry", a
   await expect(stack).toBeFocused();
   await expect(august).toBeHidden();
   await year.locator('[data-scope-choice="all"]').click();
-  await expect(year.locator("li:visible")).toHaveCount(13);
+  await expect(year.locator("li:visible")).toHaveCount(12);
   await stack.click();
   await expect(year.locator("li:visible")).toHaveCount(6);
   await year.locator("[data-month-reset]:visible").click();
-  await expect(year.locator("li:visible")).toHaveCount(13);
-  await year.getByRole("link", { name: /Browse all 13 entries in 2024/ }).click();
+  await expect(year.locator("li:visible")).toHaveCount(12);
+  await year.getByRole("link", { name: /Browse all 12 entries in 2024/ }).click();
   await expect(page.locator("#y2024 h2")).toBeInViewport();
-  await expect(page.locator("#y2024 .trow:visible")).toHaveCount(13);
+  await expect(page.locator("#y2024 .trow:visible")).toHaveCount(12);
   await expect(page.locator("[data-chronology]")).toBeVisible();
   await page.goBack();
   await expect(year).toBeVisible();
@@ -194,9 +194,9 @@ test("direct entries show available resources without disclosures", async ({ pag
   await expect(row).toBeInViewport();
   await expect(page.locator(".trow details")).toHaveCount(0);
   await expect(page.locator('[id="2024-stdio-ctf"] a')).toHaveCount(0);
-  const article = page.locator('[id="2026-aihack-thailand"]').getByRole("link", { name: /^Article/ });
-  await expect(article).toHaveAttribute("href", /^https:\/\/conomi\.co\//);
-  await expect(article).toHaveAttribute("target", "_blank");
+  const results = page.locator('[id="2026-aihack-thailand"]').getByRole("link", { name: /^Results/ });
+  await expect(results).toHaveAttribute("href", /^https:\/\/conomi\.co\//);
+  await expect(results).toHaveAttribute("target", "_blank");
   await expect(page.locator('[id$="-binoculars"] a[href="/projects/thai-binoculars"]')).toHaveCount(3);
   await expect(
     page.locator('[id$="-binoculars"] a[href="https://github.com/Saltywan/Binoculars"]'),
@@ -210,9 +210,7 @@ test("an entry with its own page opens it, and the back link returns to the row"
   const row = page.locator('[id="2025-cpe342-kaggle-player-intel"]');
   await row.getByRole("link", { name: /^Details/ }).click();
   await expect(page).toHaveURL(/timeline\/2025-cpe342-kaggle-player-intel$/);
-  await expect(page.locator("h1")).toHaveText(
-    "CPE342 Machine Learning class Kaggle, Player Intelligence System",
-  );
+  await expect(page.locator("h1")).toHaveText("Player Intelligence System, CPE342 Machine Learning");
   await expect(page.locator(".pmeta")).toContainText("1st");
   await expect(page.getByRole("link", { name: "Repo" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
   await expect(page.locator(".back")).toHaveText("← Timeline");
@@ -274,10 +272,10 @@ test("Home work expands and competition shortlist links into highlights", async 
   const link = page.locator("#competitions .head a");
   if (await link.isVisible()) await link.click();
   else await page.goto("/timeline?tag=Competition");
-  await expect(page.locator('.toolbar [data-scope-choice="all"] small')).toHaveText("34");
+  await expect(page.locator('.toolbar [data-scope-choice="all"] small')).toHaveText("33");
   await expect(page.locator(".trow:visible")).toHaveCount(9);
   await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
-  await expect(page.locator(".trow:visible")).toHaveCount(34);
+  await expect(page.locator(".trow:visible")).toHaveCount(33);
   await expect(page.locator('[id="2026-ais-jump-hackathon"]')).toBeVisible();
 });
 test("Home month shortcut shows every item in that month", async ({ page }) => {
@@ -290,7 +288,7 @@ test("Home month shortcut shows every item in that month", async ({ page }) => {
   await expect(page.locator("[data-picker-count]")).toHaveText("Aug 2024 · 6 entries");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Remove Aug 2024" }).click();
-  await expect(page.locator(".trow:visible")).toHaveCount(47);
+  await expect(page.locator(".trow:visible")).toHaveCount(46);
 });
 
 test("the Timeline tab keeps the default Highlights view when the review year changes", async ({ page }) => {
@@ -323,7 +321,7 @@ test("a filtered Timeline survives the review tab, review year changes, and a fr
   await expect(page.locator(".trow:visible")).toHaveCount(3);
   await expect(page.locator("[data-sort]")).toHaveValue("oldest");
   await page.goto("/timeline?scope=all");
-  await expect(page.locator(".trow:visible")).toHaveCount(47);
+  await expect(page.locator(".trow:visible")).toHaveCount(46);
 });
 
 test("sort never broadens Highlights, even from a shared URL", async ({ page }) => {
@@ -335,7 +333,7 @@ test("sort never broadens Highlights, even from a shared URL", async ({ page }) 
   await expect(page.locator(".trow:visible")).toHaveCount(14);
   await page.locator("[data-toolbar] [data-scope-choice=all]").click();
   await page.locator("[data-sort]").selectOption("featured");
-  await expect(page.locator(".trow:visible")).toHaveCount(47);
+  await expect(page.locator(".trow:visible")).toHaveCount(46);
 });
 
 test("empty highlights offer the matching entries right in the picker", async ({ page }) => {

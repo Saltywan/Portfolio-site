@@ -60,7 +60,7 @@ test.describe("timeline", () => {
     await expect(page.locator(".trow:visible")).toHaveCount(7);
     await page.getByRole("button", { name: "Close filters" }).click();
     await page.locator("[data-picker-clear]").click();
-    await expect(page.locator(".trow:visible")).toHaveCount(47);
+    await expect(page.locator(".trow:visible")).toHaveCount(46);
   });
 
   test("a direct #id link overrides a filter that would hide it", async ({ page }) => {

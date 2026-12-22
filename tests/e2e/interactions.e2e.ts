@@ -79,8 +79,8 @@ test("Enter after replacing a search follows the new result", async ({ page }) =
   await page.goto("/timeline");
   await page.locator("header [data-search-open]").click();
   const input = page.locator("#srq");
-  await input.fill("thai");
-  await expect(page.locator('[aria-selected="true"]')).toContainText("Thai Duplex Bench");
+  await input.fill("duplex");
+  await expect(page.locator('[aria-selected="true"]')).toContainText("Thai-Duplex-Bench");
   await input.evaluate((el: HTMLInputElement) => {
     el.value = "semantic end";
     el.dispatchEvent(new Event("input", { bubbles: true }));

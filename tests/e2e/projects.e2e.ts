@@ -99,12 +99,12 @@ test.describe("projects list", () => {
     await page.locator('[data-option="AI"]').click();
     await expect(rows).toHaveCount(7);
     await page.locator('[data-option="Hobby"]').click();
-    await expect(page.locator("[data-picker-count]")).toHaveText("3 projects");
+    await expect(page.locator("[data-picker-count]")).toHaveText("2 projects");
     await page.getByRole("button", { name: "Close filters" }).click();
     await page.reload();
     await expect(page.locator("[data-remove]:visible")).toHaveCount(3);
     await page.locator('[data-remove="Vibe"]').click();
-    await expect(rows).toHaveCount(2);
+    await expect(rows).toHaveCount(1);
     await page.locator("[data-picker-clear]").click();
     await expect(rows).toHaveCount(7);
     await expect(page.locator("[data-filters-toggle]")).toBeFocused();
@@ -138,15 +138,19 @@ test.describe("projects list", () => {
   test("date order includes labeled Backlog cards and restores the curated grid", async ({ page }) => {
     const sort = page.locator("[data-sort]");
     const names = page.locator("[data-project-list] .plink");
+    await expect(page.locator("[data-year-label]:visible")).toHaveCount(7);
+    await expect(page.locator("[data-year-label]:visible").first()).toHaveText("2026");
     await sort.selectOption("oldest");
     await expect(names.first()).toContainText("Thai Binoculars");
     await expect(page.locator("[data-date-label]").first()).toContainText("Apr 2024 · Backlog");
+    await expect(page.locator("[data-year-label]:visible")).toHaveCount(0);
     await sort.selectOption("newest");
     await expect(names.nth(4)).toContainText("AniLearn");
     await expect(names.last()).toContainText("Thai Binoculars");
     await sort.selectOption("featured");
     await expect(names.nth(2)).toContainText("arXiv");
     await expect(page.locator("[data-project-backlog]")).toBeVisible();
+    await expect(page.locator("[data-year-label]:visible")).toHaveCount(7);
   });
 
   test("a return link restores the list position as well as the order", async ({ page }) => {

@@ -17,16 +17,16 @@ A teacher types in a maths or physics problem, or uploads a photo of one. The ap
 
 We made it because a textbook shows one still picture, and one teacher with a full classroom can't draw every solution by hand.
 
-## How it works
+## Model evaluation
 
-Gemini 3.8 Flash writes each page on top of a JavaScript library we made for the steps, formulas and drawing. Then a checker opens the page in a real browser and looks for overlapping labels, broken formulas and drawings that never move.
+We tried Gemini, GPT, Qwen, DeepSeek and other models on Thai maths and physics problems. We checked whether the calculations made sense, whether the diagrams rendered, and how readable the steps were. Gemini 3.8 Flash gave us the best balance of quality and cost for this task. On our 68-problem set, raising its reasoning setting reduced overlapping labels from 35 to 23.
 
-The pages contain code written by a model, so they run in a locked-down frame on a separate address and can't reach the rest of the app. The app itself is React, FastAPI and PostgreSQL.
+## Animation system
 
-On our 68 test problems, letting the model think longer cut overlapping labels from 35 to 23.
+We wrote Thai prompts for the solution steps and built an HTML shell to control how those steps appeared. The model supplied the maths, the explanations and drawing instructions. The shell handled layout, step controls and animation. It used SVG for scenes such as force diagrams, JSXGraph for coordinate geometry and plots, and KaTeX for equations. Keeping the controls and drawing rules in JavaScript meant we could fix the renderer and replay existing pages.
 
-## The hard part
+A browser checker steps through the pages and flags overlaps, broken formulas and missing animation. The generated pages run in a sandboxed frame on a separate origin.
 
-If the model misreads a photo, it makes a perfect page for the wrong problem, and every automatic check passes. So each page has to say which problem it read, and the teacher compares that with the photo before publishing.
+## Teacher review
 
-The checker fooled us too. It reported zero problems twice while it was broken. Now there is one page that is built to fail, and if the checker doesn't catch it, we don't trust the rest.
+The checks can catch display problems, so we also reviewed whether the diagrams actually explained the right thing. In a separate 20-problem run, all final answers matched the answer key, and four physics diagrams were misleading or wrong. The review screen shows the problem the model read next to the original upload, so a teacher can catch a misread photo or a bad diagram before publishing.

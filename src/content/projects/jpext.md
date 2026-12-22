@@ -15,10 +15,16 @@ It's a Chrome extension I made for learning Japanese from YouTube. Under each li
 - Words I'm learning get underlined in later subtitles. Words I know lose their furigana.
 - A transcript sits beside the video, where I can save, replay and loop lines.
 
-## How it works
+## YouTube captions and local ASR
 
-The extension reads the Japanese captions YouTube has already loaded. A small helper on my computer, written with Bun, looks up words in the JMdict dictionary and asks a language model to fix the captions, split them into phrases and translate them. It can also transcribe the audio with Whisper as a second source.
+I can use YouTube’s Japanese captions or have the Bun helper transcribe the audio on my Mac. The local path uses `yt-dlp` to get the audio, FFmpeg to decode five-minute chunks, and **Whisper Large V3 Turbo** through `mlx-whisper` to get Japanese text with word timestamps. It starts with the chunk I’m watching and shows the transcript a chunk at a time. If I stop halfway through, it can pick up from the chunks it hasn’t finished.
 
-Nothing runs by itself. Each video starts idle, and I start each step.
+The chunks overlap so Whisper can hear words that run across a seam. Each word belongs to the chunk where it starts, so it only shows up once. The helper can rejoin a line split by a seam and use YouTube captions to fill clear gaps where Whisper missed speech. Those fills get estimated timings. When the language model cleans up a Whisper line, it keeps the same start and end times so the text still lines up with the audio.
 
-There's also a lite mode without the helper, with furigana, romaji and common meanings only.
+## Readings and translation
+
+The Mac helper uses SudachiPy with the core Sudachi dictionary to split each line into words and get their readings, dictionary forms and parts of speech. I use those readings for the furigana above kanji. For click-to-look-up meanings, the helper keeps the English entries from JMdict, a Japanese dictionary, in SQLite. It uses the spelling, reading and part of speech to rank matches. If a subtitle says 食べた, clicking 食べ can bring up 食べる (“to eat”). [SudachiPy](https://pypi.org/project/SudachiPy/) · [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html)
+
+A language model can clean up the Japanese, split a line into phrases with English glosses, and translate the whole line. YouTube’s captions can also give it a wording hint while the ASR track keeps control of the timing.
+
+Each video starts idle, and I start transcription and language-model processing myself. The extension also has a lite mode that uses Kuromoji for readings and a smaller set of JMdict entries for common word meanings directly in Chrome.

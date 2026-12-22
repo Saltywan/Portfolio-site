@@ -259,7 +259,10 @@ describe("chartMonths, busyMonths and entriesInMonth", () => {
 
     // LINE MAN Wongnai is 2026-06..2026-07: counted once in 2026-06
     const jun2026 = series.find((item) => item.month === "2026-06");
-    expect(jun2026?.blocks).toEqual([{ entryId: "2026-lmwn-intern", category: "work" }]);
+    expect(jun2026?.blocks).toEqual([
+      { entryId: "2026-lmwn-intern", category: "work" },
+      { entryId: "2026-thai-duplex-bench", category: "research" },
+    ]);
 
     // August 2024 has 6 blocks
     const aug2024 = series.find((item) => item.month === "2024-08");
@@ -482,7 +485,7 @@ describe("draft exclusion across Timeline views", () => {
     const published = filterPublished(withDraft);
     const preview = filterPublished(withDraft, { showDrafts: true });
 
-    expect(published).toHaveLength(47);
+    expect(published).toHaveLength(46);
     expect(preview).toHaveLength(48);
 
     expect(deriveLatest(published).some((e) => e.id === draftEntry.id)).toBe(false);
@@ -491,7 +494,7 @@ describe("draft exclusion across Timeline views", () => {
     expect(entriesInMonth(published, "2027-01")).toEqual([]);
     expect(
       chartMonths(published, new Date("2026-12-19T12:00:00Z")).reduce((sum, m) => sum + m.count, 0),
-    ).toBe(47);
+    ).toBe(46);
     expect(deriveYearInReview(published, 2027).highlights.some((e) => e.id === draftEntry.id)).toBe(false);
 
     // Preview build with showDrafts: true includes it

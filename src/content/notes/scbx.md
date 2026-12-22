@@ -8,20 +8,20 @@ end: "2025-07"
 date: 2025-07-31
 tags: [Work, AI]
 logo: SCBX
-preview: "Helping a Thai voice agent know when to reply."
-summary: "Worked on Thai speech recognition and turn detection for a conversational pipeline."
+preview: "Thai speech recognition and turn detection."
+summary: "I built a turn detector for a Thai call-center voice agent and worked on faster speech recognition."
 ---
 
-I worked on speech and conversation features in the R&D lab, all in Thai.
+From 5 June to 31 July 2025, I worked on a Thai call-center voice agent in the R&D lab. A caller could pause halfway through explaining a problem and the agent would jump in. It could happen several times in the same call, making it hard to finish what you were saying.
 
-## Knowing when someone has finished talking
+## Call-center turn detection
 
-A voice agent has to decide when it's its turn. Waiting for silence is slow, and people pause in the middle of a sentence, so the agent either lags or interrupts.
+The agent used speech recognition (ASR) to turn the caller’s audio into text, a large language model (LLM) to write the reply, and text-to-speech (TTS) to read it back. I built a turn detector that sat between speech recognition and the language model. It checked the transcript so far to decide whether to keep listening or hand it to the language model for a reply.
 
-I worked on deciding from the words instead. Thai helps here, because sentences often end in particles that give it away. We compared prompting small language models with fine-tuning lightweight ones, and the small fine-tuned models could decide almost instantly.
+## Thai speech recognition
 
-It became a paper at IEEE ICSEC 2025, [Thai Semantic End-of-Turn Detection for Real-Time Voice Agents](https://arxiv.org/abs/2510.04016).
+I compared and fine-tuned Thai speech recognition models, including Whisper Medium. The goal was to reduce inference time and model size while keeping transcripts accurate. I evaluated the recognizers on their own and tested them end to end in the conversation pipeline.
 
-## Speech recognition
+## Turn-detection paper
 
-I also compared and fine-tuned Thai speech recognition models. We ended up with a Whisper Medium that was smaller and faster than what was there before.
+We later ran a separate study using Thai subtitles from the public YODAS corpus to compare turn-detection methods. I was the first author of [Thai Semantic End-of-Turn Detection for Real-Time Voice Agents](/timeline/2025-thai-semantic-eot) at IEEE ICSEC 2025.

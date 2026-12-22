@@ -12,7 +12,7 @@
 - id: 2026-aihack-thailand
   date: "2026-12"
   title: Aihack Thailand 2026 (Jumbo37)
-  detail: Credit risk for a Japanese lender, with 106 teams.
+  detail: We built a credit-risk model to predict loan defaults for a Japanese lender.
   short: 1st place at Aihack Thailand 2026
   placing: 1st
   tags: [AI, Competition]
@@ -21,11 +21,12 @@
   competition:
     name: Aihack Thailand 2026
   links:
-    - { label: Article, href: "https://conomi.co/japanandthailand/aihack-thailand-2026/" }
+    - { label: Results, href: "https://conomi.co/japanandthailand/aihack-thailand-2026/" }
 
 - id: 2026-codex-hackathon
   date: "2026-11"
   title: Sea x OpenAI Regional Codex Hackathon (Medication Reader)
+  detail: Our team included two Chulalongkorn pharmacy students and built a prototype for medication intake.
   short: Sea x OpenAI Regional Codex Hackathon
   tags: [AI, Hackathon, Competition]
   host: "Sea, OpenAI"
@@ -33,7 +34,7 @@
 - id: 2026-thai-llm-guardrails
   date: "2026-10"
   title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
-  detail: Compares six ways of adding safety models to a Thai LLM.
+  detail: We tested six ways to screen prompts and replies for a Thai-language assistant.
   short: Guardrails paper accepted at iSAI‑NLP
   tags: [Research, AI]
   star: true
@@ -41,26 +42,31 @@
     title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
     venue: iSAI‑NLP 2026
     status: accepted
+  links:
+    - { label: Conference program, href: "https://isai-nlp2026.aiat.or.th/program" }
 
 - id: 2026-ais-jump-hackathon
   date: "2026-09"
-  title: AIS JUMP THAILAND Hackathon 2026 (Jumbo37)
+  title: AIS JUMP THAILAND Hackathon 2026 (AniLearn)
+  detail: AniLearn turns Thai maths and physics problems into animated solutions teachers can review before sharing.
   short: Top 10 finalist at AIS JUMP THAILAND Hackathon
   placing: Top 10 finalist
   tags: [AI, Hackathon, Competition]
   host: AIS
+  links:
+    - { label: AIS finalists, href: "https://www.ais.th/about-us/pr-news/10-finalists-of-jump" }
 
 - id: 2026-ai-benchmark-guardrail
   date: "2026-07"
-  title: AI Thailand Benchmark 2026, LLM Trustworthiness Safety Guardrail
-  detail: Refusing harmful requests without refusing the normal ones. 86 teams signed up and 21 got in.
-  short: 3rd place in LLM Trustworthiness Safety Guardrail, AI Thailand Benchmark 2026
+  title: AI Thailand Benchmark 2026, LLM Trustworthiness Challenge
+  detail: Team CrowdFunding built a guardrail to refuse harmful Thai prompts and answer safe ones. 86 teams signed up and 21 got in.
+  short: 3rd place in the AI Thailand Benchmark LLM Trustworthiness Challenge
   placing: 3rd
   tags: [AI, Competition]
   star: true
   host: NECTEC
   competition:
-    name: AI Thailand Benchmark, Safety Guardrail
+    name: AI Thailand Benchmark, LLM Trustworthiness
   links:
     - { label: Results, href: "https://www.facebook.com/aithailandcommu/posts/1035331969288034/" }
 
@@ -72,42 +78,53 @@
   tags: [Work, AI]
   star: true
 
-- id: 2026-ai-benchmark-meeting-minutes
-  date: "2026-05"
-  end: "2026-06"
-  title: AI Benchmark 2026, Meeting Minutes Summarization
-  detail: Summarizing the minutes of parliamentary committee meetings around a given question.
-  tags: [AI, Competition]
-  host: NECTEC
-
 - id: 2026-thai-duplex-bench
-  date: "2026-04"
-  title: Thai Duplex Bench
+  date: "2026-06"
+  title: Thai-Duplex-Bench
+  detail: We tested how Thai voice models handle interruptions, turn-taking and service roles.
   tags: [Research, AI]
   star: true
   research:
     title: "Thai-Duplex-Bench: Evaluating Conversational Dynamics and Role Adherence in Thai Full-Duplex Speech Models"
     venue: IEEE JCSSE 2026
     status: published
+    url: https://doi.org/10.1109/JCSSE68839.2026.11596692
+  links:
+    - { label: Dataset, href: "https://huggingface.co/datasets/Saltywan/Thai-Duplex-Bench" }
+
+- id: 2026-ai-benchmark-meeting-minutes
+  date: "2026-05"
+  end: "2026-06"
+  title: AI Thailand Benchmark 2026, Meeting Minutes Summarization
+  detail: Summarizing Thai parliamentary committee minutes in response to a question.
+  tags: [AI, Competition]
+  host: NECTEC
+  links:
+    - { label: Challenge, href: "https://benchmark.ai.in.th/task/detail/2026-textsum" }
 
 - id: 2026-ai-benchmark-lotusdis
   date: "2026-03"
-  title: AI Benchmark 2026, LOTUSDIS Distant Meeting Transcription
-  detail: Transcribing real Thai meetings from microphones placed far from the speakers.
+  title: AI Thailand Benchmark 2026, LOTUSDIS Distant Meeting Transcription
+  detail: We tried speech-model distillation for Thai meetings recorded on distant microphones.
   tags: [AI, Competition]
   host: NECTEC
+  links:
+    - { label: Benchmark catalog, href: "https://benchmark.ai.in.th/task" }
 
 # 2025
 - id: 2025-thai-semantic-eot
   date: "2025-11"
   title: Thai Semantic End-of-Turn Detection
+  detail: We trained small models to tell from a transcript when a Thai speaker had finished their turn.
   tags: [Research, AI]
   star: true
   research:
     title: Thai Semantic End-of-Turn Detection for Real-Time Voice Agents
     venue: IEEE ICSEC 2025
     status: published
-    url: https://arxiv.org/abs/2510.04016
+    url: https://doi.org/10.1109/ICSEC67360.2025.11298110
+  links:
+    - { label: Preprint, href: "https://arxiv.org/abs/2510.04016" }
 
 - id: 2025-stdio-ctf
   date: "2025-11"
@@ -119,18 +136,20 @@
 
 - id: 2025-cpe342-kaggle-player-intel
   date: "2025-11"
-  title: CPE342 Machine Learning class Kaggle, Player Intelligence System
+  title: Player Intelligence System, CPE342 Machine Learning
+  detail: We built models to detect cheating, group players and predict spending from game data.
   placing: 1st
   tags: [AI, Uni, Competition]
   host: KMUTT
   links:
     - { label: Repo, href: "https://github.com/Saltywan/CPE342-KAGGLE" }
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/cpe342-karena" }
 
 - id: 2025-cyber-top-talent
   date: "2025-08"
-  title: Cyber Top Talent 2025
+  title: Thailand Cyber Top Talent 2025, qualifier
   detail: 496 teams in the university division.
-  placing: "team 8th, me 5th"
+  placing: "Team 8th · individual 5th"
   tags: [Cybersecurity, Competition]
   host: NCSA
 
@@ -143,38 +162,49 @@
 
 - id: 2025-ai-benchmark-qa
   date: "2025-06"
-  title: AI Benchmark 2025, QA task
-  detail: Answering questions from Thai documents, with both a quote and a written answer.
+  title: AI Thailand Benchmark 2025, Machine Reading Comprehension
+  detail: Team Kiddee Tumdee answered questions about Thai documents with a supporting excerpt and a rewritten answer.
   placing: 3rd
   tags: [AI, Competition]
   host: NECTEC
+  links:
+    - { label: Challenge, href: "https://benchmark.ai.in.th/task/detail/2025-qa" }
 
 - id: 2025-superai-fin-agent
   date: "2025-06"
-  title: SuperAI Financial Analysis Agent hackathon
+  title: Financial Analysis Agent with Explainable AI
+  detail: Our team ran Qwen3-8B locally to answer CFA-style questions in the Super AI Engineer challenge.
   tags: [AI, Hackathon, Competition]
-  host: SuperAI
+  host: AIAT
+  links:
+    - label: Challenge
+      href: https://aiat.or.th/international-online-hackathon-2025-financial-analysis-agent-with-explainable-ai/
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/financial-analysis-agent" }
 
 - id: 2025-cpe232-kaggle-house-price
   date: "2025-04"
-  title: CPE232 Data Models class Kaggle, House Price Prediction
+  title: House Price Prediction, CPE232 Data Models
   detail: LightGBM tuned with Optuna, on about 25,000 houses.
   placing: 4th
   tags: [AI, Uni, Competition]
   host: KMUTT
+  links:
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/house-price-prediction-cpe-232-data-models" }
 
 - id: 2025-cpe232-kaggle-loan-approval
   date: "2025-03"
-  title: CPE232 Data Models class Kaggle, Loan Approval Prediction
-  detail: XGBoost, CatBoost and LightGBM, all at about 0.67 F1 in cross-validation.
+  title: Loan Approval Prediction, CPE232 Data Models
+  detail: XGBoost, CatBoost and LightGBM. I placed first out of 137 on Kaggle.
   placing: 1st
   tags: [AI, Uni, Competition]
   host: KMUTT
+  links:
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/loan-approval-prediction-cpe-232-data-models-2" }
 
 - id: 2025-new-gen-inventors-paimai
   date: "2025-02"
   title: Thailand New Gen Inventors Award 2025 (PAIMAI)
-  detail: An AI agent that plans personalized trips in Thailand. I mostly tagged along.
+  detail: PAIMAI used AI to plan trips and won gold in the university tourism category.
   placing: Gold
   tags: [Award, AI, Competition]
   host: NRCT
@@ -186,39 +216,43 @@
 # 2024
 - id: 2024-apicta-binoculars
   date: "2024-12"
-  title: Asia Pacific ICT Award 2024 (Binoculars)
+  title: Asia Pacific ICT Alliance Awards 2024 (Thai Binoculars)
+  detail: The team took our Thai AI-text detection project to the Asia-Pacific event in Brunei.
   tags: [Award, AI, Competition]
   host: APICTA
+  links:
+    - { label: Event, href: "https://apicta.org/apicta-2024-brunei-darussalam/" }
 
 - id: 2024-stdio-ctf
   date: "2024-10"
   title: STDiO CTF 2024, qualifier round
-  detail: A CTF for university students.
   placing: Top 20
   tags: [Cybersecurity, Competition]
   host: 2600 Thailand
 
 - id: 2024-cyber-top-talent
   date: "2024-09"
-  title: Cyber Top Talent 2024
+  title: Thailand Cyber Top Talent 2024, qualifier
   detail: 340 teams in the university division.
-  placing: "team 12th, me 45th"
+  placing: "Team 12th · individual 45th"
   tags: [Cybersecurity, Competition]
   host: NCSA
 
 - id: 2024-electricity-forecasting
   date: "2024-09"
   title: Forecasting Electricity Consumption
+  detail: I received the third-place award after finishing fourth on Kaggle.
   placing: 3rd
   tags: [AI, Hackathon, Competition]
   host: "SuperAI, CMU"
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/1069375768528290/" }
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/forecasting-electricity-consumption" }
 
 - id: 2024-ticta-binoculars
   date: "2024-08"
-  title: Thailand ICT Awards 2024, Tertiary Student (Binoculars)
-  placing: 2nd
+  title: Thailand ICT Awards 2024, Tertiary Student (Thai Binoculars)
+  placing: Merit
   tags: [Award, AI, Competition]
   star: true
   host: ATCI
@@ -227,7 +261,7 @@
 
 - id: 2024-higher-ed-innovation-binoculars
   date: "2024-08"
-  title: Higher Education Innovation Award (Binoculars)
+  title: Higher Education Innovation Award (Thai Binoculars)
   placing: Silver
   tags: [Award, AI, Competition]
   star: true
@@ -235,18 +269,18 @@
 
 - id: 2024-krungsri-kmitl-mindai
   date: "2024-08"
-  title: Krungsri Universe x KMITL Hackathon 2024 (MindAI)
-  detail: MindAI makes learning flashcards for people with autism. 122 teams signed up.
+  title: Krungsri UniVerse x KMITL Hackathon 2024 (MindAI)
+  detail: We prototyped personalized learning flashcards for autistic children. 122 teams signed up.
   placing: 2nd
   tags: [AI, Hackathon, Competition]
   host: "Krungsri, KMITL"
   links:
-    - { label: Results, href: "https://www.facebook.com/SciKmitl/posts/1030047865792323/" }
+    - { label: KMITL results, href: "https://www2.it.kmitl.ac.th/th/achievement/16419/" }
 
 - id: 2024-northern-thai-translation
   date: "2024-08"
   title: Translating Northern Thai Texts into Thai Hackathon
-  detail: Fine-tuned Llama 3.1 and Gemma 2 with LoRA on free Colab.
+  detail: We fine-tuned Llama 3.1 and Gemma 2 with LoRA to translate Northern Thai into Central Thai.
   placing: 1st
   tags: [AI, Hackathon, Competition]
   star: true
@@ -259,9 +293,11 @@
 - id: 2024-open-parliament-hackathon
   date: "2024-08"
   title: Open Parliament Hackathon 2024
-  detail: Two days at parliament with its open data. I worked on document embeddings.
+  detail: I worked on document embeddings using Thai Parliament’s open data.
   tags: [Hackathon, Competition]
   host: Thai Parliament
+  links:
+    - { label: Event, href: "https://techsauce.co/pr-news/what-is-open-parliament-hackathon-2024" }
 
 - id: 2024-caicamp-gen-7
   date: "2024-08"
@@ -275,47 +311,46 @@
   tags: [Program]
   host: KMUTT CPE
 
+- id: 2024-exxon-hackathon
+  date: "2024-06"
+  end: "2024-07"
+  title: ExxonMobil Bootcathon 2024
+  tags: [Hackathon, Competition]
+  host: ExxonMobil Thailand
+  draft: true
+  links:
+    - label: Event
+      href: https://corporate.exxonmobil.com/locations/thailand/thailand-news-and-views/viewpoints-and-perspectives/2024/202408-exxonmobil-bootcathon
+
 - id: 2024-ai-cooking-ep1
   date: "2024-06"
   title: AI Cooking Ep.1, AI Engineer track
+  detail: I worked on Thai dialect speech recognition, translation and other model tasks on LANTA.
   placing: Consolation prize
   tags: [AI, Hackathon, Competition]
   host: NECTEC
 
-- id: 2024-exxon-hackathon
-  date: "2024-06"
-  title: Exxon Hackathon 💩
-  detail: A generative AI bootcamp, mostly RAG.
-  tags: [Hackathon, Competition]
-  host: ExxonMobil Thailand
-
 # 2023
 - id: 2023-cyber-top-talent
   date: "2023-09"
-  title: Cyber Top Talent 2023
+  title: Thailand Cyber Top Talent 2023, qualifier
   detail: 354 teams in the university division.
-  placing: "team 24th, me 13th"
+  placing: "Team 24th · individual 13th"
   tags: [Cybersecurity, Competition]
   host: NCSA
 
 - id: 2023-superai-season-3
   date: "2023-08"
-  title: SuperAI Engineer Season 3
-  detail: An AI training program with a lot of online hackathons.
+  title: Super AI Engineer Season 3
+  detail: The training program combined AI challenges with an industry placement at Connected Tech.
   placing: Bronze
   tags: [Program, AI, Competition]
   star: true
   host: AIAT
   competition:
-    name: SuperAI Engineer Season 3
+    name: Super AI Engineer Season 3
   links:
     - { label: Medal list, href: "https://superai.aiat.or.th/2023/hall-of-fame-2022/bronze-medal/" }
-
-- id: 2023-connected-tech-intern
-  date: "2023-04"
-  end: "2023-07"
-  title: Connected Tech, Data Scientist Intern
-  tags: [Work, AI, Before uni]
 
 - id: 2023-thai-name-matching
   date: "2023-06"
@@ -327,14 +362,18 @@
   host: "AI / Robotics for All, CMU"
   competition:
     name: Thai Name Matching
+  links:
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/translater-th-en-name" }
 
 - id: 2023-plant-seed-detection
   date: "2023-06"
-  title: Plant Seed Detection Hackathon
-  detail: 20 kinds of seed, with YOLO and EVA02.
+  title: Plant Seeds Detection Hackathon
+  detail: 20 kinds of seed, with YOLO and ViT.
   placing: 3rd
   tags: [AI, Hackathon, Before uni, Competition]
   host: "AI / Robotics for All, CMU"
+  links:
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/superai-north-seed-detection" }
 
 - id: 2023-ai-text-detection
   date: "2023-04"
@@ -346,6 +385,13 @@
   host: SuperAI
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/712071740925363/" }
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/detection-of-ai-generated-texts" }
+
+- id: 2023-connected-tech-intern
+  date: "2023-04"
+  end: "2023-07"
+  title: Connected Tech, Data Scientist Intern
+  tags: [Work, AI, Before uni]
 
 - id: 2023-diabetic-retinopathy
   date: "2023-04"
@@ -356,21 +402,24 @@
   host: "AI / Robotics for All, KKU"
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/692721619527042/" }
+    - { label: Kaggle, href: "https://www.kaggle.com/competitions/hackathon-online-diabetic-retinopathy-screening" }
 
 # 2022
 - id: 2022-ict-challenge
   date: "2022-11"
-  title: ICT Challenge 2022, out of 90+ teams
-  detail: A quiz on computing and IT for high school teams.
+  title: ICT Challenge 2022
+  detail: A quiz on computing and IT for high school teams. More than 90 teams entered.
   placing: Winner
   tags: [Before uni, Competition]
   star: true
   host: SIT KMUTT
+  links:
+    - { label: Hall of fame, href: "https://ict.sit.kmutt.ac.th/hall-of-fame?year=2022" }
 
 - id: 2022-ku01
   date: "2022-11"
-  title: KU01 competitive programming, reached the onsite round
-  detail: Two-hour online rounds with three problems each.
+  title: KU01 competitive programming
+  detail: Two-hour online rounds with three problems each. I reached the onsite round.
   tags: [Before uni, Competition]
   host: Kasetsart University
 
@@ -384,8 +433,8 @@
 
 - id: 2022-cyber-top-talent
   date: "2022-10"
-  title: Thailand Cyber Top Talent 2022 qualifier
-  placing: "team 7th of 166, me 9th"
+  title: Thailand Cyber Top Talent 2022, qualifier
+  placing: "Team 7th of 166 · individual 9th"
   tags: [Cybersecurity, Before uni, Competition]
   host: NCSA
 
@@ -398,8 +447,9 @@
 
 - id: 2022-discovery-piscine
   date: "2022-07"
+  end: "2022-10"
   title: Discovery Piscine
-  detail: A coding program for high school students.
+  detail: I completed two 42 Bangkok coding camps, in July and October.
   tags: [Program, Before uni]
   host: 42 Bangkok
 

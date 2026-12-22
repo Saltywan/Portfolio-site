@@ -2,9 +2,9 @@
 summary: "Working out from the text alone whether someone speaking Thai has finished their turn."
 ---
 
-A voice agent has to know when you've stopped talking. Waiting for silence adds a delay, and it goes wrong when someone hesitates. This paper decides from the transcript instead, using cues such as the particles that end Thai sentences.
+A voice agent has to know when you've stopped talking. Waiting for silence adds a delay and can cause the agent to cut in during a hesitation. We tested whether a model could make that decision from the transcript, using clues such as Thai sentence-final particles.
 
 We used Thai subtitles from the YODAS corpus, and compared prompting small language models with fine-tuning them.
 
-- **Typhoon2 1B**, fine-tuned: 0.88 F1, about 110 ms on a CPU.
-- **Qwen3 0.6B**, fine-tuned: 0.87 F1, about 90 ms on a CPU.
+- **Fine-tuned Typhoon2-1B** reached 0.881 F1 at about 110 ms per prediction on CPU.
+- **Fine-tuned Qwen3-0.6B** reached 0.866 F1 at about 90 ms per prediction on CPU.

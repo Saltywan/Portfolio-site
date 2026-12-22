@@ -14,6 +14,7 @@ interface Props {
 }
 const { project, level = 2 } = Astro.props;
 const { name, summary, tags, sortMonth, featured, backlog } = project.data;
+const year = sortMonth?.slice(0, 4);
 const href = projectHref(project);
 const externalLinks = projectExternalLinks(project);
 const Heading = level === 2 ? "h2" : "h3";
@@ -37,6 +38,11 @@ const Heading = level === 2 ? "h2" : "h3";
   <div class="shot">
     <ProjectCover project={project} />
   </div>
+  {year && (
+    <p class="date" data-year-label>
+      <time datetime={year}>{year}</time>
+    </p>
+  )}
   <p class="date" data-date-label hidden>
     {sortMonth ? <time datetime={sortMonth}>{formatEntryDate(sortMonth as YearMonth)}</time> : "Undated"}
     {backlog && " · Backlog"}

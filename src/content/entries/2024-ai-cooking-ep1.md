@@ -2,7 +2,7 @@
 summary: "A week of AI tasks on LANTA, the Thai national supercomputer."
 ---
 
-The tasks were speech recognition for Thai dialects, translation, image captioning, prompt engineering and RAG.
+I competed in the AI Engineer track from 17 to 23 June 2024 and received a consolation prize. The tasks included speech recognition for Thai dialects, English-to-Thai translation, image captioning, prompt engineering and retrieval-augmented generation.
 
 Some of what I ran:
 
