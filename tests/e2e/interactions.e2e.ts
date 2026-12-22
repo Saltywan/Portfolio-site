@@ -313,6 +313,25 @@ test("the intro line rotates, waits on hover and stops on click", async ({ page 
   await expect(line).toHaveText(held);
 });
 
+test("opening a Research or Work row leaves the margin drawing where it was", async ({ page }, info) => {
+  test.skip(info.project.name === "phone", "the drawings need wide margins");
+  await page.goto("/");
+  for (const id of ["research", "work"]) {
+    const section = page.locator(`#${id}`);
+    const offset = () =>
+      section.evaluate((el) => {
+        const art = el.querySelector(".sketch");
+        if (!art) throw new Error(`#${el.id} has no drawing`);
+        return art.getBoundingClientRect().top - el.getBoundingClientRect().top;
+      });
+    const height = async () => (await section.boundingBox())?.height ?? 0;
+    const [before, closed] = [await offset(), await height()];
+    await section.locator("summary").first().click();
+    await expect.poll(height).toBeGreaterThan(closed);
+    expect(await offset()).toBeCloseTo(before, 0);
+  }
+});
+
 test("the intro line stays put under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();

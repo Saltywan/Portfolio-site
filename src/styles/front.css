@@ -979,6 +979,11 @@
 .sec > .edges {
   inset-inline: calc(50% - 50vw);
 }
+/* About the height with every row closed, so opening one doesn't move the drawings. */
+.sec:has(> .experience) > .edges {
+  bottom: auto;
+  height: 440px;
+}
 .sec .sketch {
   height: min(92cqh, var(--size));
 }
