@@ -30,6 +30,8 @@ const projectLine = [team && `Team ${team}`, eventTitle].filter(Boolean).join(" 
 
 const sections = headings.filter((heading) => heading.depth === 2);
 const showToc = isLongPost(headings);
+// Headings written as "1. Overview" bring their own numbers, so the list adds none.
+const ownNumbers = /^\d+\. /.test(sections[0]?.text ?? "");
 const railSections = [{ id: "top", label: "Top" }, ...sections.map((h) => ({ id: h.slug, label: h.text }))];
 const minutes = readingMinutes(post.body ?? "");
 
@@ -65,7 +67,7 @@ const art = {
       <summary>
         Contents <span>{sections.length} sections</span>
       </summary>
-      <ol>
+      <ol class:list={{ "own-numbers": ownNumbers }}>
         {sections.map((heading) => (
           <li>
             <a

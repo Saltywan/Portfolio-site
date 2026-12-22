@@ -103,6 +103,11 @@
 .prose p {
   margin: 0 0 16px;
 }
+.prose hr {
+  margin: 40px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
 .prose .fnames {
   margin-bottom: 10px;
   font-size: 15px;
@@ -324,6 +329,10 @@
   padding: 0 14px 10px 36px;
   font-size: 16px;
   line-height: 1.4;
+}
+.toc ol.own-numbers {
+  padding-left: 14px;
+  list-style: none;
 }
 .toc li a {
   display: block;
