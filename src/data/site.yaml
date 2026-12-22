@@ -64,8 +64,7 @@
     facts:
       - { label: Right now, value: "[What you are working on]" }
       - { label: Into, value: "[Mountains? Japanese? Your call]" }
-      # Replace [score] when the TOEIC result arrives.
-      - { label: Languages, value: "Thai native\nEnglish fluent (TOEIC [score])\nJapanese こんにちは" }
+      - { label: Languages, value: "Thai native\nEnglish fluent (TOEIC 985)\nJapanese こんにちは" }
 
   # Timeline: label of the divider above the newest "Before uni" entry.
   uniDivider: Started at KMUTT, 2023
