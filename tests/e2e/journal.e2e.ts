@@ -2,11 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const LONG_POST = "/posts/building-the-hackathon-project";
-const SHORT_POST = "/posts/malware-analysis";
+const MALWARE_POST = "/posts/malware-analysis";
 const NOTE = "/notes/line-man-wongnai";
 
 test.describe("journal pages", () => {
-  for (const path of ["/journal", LONG_POST, SHORT_POST, NOTE]) {
+  for (const path of ["/journal", LONG_POST, MALWARE_POST, NOTE]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
         await page.addInitScript((t) => localStorage.setItem("wan-theme", t), theme);
@@ -43,10 +43,10 @@ test.describe("journal list", () => {
 
   test("scope changes keep the tags and update counts, including zero matches", async ({ page }) => {
     await page.locator('.rrow [data-filter-tag="AI"]').first().click();
-    await expect(page.locator("[data-filter-count]")).toHaveText("3 entries tagged AI");
-    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["3", "1", "2"]);
+    await expect(page.locator("[data-filter-count]")).toHaveText("4 entries tagged AI");
+    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["4", "1", "3"]);
     await page.locator('[data-toolbar] [data-scope-choice="notes"]').click();
-    await expect(page.locator(".rrow:visible")).toHaveCount(2);
+    await expect(page.locator(".rrow:visible")).toHaveCount(3);
     await page.locator("[data-filters-toggle]").click();
     await page.locator('[data-option="Hackathon"]').click();
     await expect(page.locator("[data-picker-count]")).toHaveText("No notes");
@@ -66,7 +66,7 @@ test.describe("journal list", () => {
     await page.goBack();
     await expect(page.locator("[data-remove]:visible")).toHaveCount(2);
     await expect(page.locator("[data-sort]")).toHaveValue("oldest");
-    await expect(page.locator(".rrow:visible")).toHaveCount(2);
+    await expect(page.locator(".rrow:visible")).toHaveCount(3);
   });
 
   test("the filter is remembered and named by a post's back link", async ({ page }) => {
@@ -105,9 +105,34 @@ test.describe("posts", () => {
     await expect(page.locator(".pmeta")).toContainText(/\d+ min read/);
   });
 
-  test("the short post stays plain", async ({ page }) => {
-    await page.goto(SHORT_POST);
-    await expect(page.locator("details.toc")).toHaveCount(0);
+  test("the malware analysis starts with the overview and ends with reference sections", async ({ page }) => {
+    await page.goto(MALWARE_POST);
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate((t) => {
+        document.documentElement.classList.remove("t-light", "t-dark");
+        document.documentElement.classList.add(`t-${t}`);
+      }, theme);
+      for (const name of ["Modpack attack chain", "V8 deobfuscation pipeline"]) {
+        const image = page.getByRole("figure", { name, exact: true }).getByRole("img");
+        await expect(image).toHaveCount(1);
+        await expect(image).toHaveAttribute("src", new RegExp(`-${theme}\.png$`));
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      }
+    }
+    const toc = page.locator("details.toc");
+    await expect(toc).toHaveCount(1);
+    await expect(toc.locator("a")).toHaveText([
+      "1. Overview & Attack Chain",
+      "2. How I Got the Sample",
+      "3. Stage 1: Peeling the Modpack & Decompiling CombinedMod-1.0.0.jar",
+      "4. Stage 2 Triage: What javaw.exe Actually Is, VirusTotal & Sandboxes",
+      "5. Understanding V8 Bytecode & Cracking the Obfuscation",
+      "6. Inside the Payload: Full Technical Teardown",
+      "7. Incident Response & Remediation Playbook",
+      "8. MITRE ATT&CK Mapping",
+      "9. Indicators of Compromise (IOCs)",
+    ]);
     await expect(page.locator(".pref")).toHaveCount(0);
     await expect(page.locator(".endref")).toHaveCount(0);
   });
