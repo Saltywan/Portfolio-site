@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-const MALWARE_POST = "/posts/malware-analysis";
+const MALWARE_POST = "/posts/fake-minecraft-modpack";
 const NOTE = "/notes/line-man-wongnai";
 
 /** Opens the first post that has the given part, or skips the test until one is written. */
