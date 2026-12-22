@@ -35,13 +35,14 @@
   date: "2026-10"
   title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
   detail: We tested six ways to screen prompts and replies for a Thai-language assistant.
-  short: Guardrails paper accepted at iSAI‑NLP
+  short: Guardrails paper published at iSAI‑NLP
   tags: [Research, AI]
   star: true
   research:
     title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
     venue: iSAI‑NLP 2026
-    status: accepted
+    status: published
+    url: https://doi.org/10.1109/iSAI-NLP71652.2026.11833436
   links:
     - { label: Conference program, href: "https://isai-nlp2026.aiat.or.th/program" }
 

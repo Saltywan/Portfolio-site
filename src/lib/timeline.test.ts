@@ -73,7 +73,7 @@ describe("src/data/timeline.yaml", () => {
 
     const guardrails = timelineEntries.find((entry) => entry.id === "2026-thai-llm-guardrails");
     expect(guardrails?.research?.venue).toBe("iSAI\u2011NLP 2026");
-    expect(guardrails?.research?.status).toBe("accepted");
+    expect(guardrails?.research?.status).toBe("published");
   });
 });
 
