@@ -207,23 +207,26 @@ test("direct entries show available resources without disclosures", async ({ pag
 
 test("an entry with its own page opens it, and the back link returns to the row", async ({ page }) => {
   await page.goto("/timeline?scope=all&tag=Competition");
-  const row = page.locator('[id="2025-cpe342-kaggle-player-intel"]');
+  const row = page.locator('[id="2023-superai-season-3"]');
   await row.getByRole("link", { name: /^Details/ }).click();
-  await expect(page).toHaveURL(/timeline\/2025-cpe342-kaggle-player-intel$/);
-  await expect(page.locator("h1")).toHaveText("Player Intelligence System, CPE342 Machine Learning");
-  await expect(page.locator(".pmeta")).toContainText("1st");
-  await expect(page.getByRole("link", { name: "Repo" })).toHaveAttribute("href", /^https:\/\/github\.com\//);
+  await expect(page).toHaveURL(/timeline\/2023-superai-season-3$/);
+  await expect(page.locator("h1")).toHaveText("Super AI Engineer Season 3");
+  await expect(page.locator(".pmeta")).toContainText("Bronze");
+  await expect(page.getByRole("link", { name: "Medal list" })).toHaveAttribute(
+    "href",
+    /^https:\/\/superai\./,
+  );
   await expect(page.locator(".back")).toHaveText("← Timeline");
   await page.locator(".back").click();
-  await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2025-cpe342-kaggle-player-intel$/);
+  await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2023-superai-season-3$/);
   await expect(row).toBeInViewport();
 });
 
 test("an entry page opened directly goes back to its row", async ({ page }) => {
-  await page.goto("/timeline/2024-electricity-forecasting");
+  await page.goto("/timeline/2024-krungsri-kmitl-mindai");
   await page.locator(".back").click();
-  await expect(page).toHaveURL(/timeline.*#2024-electricity-forecasting$/);
-  await expect(page.locator('[id="2024-electricity-forecasting"]')).toBeInViewport();
+  await expect(page).toHaveURL(/timeline.*#2024-krungsri-kmitl-mindai$/);
+  await expect(page.locator('[id="2024-krungsri-kmitl-mindai"]')).toBeInViewport();
 });
 
 test("All entries comes before Highlights, and Highlights stays the default", async ({ page }) => {

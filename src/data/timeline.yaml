@@ -139,7 +139,7 @@
 - id: 2025-cpe342-kaggle-player-intel
   date: "2025-11"
   title: Player Intelligence System, CPE342 Machine Learning
-  detail: We built models to detect cheating, group players and predict spending from game data.
+  detail: "Machine learning class final: tabular classification and regression, image classification and anomaly detection."
   placing: 1st
   tags: [AI, Uni, Competition]
   host: KMUTT CPE
@@ -197,7 +197,7 @@
 - id: 2025-cpe232-kaggle-loan-approval
   date: "2025-03"
   title: Loan Approval Prediction, CPE232 Data Models
-  detail: XGBoost, CatBoost and LightGBM. I placed first out of 137 on Kaggle.
+  detail: XGBoost, CatBoost and LightGBM. 137 teams entered.
   placing: 1st
   tags: [AI, Uni, Competition]
   host: KMUTT CPE
@@ -207,7 +207,7 @@
 - id: 2025-new-gen-inventors-paimai
   date: "2025-02"
   title: Thailand New Gen Inventors Award 2025 (PAIMAI)
-  detail: PAIMAI used AI to plan trips and won gold in the university tourism category.
+  detail: An AI trip planner, entered in the university tourism category.
   placing: Gold
   tags: [Award, AI, Competition]
   host: NRCT
@@ -244,7 +244,7 @@
 - id: 2024-electricity-forecasting
   date: "2024-09"
   title: Forecasting Electricity Consumption
-  detail: I received the third-place award after finishing fourth on Kaggle.
+  detail: Monthly electricity use forecasting with TimesFM, Chronos and a Temporal Fusion Transformer.
   placing: 3rd
   tags: [AI, Hackathon, Competition]
   host: "SuperAI, CMU"
