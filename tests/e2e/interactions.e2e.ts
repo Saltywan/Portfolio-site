@@ -331,7 +331,7 @@ for (const { name, path, row, text, url } of [
     text: ".venue",
     url: /\/timeline\/2023-superai-season-3$/,
   },
-  { name: "Front row", path: "/", row: "#latest .job", text: ".what", url: /\/timeline#/ },
+  { name: "Front row", path: "/", row: "#latest .job", text: ".what", url: /\/timeline[#/]./ },
   { name: "Front project", path: "/", row: ".prow", text: ".sub", url: /\/projects\// },
   { name: "project card", path: "/projects", row: ".pcard", text: ".psum", url: /\/projects\/./ },
   { name: "work row", path: "/", row: "#work summary", text: ".work-preview", url: /\/$/ },

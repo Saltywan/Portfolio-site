@@ -36,6 +36,11 @@ export function workRowId(note: string): string {
   return "work-" + note;
 }
 
+/** The id of a paper's row on Home. */
+export function researchRowId(entry: string): string {
+  return "research-" + entry;
+}
+
 /** The place on Home that links to a detail page, for when the click itself wasn't saved. */
 function homeAnchor(pathname: string): string {
   const [, kind, id] = trim(pathname).split("/");

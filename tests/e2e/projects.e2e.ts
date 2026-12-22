@@ -241,6 +241,21 @@ test.describe("projects list", () => {
     await expect(page).toHaveURL(/\/journal/);
   });
 
+  test("a paper opens in place on Home, and its page returns to the open row", async ({ page }) => {
+    await page.goto("/");
+    const row = page.locator("#research details").first();
+    await row.locator("summary").click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(row).toHaveAttribute("open", "");
+    await row.getByRole("link", { name: /Read about this paper/ }).click();
+    await expect(page).toHaveURL(/\/timeline\/./);
+    await expect(page.locator(".back")).toHaveText("← Home");
+    await page.locator(".back").click();
+    await expect(page).toHaveURL(/\/#research-/);
+    await expect(row).toHaveAttribute("open", "");
+    await expect(row.locator("summary")).toBeInViewport();
+  });
+
   test("a work note opened in a new tab from Home still goes back Home", async ({ page, context }) => {
     await page.goto("/");
     const row = page.locator("#work details").first();

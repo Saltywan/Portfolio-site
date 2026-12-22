@@ -1,5 +1,5 @@
-// Reopens a Work row on Home: from a back link (/#work-<note>), or as it was left when the
-// reader uses the browser's Back button.
+// Reopens a Work or Research row on Home: from a back link (/#work-<note>, /#research-<entry>),
+// or as it was left when the reader uses the browser's Back button.
 const rows = [...document.querySelectorAll<HTMLDetailsElement>("details.experience[id]")];
 
 function openTarget(): void {
