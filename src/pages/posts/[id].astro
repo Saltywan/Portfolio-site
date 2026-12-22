@@ -3,6 +3,7 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection, getEntry, render } from "astro:content";
 import DetailTags from "../../components/DetailTags.astro";
+import SectionRail from "../../components/SectionRail.astro";
 import Reading from "../../layouts/Reading.astro";
 import { formatPostDate, isLongPost, isPlaceholder, readingMinutes } from "../../lib/journal";
 import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
@@ -29,6 +30,7 @@ const projectLine = [team && `Team ${team}`, eventTitle].filter(Boolean).join(" 
 
 const sections = headings.filter((heading) => heading.depth === 2);
 const showToc = isLongPost(headings);
+const railSections = [{ id: "top", label: "Top" }, ...sections.map((h) => ({ id: h.slug, label: h.text }))];
 const minutes = readingMinutes(post.body ?? "");
 
 const art = {
@@ -38,6 +40,7 @@ const art = {
 ---
 
 <Reading title={title} description={summary ?? title} sky="note" current="journal" art={art}>
+  {showToc && <SectionRail sections={railSections} stamps={false} />}
   <a class="back" href="/journal?scope=all" data-collection-back>
     ← Journal
   </a>
@@ -65,7 +68,11 @@ const art = {
       <ol>
         {sections.map((heading) => (
           <li>
-            <a class:list={{ ph: isPlaceholder(heading.text) }} href={`#${heading.slug}`} data-toc-link>
+            <a
+              class:list={{ ph: isPlaceholder(heading.text) }}
+              href={`#${heading.slug}`}
+              data-section-link={heading.slug}
+            >
               {heading.text}
             </a>
           </li>
@@ -97,6 +104,7 @@ const art = {
 <script>
   import "../../scripts/collection-back";
   import "../../scripts/post-headings";
+  import "../../scripts/section-spy";
   import "../../scripts/copy";
   import "../../scripts/scroll-focus";
 </script>

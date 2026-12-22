@@ -31,13 +31,19 @@
     - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
     - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit/competitions" }
 
-  # Front hero. One intro line is picked at random on each visit.
+  # Front hero. The intro lines rotate in a random order. Keep each under about 70
+  # characters so it fits the two lines reserved for it on phones.
   tagline: Computer Engineering at KMUTT, Bangkok.
   intros:
     - AI / ML engineer who can do a little data science and cybersecurity.
     - Cybersecurity guy who can do a bit of AI and ML.
     - I work on AI and ML, mostly Thai language and speech.
     - AI engineer. Sometimes a cybersecurity guy.
+    - Sometimes a "Software Engineer"
+    - Please hire me
+    - John AI
+    - John Engineer
+    - I'm cooked
   # Captions of the three photo prints in the hero (photos go through bun run photo:prep).
   heroPhotos:
     - { caption: "[Mountains or a trip]" }
@@ -58,38 +64,46 @@
     facts:
       - { label: Right now, value: "[What you are working on]" }
       - { label: Into, value: "[Mountains? Japanese? Your call]" }
+      - { label: Languages, value: "Thai native\nEnglish fluent, C1 (TOEIC 985: 495\_listening, 490\_reading)\nJapanese こんにちは" }
 
   # Timeline: label of the divider above the newest "Before uni" entry.
   uniDivider: Started at KMUTT, 2023
 
-  # Initials in a Timeline row's logo tile, by host, until real logos exist.
-  hosts:
-    NECTEC: NT
-    NCSA: NCSA
-    KMUTT: KMUTT
-    "2600 Thailand": "2600"
-    NRCT: NRCT
-    "SuperAI, CMU": CMU
-    CP ALL: CPA
-    Kasetsart University: KU
-    "AI / Robotics for All, CMU": CMU
-    AIFUL: AIF
-    AIS: AIS
-    "Sea, OpenAI": SEA
-    SuperAI: SAI
-    APICTA: APICTA
-    ATCI: ATCI
-    "Krungsri, KMITL": KMITL
-    Thai Parliament: TP
-    KMUTT CPE: KMUTT
-    ExxonMobil Thailand: XOM
-    AIAT: AIAT
-    "AI / Robotics for All, KKU": KKU
-    SIT KMUTT: SIT
-    ICT Mahidol: ICT
-    42 Bangkok: "42"
-    KMITL CS: KMITL
-    KMITL IT: KMITL
+  # Logo in an entry's tile, from src/assets/logos. The key is the entry's host, or its id when it has no host.
+  logos:
+    NECTEC: nectec
+    NCSA: ncsa
+    KMUTT: kmutt
+    "2600 Thailand": 2600-thailand
+    NRCT: nrct
+    "SuperAI, CMU": super-ai-engineer
+    SuperAI: super-ai-engineer
+    "AI / Robotics for All, CMU": super-ai-engineer
+    "AI / Robotics for All, KKU": super-ai-engineer
+    "AI / Robotics for All, MU": super-ai-engineer
+    AIAT: super-ai-engineer
+    CP ALL: cp-all
+    Kasetsart University: kasetsart
+    AIFUL: aiful
+    AIS: ais
+    "Sea, OpenAI": sea
+    APICTA: apicta
+    ATCI: atci
+    "Krungsri, KMITL": kmitl
+    Thai Parliament: thai-parliament
+    KMUTT CPE: cpe-kmutt
+    ExxonMobil Thailand: exxonmobil
+    SIT KMUTT: sit-kmutt
+    ICT Mahidol: mahidol
+    42 Bangkok: 42-bangkok
+    KMITL CS: kmitl-science
+    KMITL IT: kmitl-it
+    2026-lmwn-intern: line-man-wongnai
+    2025-scbx-intern: scbx
+    2023-connected-tech-intern: connected-tech
+    2026-thai-llm-guardrails: isai-nlp
+    2026-thai-duplex-bench: jcsse
+    2025-thai-semantic-eot: ieee
 
   # Sky clouds come from a local calendar, never a weather API (alpha-docs/ARCHITECTURE.md).
   weather:

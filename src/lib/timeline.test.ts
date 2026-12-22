@@ -25,7 +25,7 @@ import {
   isFilterActive,
   newestBusyMonth,
   resolveFilterForHash,
-  entryMark,
+  entryLogo,
   TimelineValidationError,
   toBangkokYearMonth,
   toggleHighlightsFilter,
@@ -503,21 +503,23 @@ describe("draft exclusion across Timeline views", () => {
   });
 });
 
-describe("entryMark", () => {
-  const hosts = { NECTEC: "NT" };
-
-  test("uses the host first, then research, then known employers", () => {
-    expect(entryMark({ host: "NECTEC", tags: ["AI"], title: "x" }, hosts)).toBe("NT");
-    expect(entryMark({ tags: ["Research", "AI"], title: "Paper" }, hosts)).toBe("PDF");
-    expect(entryMark({ tags: ["Work"], title: "LINE MAN Wongnai, intern" }, hosts)).toBe("LMWN");
-    expect(entryMark({ host: "Somewhere new", tags: ["AI"], title: "x" }, hosts)).toBe("");
+describe("entryLogo", () => {
+  test("uses the host, or the id when there is no host", () => {
+    const logos = { NECTEC: "nectec", "2025-scbx-intern": "scbx" };
+    expect(entryLogo({ id: "a", host: "NECTEC" }, logos)).toBe("nectec");
+    expect(entryLogo({ id: "2025-scbx-intern" }, logos)).toBe("scbx");
+    expect(entryLogo({ id: "2025-scbx-intern", host: "Somewhere new" }, logos)).toBeUndefined();
   });
 
-  test("every host in timeline.yaml has initials in site.yaml", () => {
-    const siteYaml = Bun.YAML.parse(siteYamlText) as { hosts: Record<string, string> }[];
-    const siteHosts = siteYaml[0]?.hosts ?? {};
-    const missing = timelineEntries.filter((e) => e.host !== undefined && entryMark(e, siteHosts) === "");
-    expect(missing.map((e) => e.id)).toEqual([]);
+  test("every entry in timeline.yaml has a logo file", async () => {
+    const siteYaml = Bun.YAML.parse(siteYamlText) as { logos: Record<string, string> }[];
+    const logos = siteYaml[0]?.logos ?? {};
+    const missing: string[] = [];
+    for (const entry of timelineEntries) {
+      const path = new URL(`../assets/logos/${entryLogo(entry, logos)}.webp`, import.meta.url);
+      if (!(await Bun.file(path).exists())) missing.push(entry.id);
+    }
+    expect(missing).toEqual([]);
   });
 });
 

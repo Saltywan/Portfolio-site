@@ -382,7 +382,7 @@
   placing: 1st
   tags: [AI, Hackathon, Before uni, Competition]
   star: true
-  host: SuperAI
+  host: "AI / Robotics for All, MU"
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/712071740925363/" }
     - { label: Kaggle, href: "https://www.kaggle.com/competitions/detection-of-ai-generated-texts" }

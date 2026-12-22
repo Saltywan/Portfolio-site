@@ -410,6 +410,13 @@
   }
 }
 
+/* Jumping up in a long post brings back the compact header above the section bar. */
+@media (max-width: 1359px) {
+  .prose h2[data-jump-up] {
+    scroll-margin-top: 117px;
+  }
+}
+
 /* Touch screens: small links get 44px tap targets without changing the layout. */
 @media (pointer: coarse), (max-width: 640px) {
   .toc li a {
