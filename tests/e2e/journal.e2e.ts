@@ -45,7 +45,7 @@ test.describe("journal list", () => {
     const rows = page.locator(".rrow");
     await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["4", "1", "3"]);
     await expect(rows).toHaveCount(4);
-    await expect(rows.first()).toContainText("Sep 2026");
+    await expect(rows.first()).toContainText("Dec 2026");
     await expect(rows.first()).toContainText("Post");
     await expect(rows.last()).toContainText("Connected Tech");
     await expect(rows.last()).toContainText("Note");
@@ -160,13 +160,13 @@ test.describe("posts", () => {
     await expect(toc.locator("a")).toHaveText([
       "1. Overview & Attack Chain",
       "2. How I Got the Sample",
-      "3. Stage 1: Peeling the Modpack & Decompiling CombinedMod-1.0.0.jar",
+      "3. Stage 1: The Modpack & Its Hidden Mod",
       "4. Stage 2 Triage: What javaw.exe Actually Is, VirusTotal & Sandboxes",
       "5. Understanding V8 Bytecode & Cracking the Obfuscation",
       "6. Inside the Payload: Full Technical Teardown",
       "7. Incident Response & Remediation Playbook",
-      "8. MITRE ATT&CK Mapping",
-      "9. Indicators of Compromise (IOCs)",
+      "Appendix A: MITRE ATT&CK Mapping",
+      "Appendix B: Indicators of Compromise (IOCs)",
     ]);
     await expect(page.locator(".pref")).toHaveCount(0);
     await expect(page.locator(".endref")).toHaveCount(0);
