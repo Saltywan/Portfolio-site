@@ -250,12 +250,23 @@ test.describe("projects list", () => {
   });
 
   test("a project and its post don't loop: Back ends where the reader started", async ({ page }) => {
-    await page.goto("/projects");
-    await page.locator("main a[href='/projects/ais-jump-2026']").first().click();
+    await page.goto("/journal");
+    let project: string | null = null;
+    for (const post of await page
+      .locator('main a[href^="/posts/"]')
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""))) {
+      await page.goto(post);
+      const link = page.locator(".pref a");
+      if (await link.count()) project = await link.getAttribute("href");
+      if (project) break;
+    }
+    test.skip(!project, "no published post belongs to a project yet");
+    await page.goto("/projects?scope=all");
+    await page.locator(`main a[href='${project}']`).first().click();
     await page.locator(".jback a").first().click();
     await expect(page.locator(".back")).toHaveText("← Back");
     await page.locator(".back").click();
-    await expect(page).toHaveURL(/projects\/ais-jump-2026$/);
+    await expect(page).toHaveURL(new RegExp(`${project}$`));
     await expect(page.locator(".back")).toHaveText("← All projects");
     await page.locator(".back").click();
     await expect(page).toHaveURL(/\/projects(\?|$)/);
@@ -306,11 +317,9 @@ test.describe("project page", () => {
     await expect(page.locator(".pshot svg.trajectory")).toBeVisible();
   });
 
-  test("the body renders and the Journal backlink lists its post", async ({ page }) => {
+  test("the body renders, with no Journal section while no post belongs to it", async ({ page }) => {
     await expect(page.locator(".prose h2").first()).toHaveText("What it does");
-    const jback = page.locator(".jback");
-    await expect(jback.getByRole("link")).toHaveAttribute("href", "/posts/building-the-hackathon-project");
-    await expect(jback).toContainText("Post · Nov 2026");
+    await expect(page.locator(".jback")).toHaveCount(0);
   });
 
   test("back links return to the list", async ({ page }) => {

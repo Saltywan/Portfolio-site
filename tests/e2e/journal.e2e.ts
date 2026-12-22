@@ -1,12 +1,22 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-const LONG_POST = "/posts/building-the-hackathon-project";
 const SHORT_POST = "/posts/malware-analysis";
 const NOTE = "/notes/line-man-wongnai";
 
+/** Opens the first post that has the given part, or skips the test until one is written. */
+async function openPostWith(page: Page, selector: string): Promise<void> {
+  await page.goto("/journal");
+  const posts = page.locator('main a[href^="/posts/"]');
+  for (const path of await posts.evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""))) {
+    await page.goto(path);
+    if (await page.locator(selector).count()) return;
+  }
+  test.skip(true, `no published post has ${selector} yet`);
+}
+
 test.describe("journal pages", () => {
-  for (const path of ["/journal", LONG_POST, SHORT_POST, NOTE]) {
+  for (const path of ["/journal", SHORT_POST, NOTE]) {
     for (const theme of ["light", "dark"] as const) {
       test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
         await page.addInitScript((t) => localStorage.setItem("wan-theme", t), theme);
@@ -19,7 +29,7 @@ test.describe("journal pages", () => {
   }
 
   test("the visible text says Journal, never Ranting", async ({ page }) => {
-    for (const path of ["/journal", LONG_POST, NOTE]) {
+    for (const path of ["/journal", SHORT_POST, NOTE]) {
       await page.goto(path);
       await expect(page.locator("body")).not.toContainText(/ranting/i);
     }
@@ -33,9 +43,9 @@ test.describe("journal list", () => {
 
   test("lists posts and notes newest first", async ({ page }) => {
     const rows = page.locator(".rrow");
-    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["5", "2", "3"]);
-    await expect(rows).toHaveCount(5);
-    await expect(rows.first()).toContainText("Nov 2026");
+    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["4", "1", "3"]);
+    await expect(rows).toHaveCount(4);
+    await expect(rows.first()).toContainText("Sep 2026");
     await expect(rows.first()).toContainText("Post");
     await expect(rows.last()).toContainText("Connected Tech");
     await expect(rows.last()).toContainText("Note");
@@ -43,19 +53,19 @@ test.describe("journal list", () => {
 
   test("scope changes keep the tags and update counts, including zero matches", async ({ page }) => {
     await page.locator('.rrow [data-filter-tag="AI"]').first().click();
-    await expect(page.locator("[data-filter-count]")).toHaveText("3 entries tagged AI");
-    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["3", "1", "2"]);
+    await expect(page.locator("[data-filter-count]")).toHaveText("2 entries tagged AI");
+    await expect(page.locator("[data-toolbar] [data-scope-count]")).toHaveText(["2", "0", "2"]);
     await page.locator('[data-toolbar] [data-scope-choice="notes"]').click();
     await expect(page.locator(".rrow:visible")).toHaveCount(2);
+    await page.locator('[data-toolbar] [data-scope-choice="posts"]').click();
     await page.locator("[data-filters-toggle]").click();
-    await page.locator('[data-option="Hackathon"]').click();
-    await expect(page.locator("[data-picker-count]")).toHaveText("No notes");
+    await expect(page.locator("[data-picker-count]")).toHaveText("No posts");
     await page.getByRole("button", { name: "Close filters" }).click();
     await expect(page.locator("[data-filter-empty]")).toBeVisible();
     await expect(page.locator("[data-filter-clear]:visible")).toHaveCount(1);
-    await expect(page.locator("[data-filter-empty] [data-widen]")).toHaveText("View 1 match");
+    await expect(page.locator("[data-filter-empty] [data-widen]")).toHaveText("View all 2");
     await page.locator("[data-picker-clear]").click();
-    await expect(page.locator(".rrow:visible")).toHaveCount(5);
+    await expect(page.locator(".rrow:visible")).toHaveCount(4);
   });
 
   test("oldest first and multiple tags survive browser Back", async ({ page }) => {
@@ -72,11 +82,11 @@ test.describe("journal list", () => {
   test("the filter is remembered and named by a post's back link", async ({ page }) => {
     await page.locator('[data-toolbar] [data-scope-choice="posts"]').click();
     await page.locator("[data-filters-toggle]").click();
-    await page.locator('[data-option="AI"]').click();
+    await page.locator('[data-option="Malware"]').click();
     await page.getByRole("button", { name: "Close filters" }).click();
     await page.locator(".rrow:visible .rlink").first().click();
-    await expect(page).toHaveURL(new RegExp(LONG_POST));
-    await expect(page.locator(".back")).toHaveText("← Journal · Posts, AI");
+    await expect(page).toHaveURL(new RegExp(SHORT_POST));
+    await expect(page.locator(".back")).toHaveText("← Journal · Posts, Malware");
     await page.locator(".back").click();
     await expect(page.locator('[data-toolbar] [data-scope-choice="posts"]')).toHaveAttribute(
       "aria-pressed",
@@ -86,28 +96,27 @@ test.describe("journal list", () => {
   });
 
   test("a ?tag= link from a post filters the list", async ({ page }) => {
-    await page.goto("/journal?tag=Hackathon");
+    await page.goto("/journal?tag=Malware");
     await expect(page.locator(".rrow:visible")).toHaveCount(1);
-    await expect(page.locator('[data-option="Hackathon"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-option="Malware"]')).toHaveAttribute("aria-pressed", "true");
   });
 });
 
 test.describe("posts", () => {
-  test("the long post has a folded Contents list and # heading links", async ({ page }) => {
-    await page.goto(LONG_POST);
+  test("a long post has a folded Contents list and # heading links", async ({ page }) => {
+    await openPostWith(page, "details.toc");
     const toc = page.locator("details.toc");
     await expect(toc).toHaveCount(1);
     await expect(toc).not.toHaveAttribute("open");
-    await expect(toc.locator("summary")).toContainText("6 sections");
-    await expect(page.locator(".prose h2 .hlink")).toHaveCount(6);
-    await expect(page.locator(".pref a")).toHaveAttribute("href", "/projects/ais-jump-2026");
-    await expect(page.locator(".endref")).toBeVisible();
+    const count = await page.locator(".prose h2").count();
+    await expect(toc.locator("summary")).toContainText(`${count} sections`);
+    await expect(page.locator(".prose h2 .hlink")).toHaveCount(count);
     await expect(page.locator(".pmeta")).toContainText(/\d+ min read/);
   });
 
-  test("the long post has a rail or section bar that follows its headings", async ({ page }, info) => {
+  test("a long post has a rail or section bar that follows its headings", async ({ page }, info) => {
     const phone = info.project.name === "phone";
-    await page.goto(LONG_POST);
+    await openPostWith(page, "details.toc");
     const nav = page.locator(phone ? "[data-secbar]" : "[data-srail]");
     await expect(nav).toHaveClass(/rail-off/);
     const current = nav.locator('[aria-current="true"]');
@@ -115,10 +124,12 @@ test.describe("posts", () => {
 
     await headings.nth(2).evaluate((el) => el.scrollIntoView());
     await expect(nav).not.toHaveClass(/rail-off/);
-    await expect(current).toHaveText("[How the pipeline works]");
+    // The page adds a "#" link inside each heading.
+    const third = (await headings.nth(2).innerText()).replace(/\s*#$/, "");
+    await expect(current).toHaveText(third);
 
     // Jump up, then to the short last section, which must still become current.
-    for (const i of [0, 5]) {
+    for (const i of [0, (await headings.count()) - 1]) {
       if (phone) await page.locator("[data-secbtn]").click();
       const link = nav.locator("[data-section-link]").nth(i + 1);
       await link.click();
@@ -139,13 +150,16 @@ test.describe("posts", () => {
 
   test("Copy copies the code and says Copied", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto(LONG_POST);
-    const button = page.locator(".codebox .copy");
+    await openPostWith(page, ".codebox .copy");
+    const box = page.locator(".codebox").first();
+    const button = box.locator(".copy");
     await expect(button).toHaveText("Copy");
     await button.click();
     await expect(button).toHaveText("Copied");
     await expect(page.locator("[data-copy-status]")).toHaveText("Code copied to the clipboard");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("steps = solve(problem)");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied.trim().length).toBeGreaterThan(0);
+    await expect(box).toContainText(copied.trim().split("\n")[0] ?? "");
     await expect(button).toHaveText("Copy", { timeout: 3000 });
   });
 });
@@ -156,7 +170,7 @@ test.describe("notes", () => {
     await page.goto(NOTE);
     await expect(page.locator(".back")).toHaveText("← Journal");
     await page.locator(".back").click();
-    await expect(page.locator(".rrow:visible")).toHaveCount(5);
+    await expect(page.locator(".rrow:visible")).toHaveCount(4);
     await page.goto(NOTE);
     await page.locator(".nhead").getByRole("link", { name: "Work", exact: true }).click();
     await expect(page.locator(".rrow:visible")).toHaveCount(3);
