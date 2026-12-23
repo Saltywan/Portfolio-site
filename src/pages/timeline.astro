@@ -294,6 +294,11 @@ const art = {
     border-bottom-color: var(--rule);
     background: color-mix(in srgb, var(--bg) 82%, transparent);
     backdrop-filter: blur(10px);
+    /* A solid strip above the bar, so the page doesn't show through (see section-rail.css). */
+    box-shadow:
+      0 -44px 0 var(--bg),
+      0 -88px 0 var(--bg),
+      0 -132px 0 var(--bg);
   }
   :global(.has-dock) .yjump {
     top: 57px;

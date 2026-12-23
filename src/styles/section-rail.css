@@ -52,7 +52,13 @@
     padding-top: env(safe-area-inset-top, 0px);
     background: var(--bg);
     border-bottom: 1px solid var(--rule);
-    box-shadow: 0 8px 16px -14px var(--shadow-dock);
+    /* The last three are a solid strip above the bar. The header slides at its own speed, and a
+       phone's address bar moves the screen edge, so without it the page shows through a thin gap. */
+    box-shadow:
+      0 8px 16px -14px var(--shadow-dock),
+      0 -44px 0 var(--bg),
+      0 -88px 0 var(--bg),
+      0 -132px 0 var(--bg);
     transition:
       transform 0.25s,
       visibility 0.25s,
