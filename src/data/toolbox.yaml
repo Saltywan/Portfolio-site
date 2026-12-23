@@ -241,6 +241,8 @@
   name: "Code"
   note: "C for data structures and OS classes, C++ for algorithms, a tiny bit of CUDA, Rust as far as hello world"
   tools:
+    - "Python"
+    - "SQL"
     - "FastAPI"
     - "Flask"
     - "gRPC"
