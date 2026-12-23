@@ -61,7 +61,7 @@ test("Year in review is shareable, months first, and links to the full entry", a
   await expect(year).toBeVisible();
   await expect(page.locator("[data-chronology]")).toBeHidden();
   await expect(year.locator('[data-scope-choice="highlights"]')).toHaveAttribute("aria-pressed", "true");
-  await expect(year.locator("li:visible")).toHaveCount(3);
+  await expect(year.locator("li:visible")).toHaveCount(1);
   await expect(year.locator("[data-review-month]")).toHaveCount(12);
   await expect(year.locator(".stack i")).toHaveCount(12);
   const stack = year.locator('[data-review-month="2024-08"]');
@@ -119,13 +119,13 @@ test("opening filters keeps the list in place and an outside tap keeps the choic
   const panel = page.locator("[data-tag-panel]");
   await expect(panel).toBeVisible();
   expect(await results.evaluate((el) => el.getBoundingClientRect().top)).toBeCloseTo(top);
-  await expect(page.locator("[data-picker-count]")).toHaveText("14 highlights");
-  await page.locator('[data-option="AI"]').click();
-  await expect(page.locator("[data-picker-count]")).toHaveText("13 highlights");
+  await expect(page.locator("[data-picker-count]")).toHaveText("9 highlights");
+  await page.locator('[data-option="Work"]').click();
+  await expect(page.locator("[data-picker-count]")).toHaveText("3 highlights");
   await page.mouse.click(12, 140);
   await expect(panel).toBeHidden();
-  await expect(page.locator('[data-remove="AI"]')).toBeVisible();
-  await expect(page.locator(".trow:visible")).toHaveCount(13);
+  await expect(page.locator('[data-remove="Work"]')).toBeVisible();
+  await expect(page.locator(".trow:visible")).toHaveCount(3);
 });
 
 test("the filter close button fills the top-right corner down to the divider", async ({ page }) => {
@@ -175,7 +175,7 @@ test("the row opens its project while the repo and filters have independent targ
   const repo = row.getByRole("link", { name: /^Repo/ });
   await expect(repo).toHaveAttribute("href", "https://github.com/Saltywan/AISJump26-Jumbo37");
   await repo.click({ trial: true });
-  const tag = row.getByRole("button", { name: "Filter by Hackathon" });
+  const tag = row.getByRole("button", { name: "Filter by Competition" });
   await tag.click();
   await expect(tag).toHaveAttribute("aria-pressed", "true");
   await expect(row).toBeInViewport();
@@ -253,9 +253,12 @@ test("multi-select filters survive a sort, a reload, and a trip to Review", asyn
   await page.locator('[data-remove="Work"]').click();
   await expect(page.locator(".trow:visible")).toHaveCount(3);
   await page.locator("[data-picker-clear]").click();
-  await page.locator("[data-sort]").selectOption("featured");
-  await expect(page.locator("#y2026 [data-entry]").nth(4)).toHaveAttribute("data-star", "true");
-  await expect(page.locator("#y2026 [data-entry]").nth(5)).toHaveAttribute("data-star", "false");
+  await page.locator("[data-sort]").selectOption("best-year");
+  const stars = page.locator("#y2026 [data-entry]");
+  await expect(stars.nth(1)).toHaveAttribute("data-star", "gold");
+  await expect(stars.nth(2)).toHaveAttribute("data-star", "silver");
+  await expect(stars.nth(4)).toHaveAttribute("data-star", "bronze");
+  await expect(stars.nth(7)).not.toHaveAttribute("data-star");
 });
 test("Home work expands and competition shortlist links into highlights", async ({ page }) => {
   await page.goto("/#work");
@@ -276,7 +279,7 @@ test("Home work expands and competition shortlist links into highlights", async 
   if (await link.isVisible()) await link.click();
   else await page.goto("/timeline?tag=Competition");
   await expect(page.locator('.toolbar [data-scope-choice="all"] small')).toHaveText("33");
-  await expect(page.locator(".trow:visible")).toHaveCount(9);
+  await expect(page.locator(".trow:visible")).toHaveCount(4);
   await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
   await expect(page.locator(".trow:visible")).toHaveCount(33);
   await expect(page.locator('[id="2026-ais-jump-hackathon"]')).toBeVisible();
@@ -300,7 +303,7 @@ test("the Timeline tab keeps the default Highlights view when the review year ch
   await page.locator('[data-review-link="2024"]').click();
   await page.locator('[data-view="list"]').click();
   await expect(page).toHaveURL(/\/timeline$/);
-  await expect(page.locator(".trow:visible")).toHaveCount(14);
+  await expect(page.locator(".trow:visible")).toHaveCount(9);
   await expect(page.locator("[data-toolbar] [data-scope-choice=highlights]")).toHaveAttribute(
     "aria-pressed",
     "true",
@@ -328,15 +331,64 @@ test("a filtered Timeline survives the review tab, review year changes, and a fr
 });
 
 test("sort never broadens Highlights, even from a shared URL", async ({ page }) => {
-  await page.goto("/timeline?scope=highlights&sort=featured");
-  await expect(page.locator(".trow:visible")).toHaveCount(14);
-  await expect(page.locator("[data-sort]")).toHaveValue("newest");
-  await expect(page.locator("[data-sort] option[value=featured]")).toBeDisabled();
+  await page.goto("/timeline?scope=highlights&sort=best");
+  await expect(page.locator(".trow:visible")).toHaveCount(9);
+  await expect(page.locator("[data-sort]")).toHaveValue("best");
   await page.locator("[data-sort]").selectOption("oldest");
-  await expect(page.locator(".trow:visible")).toHaveCount(14);
+  await expect(page.locator(".trow:visible")).toHaveCount(9);
   await page.locator("[data-toolbar] [data-scope-choice=all]").click();
-  await page.locator("[data-sort]").selectOption("featured");
+  await page.locator("[data-sort]").selectOption("best-year");
   await expect(page.locator(".trow:visible")).toHaveCount(46);
+});
+
+test("the placing filters find entries by their pill and combine with the star filters", async ({ page }) => {
+  await page.goto("/timeline?scope=all");
+  await page.locator("[data-filters-toggle]").click();
+  for (const placing of ["1st or Gold", "2nd or Silver", "3rd or Bronze", "Other placing"])
+    await page.locator(`[data-option="${placing}"]`).click();
+  await expect(page.locator(".trow:visible")).toHaveCount(26);
+  await expect(page.locator(".trow:visible .rank")).toHaveCount(26);
+  await page.locator('[data-option="Gold star"]').click();
+  await expect(page.locator("[data-picker-count]")).toHaveText("2 entries");
+  await page.reload();
+  await expect(page.locator(".trow:visible")).toHaveCount(2);
+});
+
+test("Best overall is one list across the years, with before uni below its own line", async ({ page }) => {
+  await page.goto("/timeline?scope=all");
+  await page.locator("[data-sort]").selectOption("best");
+  const flat = page.locator("[data-best-overall]");
+  await expect(flat.locator(".trow:visible")).toHaveCount(46);
+  await expect(page.locator("[data-year]:visible")).toHaveCount(0);
+  await expect(page.locator("[data-yjump]")).toBeHidden();
+  await expect(page.locator("[data-rail]")).toBeHidden();
+  await expect(flat.locator(".trow").first().locator(".with-year")).toHaveText("Dec 2026");
+  const divider = page.locator("[data-divider]");
+  await expect(divider).toHaveText("Before uni");
+  const after = divider.locator("xpath=following-sibling::*[@data-entry]");
+  await expect(after.first()).toHaveAttribute("data-tags", /Before uni/);
+  await expect(after.first()).toHaveAttribute("data-star", "silver");
+  const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  expect(scan.violations.map((v) => v.id)).toEqual([]);
+
+  // A link to a year needs the years back.
+  await page.evaluate(() => (location.hash = "#y2024"));
+  await expect(page.locator("#y2024 h2")).toBeInViewport();
+  await expect(page.locator("#y2024 .trow:visible")).toHaveCount(12);
+  await expect(page.locator("[data-sort]")).toHaveValue("newest");
+  await expect(divider).toHaveText("Started at KMUTT, 2023");
+});
+
+test("the uni line follows the visible entries and goes when only one side is left", async ({ page }) => {
+  await page.goto("/timeline");
+  const divider = page.locator("[data-divider]");
+  await expect(divider).toBeVisible();
+  await page.goto("/timeline?scope=all&tag=Research");
+  await expect(divider).toBeHidden();
+  await page.goto("/timeline?scope=all&tag=Cybersecurity");
+  // Every 2023 entry left is from uni, so the line sits between the 2023 and 2022 sections.
+  await expect(divider).toBeVisible();
+  await expect(page.locator("[data-divider] + #y2022")).toBeVisible();
 });
 
 test("empty highlights offer the matching entries right in the picker", async ({ page }) => {

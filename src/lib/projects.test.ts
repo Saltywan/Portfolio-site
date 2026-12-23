@@ -49,9 +49,9 @@ describe("filter", () => {
   test("chips follow the board order and only show used tags", () => {
     const tags = projectFilterTags([
       project("a", { tags: ["AI", "Hobby"] }),
-      project("b", { tags: ["Competition", "Hackathon"] }),
+      project("b", { tags: ["Zine", "Competition"] }),
     ]);
-    expect(tags).toEqual(["Hobby", "AI", "Hackathon", "Competition"]);
+    expect(tags).toEqual(["Hobby", "AI", "Competition", "Zine"]);
   });
 });
 

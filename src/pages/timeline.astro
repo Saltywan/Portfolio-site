@@ -16,6 +16,7 @@ import {
   deriveYearInReview,
   deriveMedalTone,
   findUniDividerPosition,
+  formatEntryDate,
   formatMonthRange,
   getVisibleRowTags,
   groupEntriesByYear,
@@ -96,6 +97,7 @@ const art = {
       ))}
     </nav>
 
+    <section class="ysec flat" aria-label="Best overall" data-best-overall hidden></section>
     {years.map((group) => (
       <section class="ysec" id={`y${group.year}`} data-year={group.year}>
         <div class="era">
@@ -125,7 +127,9 @@ const art = {
             <>
               {divider?.beforeEntryId === entry.id && (
                 <div class="unidiv" data-divider>
-                  <span>{site.uniDivider}</span>
+                  <span data-divider-label data-best-label="Before uni">
+                    {site.uniDivider}
+                  </span>
                   <span class="line" aria-hidden="true" />
                 </div>
               )}
@@ -136,9 +140,15 @@ const art = {
                 data-row={links.length > 0 ? "" : undefined}
                 data-date={entry.date}
                 data-tags={entry.tags.join("|")}
-                data-star={String(entry.star)}
+                data-star={entry.star}
+                data-placing={entry.placing}
               >
-                <span class="td">{formatMonthRange(entry.date, entry.end, entry.separateMonths)}</span>
+                <span class="td">
+                  <span class="in-year">{formatMonthRange(entry.date, entry.end, entry.separateMonths)}</span>
+                  <span class="with-year">
+                    {formatEntryDate(entry.date, entry.end, entry.separateMonths)}
+                  </span>
+                </span>
                 <span class="tlogo">
                   <EntryLogo entry={entry} size={56} />
                 </span>
@@ -179,10 +189,11 @@ const art = {
                     {entry.star && (
                       <svg
                         class="hstar"
+                        data-level={entry.star}
                         role="img"
-                        aria-label="Highlight"
-                        width="13"
-                        height="13"
+                        aria-label={`${entry.star[0]?.toUpperCase()}${entry.star.slice(1)} star`}
+                        width="15"
+                        height="15"
                         viewBox="0 0 24 24"
                       >
                         <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.1L12 17.6 5.7 21.4l1.6-7.1L2 9.6 9 9z" />
@@ -392,6 +403,14 @@ const art = {
     grid-area: date;
     font-variant-numeric: tabular-nums;
   }
+  /* "Best overall" mixes the years, so its rows carry their own. */
+  .with-year,
+  .flat .in-year {
+    display: none;
+  }
+  .flat .with-year {
+    display: inline;
+  }
   .th {
     grid-area: host;
     text-align: right;
@@ -524,7 +543,13 @@ const art = {
   }
   .hstar {
     margin-left: 7px;
-    fill: var(--accent);
+    fill: var(--star-bronze);
+  }
+  .hstar[data-level="gold"] {
+    fill: var(--star-gold);
+  }
+  .hstar[data-level="silver"] {
+    fill: var(--star-silver);
   }
   @media (max-width: 1087px) {
     .trow {
@@ -593,6 +618,8 @@ const art = {
   /* The filter script hides rows with the hidden attribute; these rules set display, so restate it. */
   .trow[hidden],
   .unidiv[hidden],
+  .srail[hidden],
+  .yjump[hidden],
   .yjump a[hidden] {
     display: none;
   }

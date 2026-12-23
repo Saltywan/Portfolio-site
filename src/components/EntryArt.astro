@@ -4,13 +4,13 @@ interface Props {
   entry: TimelineEntry;
 }
 const { entry } = Astro.props;
-function scene({ tags, research, placing }: TimelineEntry) {
+function scene({ title, tags, research, placing }: TimelineEntry) {
   if (research) return "paper";
   if (tags.includes("Work")) return "work";
   if (tags.includes("Cybersecurity")) return "night";
   if (tags.includes("Award")) return placing === "Gold" ? "orbit" : "peak";
   if (tags.includes("Program")) return "flight";
-  if (tags.includes("Hackathon")) return tags.includes("Before uni") ? "night" : "coast";
+  if (title.includes("Hackathon")) return tags.includes("Before uni") ? "night" : "coast";
   if (tags.includes("Uni")) return "work";
   return placing ? "paper" : "orbit";
 }

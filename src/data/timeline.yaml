@@ -3,7 +3,8 @@
 # - Every entry has a permanent, unique id (<year>-<short-name>). Never rename an existing id.
 # - Start and end months are quoted "YYYY-MM" strings.
 # - Tag competitions with Competition. Select Home picks in site.yaml.
-# - star marks a highlight independently of the Home selection.
+# - star is gold, silver or bronze; leave it out for the rest. Gold and silver are the Highlights.
+#   It says how much the entry matters, not how it placed, and is separate from the Home selection.
 # - detail is one line under the title. For more, add src/content/entries/<id>.md, which gives the entry a page.
 # - links adds buttons to a row (an article, a results page). Projects, notes and papers link themselves.
 # - Placings live in their own field; titles can be edited without breaking links.
@@ -16,7 +17,7 @@
   short: 1st place at Aihack Thailand 2026
   placing: 1st
   tags: [AI, Competition]
-  star: true
+  star: gold
   host: AIFUL
   competition:
     name: Aihack Thailand 2026
@@ -28,7 +29,8 @@
   title: Sea x OpenAI Regional Codex Hackathon (Medication Reader)
   detail: Our team included two Chulalongkorn pharmacy students and built a prototype for medication intake.
   short: Sea x OpenAI Regional Codex Hackathon
-  tags: [AI, Hackathon, Competition]
+  tags: [AI, Competition]
+  star: bronze
   host: "Sea, OpenAI"
 
 - id: 2026-thai-llm-guardrails
@@ -37,7 +39,7 @@
   detail: We tested six ways to screen prompts and replies for a Thai-language assistant.
   short: Guardrails paper published at iSAI‑NLP
   tags: [Research, AI]
-  star: true
+  star: silver
   research:
     title: Multi-Stage Guardrails for Balancing Safety and Helpfulness in Thai Large Language Models
     venue: iSAI‑NLP 2026
@@ -52,7 +54,8 @@
   detail: AniLearn turns Thai math and physics problems into animated solutions teachers can review before sharing.
   short: Top 10 finalist at AIS JUMP THAILAND Hackathon
   placing: Top 10 finalist
-  tags: [AI, Hackathon, Competition]
+  tags: [AI, Competition]
+  star: bronze
   host: AIS
   links:
     - { label: AIS finalists, href: "https://www.ais.th/about-us/pr-news/10-finalists-of-jump" }
@@ -64,7 +67,7 @@
   short: 3rd place in the AI Thailand Benchmark LLM Trustworthiness Challenge
   placing: 3rd
   tags: [AI, Competition]
-  star: true
+  star: silver
   host: NECTEC
   competition:
     name: AI Thailand Benchmark, LLM Trustworthiness
@@ -78,14 +81,14 @@
   detail: I worked on personalized menu suggestions at checkout and a workflow for deploying models.
   short: ML engineering internship at LINE MAN Wongnai
   tags: [Work, AI]
-  star: true
+  star: gold
 
 - id: 2026-thai-duplex-bench
   date: "2026-06"
   title: Thai-Duplex-Bench
   detail: We tested how voice models handle interruptions, turn-taking and service roles in Thai.
   tags: [Research, AI]
-  star: true
+  star: bronze
   research:
     title: "Thai-Duplex-Bench: Evaluating Conversational Dynamics and Role Adherence in Thai Full-Duplex Speech Models"
     venue: IEEE JCSSE 2026
@@ -119,7 +122,7 @@
   title: Thai Semantic End-of-Turn Detection
   detail: We trained small models to tell from a transcript when a Thai speaker had finished their turn.
   tags: [Research, AI]
-  star: true
+  star: gold
   research:
     title: Thai Semantic End-of-Turn Detection for Real-Time Voice Agents
     venue: IEEE ICSEC 2025
@@ -142,6 +145,7 @@
   detail: "Machine learning class final: tabular classification and regression, image classification and anomaly detection."
   placing: 1st
   tags: [AI, Uni, Competition]
+  star: bronze
   host: KMUTT CPE
   links:
     - { label: Repo, href: "https://github.com/Saltywan/CPE342-KAGGLE" }
@@ -153,6 +157,7 @@
   detail: 496 teams in the university division.
   placing: Team 8th, Individual 5th
   tags: [Cybersecurity, Competition]
+  star: bronze
   host: NCSA
 
 - id: 2025-scbx-intern
@@ -161,7 +166,7 @@
   title: SCBX R&D and Innovation Lab, AI Engineer Intern
   detail: I worked on turn detection and speech recognition for a Thai call-center voice agent.
   tags: [Work, AI]
-  star: true
+  star: gold
 
 - id: 2025-ai-benchmark-qa
   date: "2025-06"
@@ -169,6 +174,7 @@
   detail: Team Kiddee Tumdee answered questions about Thai documents with a supporting excerpt and a rewritten answer.
   placing: 3rd
   tags: [AI, Competition]
+  star: bronze
   host: NECTEC
   links:
     - { label: Challenge, href: "https://benchmark.ai.in.th/task/detail/2025-qa" }
@@ -177,7 +183,7 @@
   date: "2025-06"
   title: Financial Analysis Agent with Explainable AI
   detail: Our team ran Qwen3-8B locally to answer CFA-style questions in the Super AI Engineer challenge.
-  tags: [AI, Hackathon, Competition]
+  tags: [AI, Competition]
   host: AIAT
   links:
     - label: Challenge
@@ -200,6 +206,7 @@
   detail: XGBoost, CatBoost and LightGBM. 137 teams entered.
   placing: 1st
   tags: [AI, Uni, Competition]
+  star: bronze
   host: KMUTT CPE
   links:
     - { label: Kaggle, href: "https://www.kaggle.com/competitions/loan-approval-prediction-cpe-232-data-models-2" }
@@ -210,6 +217,7 @@
   detail: An AI trip planner, entered in the university tourism category.
   placing: Gold
   tags: [Award, AI, Competition]
+  star: bronze
   host: NRCT
   competition:
     name: Thailand New Gen Inventors Award 2025
@@ -222,6 +230,7 @@
   title: Asia Pacific ICT Alliance Awards 2024 (Thai Binoculars)
   detail: The team took our Thai AI-text detection project to the Asia-Pacific event in Brunei.
   tags: [Award, AI, Competition]
+  star: bronze
   host: APICTA
   links:
     - { label: Event, href: "https://apicta.org/apicta-2024-brunei-darussalam/" }
@@ -246,7 +255,7 @@
   title: Forecasting Electricity Consumption
   detail: Monthly electricity use forecasting with TimesFM, Chronos and a Temporal Fusion Transformer.
   placing: 3rd
-  tags: [AI, Hackathon, Competition]
+  tags: [AI, Competition]
   host: "SuperAI, CMU"
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/1069375768528290/" }
@@ -258,7 +267,7 @@
   detail: We entered our detector for AI-generated Thai text.
   placing: Merit
   tags: [Award, AI, Competition]
-  star: true
+  star: bronze
   host: ATCI
   competition:
     name: Thailand ICT Awards, Tertiary Student
@@ -269,7 +278,7 @@
   detail: Another award for our detector for AI-generated Thai text.
   placing: Silver
   tags: [Award, AI, Competition]
-  star: true
+  star: bronze
   host: NRCT
 
 - id: 2024-krungsri-kmitl-mindai
@@ -277,7 +286,8 @@
   title: Krungsri UniVerse x KMITL Hackathon 2024 (MindAI)
   detail: We prototyped personalized learning flashcards for autistic children. 122 teams signed up.
   placing: 2nd
-  tags: [AI, Hackathon, Competition]
+  tags: [AI, Competition]
+  star: silver
   host: "Krungsri, KMITL"
   links:
     - { label: KMITL results, href: "https://www2.it.kmitl.ac.th/th/achievement/16419/" }
@@ -287,8 +297,8 @@
   title: Translating Northern Thai Texts into Thai Hackathon
   detail: We fine-tuned Llama 3.1 and Gemma 2 with LoRA to translate Northern Thai into Central Thai.
   placing: 1st
-  tags: [AI, Hackathon, Competition]
-  star: true
+  tags: [AI, Competition]
+  star: bronze
   host: "SuperAI, CMU"
   competition:
     name: Translating Northern Thai Texts into Thai
@@ -299,7 +309,7 @@
   date: "2024-08"
   title: Open Parliament Hackathon 2024
   detail: I worked on document embeddings using the Thai Parliament's open data.
-  tags: [Hackathon, Competition]
+  tags: [Competition]
   host: Thai Parliament
   links:
     - { label: Event, href: "https://techsauce.co/pr-news/what-is-open-parliament-hackathon-2024" }
@@ -321,7 +331,7 @@
   title: AI Cooking Ep. 1, AI Engineer Track
   detail: I worked on Thai dialect speech recognition, translation and other model tasks on LANTA.
   placing: Consolation prize
-  tags: [AI, Hackathon, Competition]
+  tags: [AI, Competition]
   host: NECTEC
 
 # 2023
@@ -340,7 +350,7 @@
   detail: "An AI training program in three levels: online courses, hackathon camps, then a placement at Connected Tech."
   placing: Bronze
   tags: [Program, AI, Competition]
-  star: true
+  star: gold
   host: AIAT
   competition:
     name: Super AI Engineer Season 3
@@ -352,8 +362,8 @@
   title: Thai Name Matching Hackathon
   detail: PyThaiNLP and mT5, with rules to clean up the output.
   placing: 1st
-  tags: [AI, Hackathon, Before uni, Competition]
-  star: true
+  tags: [AI, Before uni, Competition]
+  star: bronze
   host: "AI / Robotics for All, CMU"
   competition:
     name: Thai Name Matching
@@ -365,7 +375,7 @@
   title: Plant Seeds Detection Hackathon
   detail: 20 kinds of seed, with YOLO and ViT.
   placing: 3rd
-  tags: [AI, Hackathon, Before uni, Competition]
+  tags: [AI, Before uni, Competition]
   host: "AI / Robotics for All, CMU"
   links:
     - { label: Kaggle, href: "https://www.kaggle.com/competitions/superai-north-seed-detection" }
@@ -375,8 +385,8 @@
   title: Detection of AI-Generated Texts Hackathon
   detail: Given two summaries, tell which one a person wrote and which one AI wrote.
   placing: 1st
-  tags: [AI, Hackathon, Before uni, Competition]
-  star: true
+  tags: [AI, Before uni, Competition]
+  star: bronze
   host: "AI / Robotics for All, MU"
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/712071740925363/" }
@@ -388,13 +398,14 @@
   title: Connected Tech, Data Scientist Intern
   detail: I analyzed factory machine faults and helped build a prototype to automate recovery.
   tags: [Work, AI, Before uni]
+  star: silver
 
 - id: 2023-diabetic-retinopathy
   date: "2023-04"
   title: Diabetic Retinopathy Hackathon
   detail: Spotting diabetic eye disease in retina photos.
   placing: Consolation prize
-  tags: [AI, Hackathon, Before uni, Competition]
+  tags: [AI, Before uni, Competition]
   host: "AI / Robotics for All, KKU"
   links:
     - { label: Results, href: "https://www.facebook.com/SuperAIEngineer/posts/692721619527042/" }
@@ -407,7 +418,7 @@
   detail: A quiz on computing and IT for high school teams. More than 90 teams entered.
   placing: Winner
   tags: [Before uni, Competition]
-  star: true
+  star: bronze
   host: SIT KMUTT
   links:
     - { label: Hall of fame, href: "https://ict.sit.kmutt.ac.th/hall-of-fame?year=2022" }
@@ -433,6 +444,7 @@
   detail: Ranked out of 166 teams.
   placing: Team 7th, Individual 9th
   tags: [Cybersecurity, Before uni, Competition]
+  star: bronze
   host: NCSA
 
 - id: 2022-pentest-course

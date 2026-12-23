@@ -1,7 +1,7 @@
 // Projects: ordering, link targets and the tag filter (Projects page, project pages).
 
 /** The filter chips on /projects, in the board's order. Only tags some project uses are shown. */
-export const PROJECT_TAG_ORDER = ["Hobby", "Vibe", "AI", "Hackathon", "Uni", "Work", "Before uni"] as const;
+export const PROJECT_TAG_ORDER = ["Hobby", "Vibe", "AI", "Competition", "Uni", "Work", "Before uni"] as const;
 
 export interface ProjectLike {
   readonly id: string;

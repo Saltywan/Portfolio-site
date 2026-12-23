@@ -5,6 +5,7 @@ import {
   CATEGORY_LABEL,
   deriveCategory,
   formatMonthRange,
+  isHighlight,
   reviewMonth,
   SHORT_MONTHS,
   type YearInReview,
@@ -91,7 +92,7 @@ const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC"
                       <time datetime={reviewMonth(entry)}>{formatMonthRange(reviewMonth(entry))}</time>
                     )}
                     <span>
-                      {month && entry.star && (
+                      {month && isHighlight(entry) && (
                         <span class="star" role="img" aria-label="Highlight">
                           ★{" "}
                         </span>

@@ -5,7 +5,7 @@ export interface FilterGroup {
 }
 
 export function collectionGroups(tags: readonly string[]): FilterGroup[] {
-  const activity = new Set(["Competition", "Hackathon", "Research", "Work", "Award", "Program", "Hobby"]);
+  const activity = new Set(["Competition", "Research", "Work", "Award", "Program", "Hobby"]);
   const context = new Set(["Uni", "Before uni"]);
   return [
     { label: "Topics", tags: tags.filter((tag) => !activity.has(tag) && !context.has(tag)) },

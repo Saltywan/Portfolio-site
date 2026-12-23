@@ -51,7 +51,7 @@ test.describe("timeline", () => {
   });
 
   test("a tag filter, its live count and Clear", async ({ page }) => {
-    await expect(page.locator(".trow:visible")).toHaveCount(14);
+    await expect(page.locator(".trow:visible")).toHaveCount(9);
     await page.locator('[data-filters] [data-scope-choice="all"]:visible').click();
     await expect(page.locator("#tl-tags")).toBeHidden();
     await page.getByRole("button", { name: "Filters" }).click();

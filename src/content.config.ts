@@ -1,7 +1,7 @@
 import { defineCollection, reference } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { HOME_COMPETITION_LIMIT, RESEARCH_STATUSES, TIMELINE_TAGS } from "./lib/timeline";
+import { HOME_COMPETITION_LIMIT, RESEARCH_STATUSES, STAR_LEVELS, TIMELINE_TAGS } from "./lib/timeline";
 
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a quoted "YYYY-MM" month');
 const link = z.object({ label: z.string().min(1), href: z.string().min(1) });
@@ -20,7 +20,7 @@ const timeline = defineCollection({
     short: z.string().min(1).optional(),
     placing: z.string().optional(),
     tags: z.array(z.enum(TIMELINE_TAGS)).min(1),
-    star: z.boolean().default(false),
+    star: z.enum(STAR_LEVELS).optional(),
     host: z.string().optional(),
     research: z
       .object({

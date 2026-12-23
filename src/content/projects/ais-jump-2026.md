@@ -3,7 +3,7 @@ name: AniLearn
 summary: "Turns a Thai math or physics problem into a step-by-step animated solution, with a teacher approving it before students see it. Top 10 at AIS JUMP THAILAND."
 lede: "Turns a Thai math or physics problem into a step-by-step animated solution, with a teacher approving it before students see it."
 sortMonth: "2026-09"
-tags: [Hackathon, AI]
+tags: [Competition, AI]
 when: "Sep 2026"
 team: Jumbo37
 timeline: 2026-ais-jump-hackathon

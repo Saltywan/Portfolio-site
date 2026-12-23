@@ -50,7 +50,8 @@ const selected = page === "timeline" ? "highlights" : "all";
           {page === "projects" && <option value="featured">Featured first</option>}
           <option value="newest">Newest first</option>
           <option value="oldest">Oldest first</option>
-          {page === "timeline" && <option value="featured">Highlights first</option>}
+          {page === "timeline" && <option value="best-year">Best of each year</option>}
+          {page === "timeline" && <option value="best">Best overall</option>}
         </select>
         <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
           <path d="m3 6 5 5 5-5" />

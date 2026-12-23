@@ -22,16 +22,19 @@ import {
   getBusyMonthNeighbors,
   getVisibleRowTags,
   groupEntriesByYear,
+  isBeforeUni,
   isFilterActive,
+  isHighlight,
   newestBusyMonth,
+  orderEntries,
   resolveFilterForHash,
   entryLogo,
   TimelineValidationError,
   toBangkokYearMonth,
-  toggleHighlightsFilter,
   toggleTagFilter,
   validateTimelineEntries,
   type TimelineEntry,
+  type TimelineFilter,
 } from "./timeline.ts";
 
 const yamlPath = new URL("../data/timeline.yaml", import.meta.url);
@@ -67,9 +70,10 @@ describe("src/data/timeline.yaml", () => {
     ]);
   });
 
-  test("preserves starred count and official spellings", () => {
-    const starred = timelineEntries.filter((entry) => entry.star);
-    expect(starred).toHaveLength(14);
+  test("preserves star counts and official spellings", () => {
+    const count = (level: string) => timelineEntries.filter((entry) => entry.star === level).length;
+    expect([count("gold"), count("silver"), count("bronze")]).toEqual([5, 4, 16]);
+    expect(timelineEntries.filter(isHighlight)).toHaveLength(9);
 
     const guardrails = timelineEntries.find((entry) => entry.id === "2026-thai-llm-guardrails");
     expect(guardrails?.research?.venue).toBe("iSAI\u2011NLP 2026");
@@ -83,8 +87,14 @@ describe("validateTimelineEntries", () => {
     date: "2026-07",
     title: "Sample Event",
     tags: ["AI"],
-    star: false,
   };
+
+  test("takes a gold, silver or bronze star, or none", () => {
+    expect(validateTimelineEntries([{ ...validEntry, star: "silver" }])[0]?.star).toBe("silver");
+    expect(validateTimelineEntries([validEntry])[0]).not.toHaveProperty("star");
+    for (const star of [true, "Gold", "platinum"])
+      expect(() => validateTimelineEntries([{ ...validEntry, star }])).toThrow(/star/);
+  });
 
   test("rejects non-array root", () => {
     expect(() => validateTimelineEntries({ id: "2026-a" })).toThrow(TimelineValidationError);
@@ -167,7 +177,7 @@ describe("deriveCategory", () => {
     expect(deriveCategory(["Cybersecurity", "AI"])).toBe("cyber");
     expect(deriveCategory(["Award", "AI"])).toBe("ai");
     expect(deriveCategory(["Program", "Before uni"])).toBe("other");
-    expect(deriveCategory(["Hackathon"])).toBe("other");
+    expect(deriveCategory(["Competition"])).toBe("other");
     expect(deriveCategory([])).toBe("other");
   });
 });
@@ -404,12 +414,8 @@ describe("deriveYearInReview", () => {
       ["2024-12", 1],
     ]);
 
-    // Highlights are the 3 starred entries in 2024
-    expect(review2024.highlights.map((entry) => entry.id)).toEqual([
-      "2024-ticta-binoculars",
-      "2024-higher-ed-innovation-binoculars",
-      "2024-northern-thai-translation",
-    ]);
+    // Highlights are the gold and silver stars in 2024
+    expect(review2024.highlights.map((entry) => entry.id)).toEqual(["2024-krungsri-kmitl-mindai"]);
   });
 
   test("lists available review years descending and handles empty years", () => {
@@ -441,16 +447,17 @@ describe("Timeline filters and hash landing", () => {
     expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(0);
     state = toggleTagFilter(state, "AI");
     expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(6);
-    state = toggleHighlightsFilter(state);
+    state = { ...state, scope: "highlights" };
+    expect(formatFilterAnnouncement(5, state)).toStartWith("5 highlighted entries tagged Work");
     expect(activeFilterCount(state)).toBe(5);
     expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(5);
     state = toggleTagFilter(state, "Work");
-    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(3);
+    expect(filterTimelineEntries(timelineEntries, state)).toHaveLength(2);
     expect(clearTimelineFilter()).toEqual(EMPTY_TIMELINE_FILTER);
   });
 
   test("direct #id link clears a conflicting saved filter and preserves a compatible one", () => {
-    const savedCyber = { tags: ["Cybersecurity"] as const, highlightsOnly: false };
+    const savedCyber = { tags: ["Cybersecurity"] as const, scope: "all" as const };
 
     // Conflicting tag -> cleared
     const conflictTag = resolveFilterForHash(timelineEntries, savedCyber, "#2026-ai-benchmark-guardrail");
@@ -458,8 +465,8 @@ describe("Timeline filters and hash landing", () => {
     expect(conflictTag.filter).toEqual(EMPTY_TIMELINE_FILTER);
     expect(conflictTag.targetEntry?.id).toBe("2026-ai-benchmark-guardrail");
 
-    // Conflicting highlightsOnly -> cleared
-    const savedHighlights = { tags: ["AI"] as const, highlightsOnly: true };
+    // Conflicting Highlights preset -> cleared
+    const savedHighlights = { tags: ["AI"] as const, scope: "highlights" as const };
     const conflictStar = resolveFilterForHash(timelineEntries, savedHighlights, "#2026-ais-jump-hackathon");
     expect(conflictStar.clearedFilter).toBe(true);
     expect(conflictStar.filter).toEqual(EMPTY_TIMELINE_FILTER);
@@ -479,6 +486,73 @@ describe("Timeline filters and hash landing", () => {
   });
 });
 
+describe("stars, placings and the best orders", () => {
+  const filtered = (...tags: TimelineFilter[]) =>
+    filterTimelineEntries(timelineEntries, { ...EMPTY_TIMELINE_FILTER, tags });
+
+  test("the placing filters together cover every entry with a pill", () => {
+    const placed = filtered("1st or Gold", "2nd or Silver", "3rd or Bronze", "Other placing");
+    expect(placed).toEqual(timelineEntries.filter((entry) => entry.placing));
+    expect(placed).toHaveLength(26);
+  });
+
+  test("without a star, entries that placed come before the rest, newest first", () => {
+    const newest = groupEntriesByYear(timelineEntries).flatMap(({ entries }) => entries);
+    const plain = orderEntries(newest, "best").filter((entry) => !entry.star);
+    const uni = plain.filter((entry) => !isBeforeUni(entry));
+    expect(uni.slice(0, 8).map(({ id }) => id)).toEqual([
+      "2025-stdio-ctf",
+      "2025-cpe232-kaggle-house-price",
+      "2024-stdio-ctf",
+      "2024-cyber-top-talent",
+      "2024-electricity-forecasting",
+      "2024-ai-cooking-ep1",
+      "2023-cyber-top-talent",
+      "2026-ai-benchmark-meeting-minutes",
+    ]);
+    expect(plain.filter(isBeforeUni)[0]?.id).toBe("2023-plant-seed-detection");
+  });
+
+  test("star and placing filters widen within their group and narrow each other", () => {
+    expect(filtered("1st or Gold")).toHaveLength(8);
+    expect(filtered("1st or Gold", "2nd or Silver", "3rd or Bronze")).toHaveLength(15);
+    expect(filtered("Gold star")).toHaveLength(5);
+    // A star is not a placing: Super AI has a gold star and a Bronze medal.
+    expect(filtered("Gold star", "3rd or Bronze").map(({ id }) => id)).toEqual(["2023-superai-season-3"]);
+  });
+
+  test("best overall goes by star, newest first, with before-uni entries after all the others", () => {
+    const newest = groupEntriesByYear(timelineEntries).flatMap(({ entries }) => entries);
+    const best = orderEntries(newest, "best");
+    expect(best).toHaveLength(46);
+    expect(best.slice(0, 8).map(({ id }) => id)).toEqual([
+      "2026-aihack-thailand",
+      "2026-lmwn-intern",
+      "2025-thai-semantic-eot",
+      "2025-scbx-intern",
+      "2023-superai-season-3",
+      "2026-thai-llm-guardrails",
+      "2026-ai-benchmark-guardrail",
+      "2024-krungsri-kmitl-mindai",
+    ]);
+    const split = best.findIndex(isBeforeUni);
+    expect(best.slice(split).every(isBeforeUni)).toBe(true);
+    expect(best[split]?.star).toBe("silver");
+  });
+
+  test("best of each year only reorders inside the year it is given", () => {
+    const year = groupEntriesByYear(timelineEntries).find((group) => group.year === 2023);
+    const best = orderEntries(year?.entries ?? [], "best-year");
+    expect(best[0]?.id).toBe("2023-superai-season-3");
+    expect(best[1]?.id).toBe("2023-cyber-top-talent");
+    expect(best.slice(2).every(isBeforeUni)).toBe(true);
+  });
+
+  test("oldest first is the exact reverse of newest first", () => {
+    expect(orderEntries(timelineEntries, "oldest")).toEqual([...timelineEntries].reverse());
+  });
+});
+
 describe("draft exclusion across Timeline views", () => {
   test("excludes draft entries everywhere unless showDrafts is true", () => {
     const draftEntry: TimelineEntry = {
@@ -486,7 +560,7 @@ describe("draft exclusion across Timeline views", () => {
       date: "2027-01",
       title: "Unreleased Draft Paper",
       tags: ["Research", "AI", "Competition"],
-      star: true,
+      star: "gold",
       research: { venue: "Draft Conf", status: "submitted" },
 
       draft: true,
@@ -547,7 +621,7 @@ describe("entry detail", () => {
 });
 
 describe("entry links", () => {
-  const entry = { id: "2026-x", date: "2026-12", title: "X", tags: ["AI"], star: false };
+  const entry = { id: "2026-x", date: "2026-12", title: "X", tags: ["AI"] };
 
   test("keeps labelled web addresses and site paths", () => {
     const links = [

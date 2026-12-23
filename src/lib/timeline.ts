@@ -4,7 +4,7 @@
  * derives from the same validated TimelineEntry list.
  */
 
-import { collectionGroups, matchesTags, toggleTag } from "./filters";
+import { collectionGroups, matchesTags, toggleTag, type FilterGroup } from "./filters";
 
 export const HOME_COMPETITION_LIMIT = 6;
 
@@ -14,7 +14,6 @@ export const TIMELINE_TAGS = [
   "Work",
   "AI",
   "Cybersecurity",
-  "Hackathon",
   "Award",
   "Program",
   "Uni",
@@ -22,6 +21,11 @@ export const TIMELINE_TAGS = [
 ] as const;
 
 export type TimelineTag = (typeof TIMELINE_TAGS)[number];
+
+/** How much an entry matters, best first. Separate from its placing. Most entries have no star. */
+export const STAR_LEVELS = ["gold", "silver", "bronze"] as const;
+
+export type StarLevel = (typeof STAR_LEVELS)[number];
 
 /** Tag used for filtering and the uni divider, never shown as a chip on Timeline rows. */
 export const HIDDEN_ROW_TAG: TimelineTag = "Before uni";
@@ -83,7 +87,7 @@ export interface TimelineEntry {
   readonly short?: string;
   readonly placing?: string;
   readonly tags: readonly TimelineTag[];
-  readonly star: boolean;
+  readonly star?: StarLevel;
   readonly host?: string;
   readonly competition?: CompetitionMeta;
   readonly research?: ResearchMeta;
@@ -154,20 +158,45 @@ export interface YearInReview {
   readonly sections: readonly [YearReviewMonthsSection, YearReviewHighlightsSection];
 }
 
-export const FILTER_GROUPS = collectionGroups(TIMELINE_TAGS);
+/** Filters Timeline entries get from their star and placing, next to their own tags. */
+const STAR_FILTER = { gold: "Gold star", silver: "Silver star", bronze: "Bronze star" } as const;
+const PLACING_FILTER = {
+  gold: "1st or Gold",
+  silver: "2nd or Silver",
+  bronze: "3rd or Bronze",
+  plain: "Other placing",
+} as const;
+
+export type TimelineFilter =
+  TimelineTag | (typeof STAR_FILTER)[StarLevel] | (typeof PLACING_FILTER)[MedalTone];
+
+export const FILTER_GROUPS: readonly FilterGroup[] = [
+  { label: "Stars", tags: Object.values(STAR_FILTER) },
+  { label: "Placing", tags: Object.values(PLACING_FILTER) },
+  ...collectionGroups(TIMELINE_TAGS),
+];
+
+/** The presets above the list. Each one narrows the entries; the filters narrow them further. */
+export const TIMELINE_SCOPES = ["all", "highlights"] as const;
+
+export type TimelineScope = (typeof TIMELINE_SCOPES)[number];
+
+export const TIMELINE_ORDERS = ["newest", "oldest", "best-year", "best"] as const;
+
+export type TimelineOrder = (typeof TIMELINE_ORDERS)[number];
 
 export interface TimelineFilterState {
-  readonly tags: readonly TimelineTag[];
-  readonly highlightsOnly: boolean;
+  readonly tags: readonly TimelineFilter[];
+  readonly scope: TimelineScope;
 }
 
 export const EMPTY_TIMELINE_FILTER: TimelineFilterState = {
   tags: [],
-  highlightsOnly: false,
+  scope: "all",
 };
 
 /** The fields filtering needs, so the browser can filter rows it reads from the page. */
-export type FilterableEntry = Pick<TimelineEntry, "id" | "tags" | "star">;
+export type FilterableEntry = Pick<TimelineEntry, "id" | "tags" | "star" | "placing">;
 
 export interface HashFilterResolution<T extends FilterableEntry = TimelineEntry> {
   readonly filter: TimelineFilterState;
@@ -188,6 +217,7 @@ export class TimelineValidationError extends Error {
 }
 
 const VALID_TAG_SET: ReadonlySet<string> = new Set(TIMELINE_TAGS);
+const VALID_FILTER_SET: ReadonlySet<string> = new Set(FILTER_GROUPS.flatMap((group) => group.tags));
 const VALID_RESEARCH_STATUS_SET: ReadonlySet<string> = new Set(RESEARCH_STATUSES);
 
 const ID_PATTERN = /^\d{4}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -223,6 +253,10 @@ export const SHORT_MONTHS = [
 
 export function isValidYearMonth(value: string): value is YearMonth {
   return YEAR_MONTH_PATTERN.test(value);
+}
+
+export function isTimelineFilter(value: string): value is TimelineFilter {
+  return VALID_FILTER_SET.has(value);
 }
 
 export function isTimelineTag(value: string | undefined): value is TimelineTag {
@@ -396,13 +430,9 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
       }
     }
 
-    let star = false;
-    if (item.star !== undefined) {
-      if (typeof item.star !== "boolean") {
-        issues.push(`${label}: "star" must be a boolean.`);
-      } else {
-        star = item.star;
-      }
+    const star = STAR_LEVELS.find((level) => level === item.star);
+    if (item.star !== undefined && star === undefined) {
+      issues.push(`${label}: "star" must be ${STAR_LEVELS.join(", ")}, or left out.`);
     }
 
     let host: string | undefined;
@@ -546,7 +576,7 @@ export function validateTimelineEntries(raw: unknown): TimelineEntry[] {
         ...(detail !== undefined ? { detail } : {}),
         ...(placing !== undefined ? { placing } : {}),
         tags,
-        star,
+        ...(star !== undefined ? { star } : {}),
         ...(host !== undefined ? { host } : {}),
         ...(competition !== undefined ? { competition } : {}),
         ...(research !== undefined ? { research } : {}),
@@ -601,11 +631,7 @@ export function deriveMedalTone(placing: string | undefined): MedalTone | null {
  * Keep broad context in the picker when a more specific tag already describes the competition.
  */
 export function getVisibleRowTags(tags: readonly TimelineTag[]): TimelineTag[] {
-  return tags.filter(
-    (tag) =>
-      tag !== HIDDEN_ROW_TAG &&
-      !(tag === "Competition" && (tags.includes("Hackathon") || tags.includes("Award"))),
-  );
+  return tags.filter((tag) => tag !== HIDDEN_ROW_TAG && !(tag === "Competition" && tags.includes("Award")));
 }
 
 /**
@@ -844,7 +870,7 @@ export function findUniDividerPosition(entries: readonly TimelineEntry[]): UniDi
   const sorted = sortEntriesNewestFirst(entries);
   for (let index = 0; index < sorted.length; index += 1) {
     const entry = sorted[index];
-    if (entry !== undefined && entry.tags.includes(HIDDEN_ROW_TAG)) {
+    if (entry !== undefined && isBeforeUni(entry)) {
       const { year } = parseYearMonthParts(effectiveDate(entry));
       return {
         beforeEntryId: entry.id,
@@ -854,6 +880,36 @@ export function findUniDividerPosition(entries: readonly TimelineEntry[]): UniDi
     }
   }
   return null;
+}
+
+export function isBeforeUni(entry: Pick<TimelineEntry, "tags">): boolean {
+  return entry.tags.includes(HIDDEN_ROW_TAG);
+}
+
+/** Gold and silver stars are the Highlights. */
+export function isHighlight(entry: Pick<TimelineEntry, "star">): boolean {
+  return entry.star === "gold" || entry.star === "silver";
+}
+
+/**
+ * Reorders entries that are already newest first. Both "best" orders put uni entries ahead of
+ * the ones from before uni, then go by star. Entries without a star go by whether they placed.
+ * Entries that tie stay newest first.
+ * "best-year" is for one year's entries at a time, "best" for the whole list.
+ */
+export function orderEntries<T extends Pick<TimelineEntry, "tags" | "star" | "placing">>(
+  newestFirst: readonly T[],
+  order: TimelineOrder,
+): T[] {
+  if (order === "newest") return [...newestFirst];
+  if (order === "oldest") return [...newestFirst].reverse();
+  const rank = (entry: T) =>
+    entry.star
+      ? STAR_LEVELS.indexOf(entry.star)
+      : STAR_LEVELS.length + (deriveMedalTone(entry.placing) ? 0 : 1);
+  return [...newestFirst].sort(
+    (a, b) => Number(isBeforeUni(a)) - Number(isBeforeUni(b)) || rank(a) - rank(b),
+  );
 }
 
 /**
@@ -869,7 +925,7 @@ export function availableReviewYears(entries: readonly TimelineEntry[]): number[
 
 /**
  * Builds the Year in review data for a single year.
- * Ordered with months first (chronological ascending), then highlights (starred entries).
+ * Ordered with months first (chronological ascending), then highlights (gold and silver stars).
  */
 export function deriveYearInReview(entries: readonly TimelineEntry[], year: number): YearInReview {
   const yearPrefix = `${String(year).padStart(4, "0")}-`;
@@ -907,7 +963,7 @@ export function deriveYearInReview(entries: readonly TimelineEntry[], year: numb
       entries: monthEntries,
     }));
 
-  const highlights = yearEntries.filter((entry) => entry.star);
+  const highlights = yearEntries.filter(isHighlight);
 
   const sections: readonly [YearReviewMonthsSection, YearReviewHighlightsSection] = [
     { kind: "months", months },
@@ -924,15 +980,11 @@ export function deriveYearInReview(entries: readonly TimelineEntry[], year: numb
   };
 }
 
-export function toggleTagFilter(state: TimelineFilterState, tag: TimelineTag): TimelineFilterState {
+export function toggleTagFilter(state: TimelineFilterState, tag: TimelineFilter): TimelineFilterState {
   return {
     ...state,
     tags: toggleTag(state.tags, tag),
   };
-}
-
-export function toggleHighlightsFilter(state: TimelineFilterState): TimelineFilterState {
-  return { ...state, highlightsOnly: !state.highlightsOnly };
 }
 
 export function clearTimelineFilter(): TimelineFilterState {
@@ -944,13 +996,26 @@ export function isFilterActive(state: TimelineFilterState): boolean {
 }
 
 export function activeFilterCount(state: TimelineFilterState): number {
-  return state.tags.length + Number(state.highlightsOnly);
+  return state.tags.length + Number(state.scope !== "all");
+}
+
+/** Every filter an entry answers to: its tags, plus its star and its kind of placing. */
+export function entryFilters(entry: Pick<TimelineEntry, "tags" | "star" | "placing">): TimelineFilter[] {
+  const tone = deriveMedalTone(entry.placing);
+  return [
+    ...(entry.star ? [STAR_FILTER[entry.star]] : []),
+    ...(tone ? [PLACING_FILTER[tone]] : []),
+    ...entry.tags,
+  ];
+}
+
+export function inScope(entry: Pick<TimelineEntry, "star">, scope: TimelineScope): boolean {
+  return scope === "all" || isHighlight(entry);
 }
 
 /** Any selected tag within a group matches. Each selected group must match. */
 export function matchesTimelineFilter(entry: FilterableEntry, state: TimelineFilterState): boolean {
-  if (state.highlightsOnly && !entry.star) return false;
-  return matchesTags(entry.tags, state.tags, FILTER_GROUPS);
+  return inScope(entry, state.scope) && matchesTags(entryFilters(entry), state.tags, FILTER_GROUPS);
 }
 
 export function filterTimelineEntries<T extends FilterableEntry>(
@@ -1024,16 +1089,9 @@ export function formatFilterAnnouncement(count: number, state: TimelineFilterSta
   if (count === 0) {
     return "No entries match the current filter";
   }
-  if (state.highlightsOnly && state.tags.length) {
-    return `${count} highlighted ${noun} tagged ${state.tags.join(", ")}`;
-  }
-  if (state.highlightsOnly) {
-    return `${count} highlighted ${noun}`;
-  }
-  if (state.tags.length) {
-    return `${count} ${noun} tagged ${state.tags.join(", ")}`;
-  }
-  return `${count} ${noun}`;
+  const adjective = state.scope === "highlights" ? "highlighted " : "";
+  const tagged = state.tags.length ? ` tagged ${state.tags.join(", ")}` : "";
+  return `${count} ${adjective}${noun}${tagged}`;
 }
 
 /** Logo file name for an entry's tile, looked up by host, or by id when the entry has no host. */

@@ -48,7 +48,7 @@ function homeAnchor(pathname: string): string {
   return kind === "projects" ? "projects" : "";
 }
 
-/** "Projects · Hackathon" for a filtered list. Undefined when nothing is filtered. */
+/** "Projects · Competition" for a filtered list. Undefined when nothing is filtered. */
 function filteredName(list: URL): string | undefined {
   const scope = list.searchParams.get("scope");
   const labels = list.searchParams.getAll("tag");

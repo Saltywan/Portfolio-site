@@ -2,7 +2,7 @@
 name: Medication Reader
 summary: "Turns Thai medicine-label photos into a draft medication list for pharmacists to review during patient intake."
 sortMonth: "2026-11"
-tags: [Hackathon, AI]
+tags: [Competition, AI]
 when: "Nov 2026"
 timeline: 2026-codex-hackathon
 team: John67

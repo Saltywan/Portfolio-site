@@ -128,7 +128,7 @@ test.describe("projects list", () => {
     await expect(page.locator("[data-filter-empty]")).toBeHidden();
     await page.locator('[data-toolbar] [data-scope-choice="featured"]').click();
     await expect(page.locator("[data-filter-empty]")).toBeVisible();
-    await page.locator("[data-filter-empty]").getByRole("button", { name: "View 1 match" }).click();
+    await page.locator("[data-filter-empty]").getByRole("button", { name: "View all 3" }).click();
     await expect(page.locator("[data-project-backlog] article:visible")).toHaveCount(1);
     await expect(page.locator("[data-remove=Competition]")).toBeVisible();
     await page.locator("[data-picker-clear]").click();
@@ -174,7 +174,7 @@ test.describe("projects list", () => {
   });
 
   test("a project reached independently links to all projects and its own tags", async ({ page }) => {
-    await page.goto("/projects?tag=Hackathon");
+    await page.goto("/projects?tag=Competition");
     await page.goto("/projects/jpext");
     await expect(page.locator(".back")).toHaveText("← All projects");
     await page.locator(".back").click();
@@ -186,7 +186,7 @@ test.describe("projects list", () => {
   });
 
   test("opening a search result from a filtered page is independent of that list", async ({ page }) => {
-    await page.goto("/projects?tag=Hackathon");
+    await page.goto("/projects?tag=Competition");
     await page.locator("header [data-search-open]").click();
     await page.locator("#srq").fill("jpext");
     await page.locator('[data-search] a[href="/projects/jpext"]').click();
@@ -196,13 +196,13 @@ test.describe("projects list", () => {
   });
 
   test("the back link returns to the Timeline row or Home section that was clicked", async ({ page }) => {
-    await page.goto("/timeline?scope=all&tag=Hackathon");
+    await page.goto("/timeline?scope=all&tag=Competition");
     const row = page.locator('[id="2026-codex-hackathon"]');
     await row.getByRole("link", { name: /^Project/ }).click();
     await expect(page).toHaveURL(/projects\/medication-reader$/);
     await expect(page.locator("[data-collection-back]")).toHaveText(["← Timeline", "← Timeline"]);
     await page.locator(".back").click();
-    await expect(page).toHaveURL(/timeline\?.*tag=Hackathon.*#2026-codex-hackathon$/);
+    await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2026-codex-hackathon$/);
     await expect(row).toBeInViewport();
 
     await page.goto("/");
@@ -292,19 +292,19 @@ test.describe("projects list", () => {
   });
 
   test("filter survives a detail visit and stays in this tab", async ({ page }) => {
-    await page.goto("/projects?tag=Hackathon&sort=oldest");
+    await page.goto("/projects?tag=Competition&sort=oldest");
     await page.locator("article:visible .plink").first().click();
     await expect(page.locator("[data-collection-back]")).toHaveText([
-      "← Projects · Hackathon",
-      "← Projects · Hackathon",
+      "← Projects · Competition",
+      "← Projects · Competition",
     ]);
-    await expect(page.locator(".back")).toHaveAttribute("href", /projects[?]tag=Hackathon&sort=oldest$/);
+    await expect(page.locator(".back")).toHaveAttribute("href", /projects[?]tag=Competition&sort=oldest$/);
     await page.locator(".back").click();
-    await expect(page).toHaveURL(/projects[?]tag=Hackathon&sort=oldest$/);
+    await expect(page).toHaveURL(/projects[?]tag=Competition&sort=oldest$/);
     await page.goto("/timeline");
     await page.goto("/projects");
-    await expect(page.locator('[data-option="Hackathon"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("article[data-tags]:visible")).toHaveCount(2);
+    await expect(page.locator('[data-option="Competition"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("article[data-tags]:visible")).toHaveCount(3);
   });
 });
 

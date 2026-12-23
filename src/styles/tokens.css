@@ -56,6 +56,10 @@
   --silv-fg: #43515c;
   --brz-bg: #f0dcc9;
   --brz-fg: #7a431d;
+  /* Timeline stars */
+  --star-gold: #b07f00;
+  --star-silver: #788894;
+  --star-bronze: #b0653a;
   /* phone menu and search header sky */
   --dsky2: #8ec6e8;
   --dsky: #d6ecf7;
@@ -96,6 +100,9 @@
   --silv-fg: #c8d3db;
   --brz-bg: #3a291d;
   --brz-fg: #e8b48a;
+  --star-gold: #f2c94c;
+  --star-silver: #b4c3ce;
+  --star-bronze: #cf8653;
   --dsky2: #0e1f2e;
   --dsky: #16293a;
   --dtext: #eef3f7;
