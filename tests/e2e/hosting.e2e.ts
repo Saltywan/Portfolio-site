@@ -28,8 +28,12 @@ test("pages, photos and built files get their security, cache and search headers
   await page.goto("/");
   const photo = await page.locator('img[src^="/_astro/"]').first().getAttribute("src");
   const built = (await request.get(photo ?? "")).headers();
-  expect(built["cache-control"]).toBe("public, max-age=31536000, immutable");
+  expect(built["cache-control"]).toBe("public, max-age=3600");
   expect(built["x-robots-tag"]).toBe("noindex");
+  // These rules also reach a missing file, so it must not be remembered for long.
+  const missing = await request.get("/_astro/no-such-file.css");
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()["cache-control"]).toBe("public, max-age=3600");
   const fixed = (await request.get("/link-preview.jpg")).headers();
   expect(fixed["cache-control"]).toBe("public, max-age=3600");
 });
