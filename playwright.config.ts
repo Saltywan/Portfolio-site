@@ -10,7 +10,12 @@ export default defineConfig({
   forbidOnly: !!process.env["CI"],
   retries: process.env["CI"] ? 1 : 0,
   reporter: process.env["CI"] ? "github" : "list",
-  use: { baseURL: "http://localhost:4322", trace: "retain-on-failure" },
+  use: {
+    baseURL: "http://localhost:4322",
+    trace: "retain-on-failure",
+    // Test visits never reach the real analytics.
+    launchOptions: { args: ["--host-resolver-rules=MAP *cloudflareinsights.com ~NOTFOUND"] },
+  },
   webServer: {
     command: "bunx wrangler dev --experimental-new-config --port 4322",
     url: "http://localhost:4322/timeline",

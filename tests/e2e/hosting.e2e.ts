@@ -20,6 +20,7 @@ test("pages, photos and built files get their security, cache and search headers
   expect(home["content-security-policy"]).toContain(
     "script-src 'self' https://static.cloudflareinsights.com;",
   );
+  expect(home["content-security-policy"]).toContain("connect-src 'self' https://cloudflareinsights.com;");
   expect(home["x-content-type-options"]).toBe("nosniff");
   expect(home["cache-control"]).toContain("max-age=0");
   expect(home["x-robots-tag"]).toBeUndefined();
