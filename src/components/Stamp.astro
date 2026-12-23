@@ -1,0 +1,40 @@
+---
+interface Props {
+  label: string;
+  class: string;
+}
+const { label, class: className } = Astro.props;
+// Ink stamps from the Front board, one per section (24×24, stroked unless "fill").
+const STAMPS: Record<string, readonly [string, ("fill" | undefined)?]> = {
+  Timeline: ["M4 5h4v4H4ZM4 15h4v4H4ZM12 7h8m-8 10h8M6 9v6"],
+  Journal: ["M5 3.5h13.5Q20 3.5 20 5v14.5H5q-2 0-2-2v-12q0-2 2-2ZM7 4v15m4-11h5m-5 4h4"],
+  Top: ["M3.8 11.6 12 4.4l8.3 7.3M6.4 9.6l.2 9.9 10.9-.1-.1-9.8M10.3 19.4v-5.1h3.4v5.1"],
+  Activity: ["M4.6 18.6V12.4M11.8 18.6V5.3M19 18.4V9.8"],
+  Latest: [
+    "M12 2.6c1.3 6 2.5 7.5 8.9 9.2-6.4 1.4-7.7 2.9-9 9.6-1.4-6.3-2.9-7.9-8.8-9.5 5.9-1.5 7.5-3 8.9-9.3Z",
+    "fill",
+  ],
+  About: [
+    "M11.4 20.9C7.2 15.6 4 12.2 3.4 6.2c3.9 2.5 6.9 6.1 8.1 11.3-.2-7 1.7-11.3 4.8-15 .1 5.9-1.5 10.3-4 15.6 2.4-4.4 5.6-6 8.6-7-2 4.6-4.7 8-8.2 10.1Z",
+    "fill",
+  ],
+  Research: [
+    "M5.7 5.3c2.5-2.4 6.4-2.3 8.9.1 2.6 2.5 2.6 6.6 0 9.2-2.5 2.6-6.7 2.6-9.1-.1-2.5-2.5-2.5-6.7.2-9.2Zm9.6 9.6 5.2 5.5",
+  ],
+  Work: [
+    "M4.1 7.5 19.4 7.6Q21 7.6 21 9L20.8 18.6Q20.8 20 19.2 20L4.7 19.9Q3 19.9 3 18.3L3 9Q3 7.5 4.1 7.5Zm4-1.2.7-2.3 6.2-.1.8 2.4M3.5 12.3c4.4 1.6 12.2 1.9 16.9-.2",
+  ],
+  Projects: ["M4 4.8 15.9 4.1 16.5 15.5 4.9 16.6Z M16.3 8.9l3.9.2.4 11.4-11.9.4-.2-4.7"],
+  Competitions: [
+    "M7.2 11.3a5 5 0 1 1 9.5-.8 5 5 0 0 1-9.5.8Zm1.5 2.9L6.5 21l3.7-2 2 1.5 2.1-6.2m.7-.9 3.2 5.8-3.5-.6-1.4 2",
+  ],
+  Toolbox: ["M13.8 2.8 5.7 13.5l5.2.4-1.7 7.2 9.2-11.6-5.8.5 1.2-7.2Z", "fill"],
+};
+const stamp = STAMPS[label];
+---
+
+{stamp && (
+  <svg class:list={[className, { fill: stamp[1] === "fill" }]} viewBox="0 0 24 24" aria-hidden="true">
+    <path d={stamp[0]} />
+  </svg>
+)}

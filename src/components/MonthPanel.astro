@@ -1,0 +1,87 @@
+---
+// The same activity browser appears inline on wide screens and in a phone sheet.
+import { SHORT_MONTHS, type ChartMonth } from "../lib/timeline";
+import Icon from "./Icon.astro";
+
+interface Props {
+  variant: "in-zone" | "as-sheet";
+  months: readonly ChartMonth[];
+}
+const { variant, months } = Astro.props;
+const years = [...new Set(months.filter((m) => m.count > 0).map((m) => m.year))].reverse();
+const Panel = variant === "as-sheet" ? "dialog" : "div";
+const suffix = variant === "as-sheet" ? "-s" : "";
+---
+
+<Panel
+  class={`peek ${variant}`}
+  id={`peek${suffix}`}
+  role={variant === "as-sheet" ? undefined : "region"}
+  aria-label="Browse activity by month"
+  hidden
+  data-peek={variant}
+>
+  <div class="pkhd">
+    <h3>
+      <button
+        class="pkdate"
+        type="button"
+        data-pk-select
+        aria-expanded="false"
+        aria-controls={`calendar${suffix}`}
+      >
+        <span data-pk-title></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 9 7 7 7-7" />
+        </svg>
+      </button>
+    </h3>
+    <span class="pkn" data-pk-count></span>
+    <div class="pkctl">
+      <button class="pkbtn" type="button" aria-label="Previous month with entries" data-pk-step="-1">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 5-7 7 7 7" />
+        </svg>
+      </button>
+      <button class="pkbtn" type="button" aria-label="Next month with entries" data-pk-step="1">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 5 7 7-7 7" />
+        </svg>
+      </button>
+      <button class="pkbtn" type="button" aria-label="Close activity" data-pk-close>
+        <Icon name="close" />
+      </button>
+    </div>
+  </div>
+  <div id={`calendar${suffix}`} data-pk-calendar hidden>
+    <div class="pkyears" role="group" aria-label="Year">
+      {years.map((year) => (
+        <button type="button" data-pk-era={year}>
+          {year}
+        </button>
+      ))}
+    </div>
+    <div class="pkmonths" role="group" aria-label="Month">
+      {SHORT_MONTHS.map((month, i) => (
+        <button type="button" data-pk-choice={String(i + 1).padStart(2, "0")}>
+          <span>
+            {month} <small data-pk-total></small>
+          </span>
+          <span class="pkmarks" data-pk-marks aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div data-pk-results>
+    <div data-pk-rows></div>
+    <div class="pkfoot">
+      <a href="/timeline" data-pk-month>
+        View month →
+      </a>
+      <a href="/timeline" data-pk-year>
+        Full timeline →
+      </a>
+    </div>
+  </div>
+  <span class="sr-only" role="status" data-pk-status></span>
+</Panel>

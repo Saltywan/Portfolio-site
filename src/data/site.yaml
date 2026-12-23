@@ -1,0 +1,128 @@
+# Site-wide settings and text. One entry (id: site), loaded as the "site" collection.
+# Personal details are the owner's call: never add a birthday or phone number (AGENTS.md).
+- id: site
+  name: Thanapol Popit
+  brand: Wan
+  # Home's title in browser tabs, search results and shared links. Other pages put theirs in front.
+  tabTitle: Thanapol Popit (Wan)
+  description: Work and life of Thanapol Popit.
+  # Shown in the footer as "Last patched Dec 2026". Update it when the site changes.
+  lastPatched: "2026-12"
+  # Keep the [at] and [dot]: they hide the address from spam bots (EmailLink.astro).
+  email: hello [at] saltywan [dot] com
+
+  # Competitions on Home, in display order. Use up to seven Timeline IDs. The ones with a
+  # competition photo in timeline.yaml also get a print above the list. Remove a line to show
+  # fewer or use [] to hide the section.
+  selectedCompetitions:
+    - 2026-aihack-thailand
+    - 2023-superai-season-3
+    - 2026-ai-benchmark-guardrail
+    - 2024-krungsri-kmitl-mindai
+    - 2026-ais-jump-hackathon
+    - 2024-northern-thai-translation
+
+  nav:
+    - { key: timeline, label: Timeline, href: /timeline }
+    - { key: projects, label: Projects, href: /projects }
+    - { key: toolbox, label: Toolbox, href: /toolbox }
+    - { key: about, label: About, href: /about }
+    - { key: journal, label: Journal, href: /journal }
+
+  elsewhere:
+    - { label: GitHub, href: "https://github.com/Saltywan/" }
+    - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
+    - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit/competitions" }
+
+  # Front hero. The intro lines rotate in a random order. Keep each under about 70
+  # characters so it fits the two lines reserved for it on phones.
+  tagline: Computer Engineering at KMUTT, Bangkok.
+  intros:
+    - AI / ML engineer who can do a little data science and cybersecurity
+    - Cybersecurity guy who can do a bit of AI and ML
+    - I work on AI and ML, mostly Thai language and speech
+    - AI engineer, sometimes a cybersecurity guy
+    - Sometimes a "software engineer"
+    - Please hire me
+    - John AI
+    - John Engineer
+    - I'm cooked
+  # The three photo prints in the hero: large, medium, small. Each photo is a file name in
+  # src/assets/photos (from bun run photo:prep), cropped to 5:3.
+  heroPhotos:
+    - photo: home-lmwn-2026.jpg
+      caption: LINE MAN, Jul 2026
+      alt: Three people around a giant LINE MAN mascot. Two of them have a red line drawn across their eyes.
+    - photo: home-aihack-2026.jpg
+      caption: Aihack, Dec 2026
+      alt: Holding the Aihack 1st prize check up to a Christmas tree at night
+    - photo: home-window-2026.jpg
+      caption: Oct 2026
+      alt: Bright orange and pink sunset through a window
+
+  # The aloe in the activity chart says one of these when clicked.
+  facts:
+    - I've had five accounts on LANTA, Thailand's national supercomputer.
+    - Did you know my name means aloe vera? It's used to make lots of things.
+    - I have a folder literally called RandomCrap.
+
+  # Front "About" section.
+  about:
+    blurb: I go by Wan (ว่าน), which is a kind of plant, hence the icon. I live in Bangkok and study Computer Engineering at KMUTT.
+    # Front only: the short version. The longer, more personal one is in about.yaml.
+    front:
+      - I mostly work on Thai language and speech models. I got into AI in my last year of high school, and I've joined a lot of hackathons since.
+      - I'm also trying to get better at English and Japanese, and I'd want to visit places abroad some day.
+    facts:
+      - { label: Right now, value: "My senior project, and planning for jobs after I graduate" }
+      - { label: Into, value: "YouTube, anime, movies, J-pop, mountains, and games now and then" }
+      - { label: Languages, value: "Thai (native)\nEnglish (fluent, C1), TOEIC 985: 495\_listening, 490\_reading\nJapanese (こんにちは)" }
+
+  # Timeline: label of the divider above the newest "Before uni" entry.
+  uniDivider: Started at KMUTT, 2023
+
+  # Logo in an entry's tile, from src/assets/logos. The key is the entry's host, or its id when it has no host.
+  logos:
+    NECTEC: nectec
+    NCSA: ncsa
+    "2600 Thailand": 2600-thailand
+    NRCT: nrct
+    "SuperAI, CMU": super-ai-engineer
+    SuperAI: super-ai-engineer
+    "AI / Robotics for All, CMU": super-ai-engineer
+    "AI / Robotics for All, KKU": super-ai-engineer
+    "AI / Robotics for All, MU": super-ai-engineer
+    AIAT: super-ai-engineer
+    CP ALL: cp-all
+    Kasetsart University: kasetsart
+    AIFUL: aiful
+    AIS: ais
+    "Sea, OpenAI": sea
+    APICTA: apicta
+    ATCI: atci
+    "Krungsri, KMITL": kmitl
+    Thai Parliament: thai-parliament
+    KMUTT CPE: cpe-kmutt
+    SIT KMUTT: sit-kmutt
+    ICT Mahidol: mahidol
+    42 Bangkok: 42-bangkok
+    KMITL CS: kmitl-science
+    KMITL IT: kmitl-it
+    2026-lmwn-intern: line-man-wongnai
+    2025-scbx-intern: scbx
+    2023-connected-tech-intern: connected-tech
+    2026-thai-llm-guardrails: isai-nlp
+    2026-thai-duplex-bench: jcsse
+    2025-thai-semantic-eot: ieee
+
+  # Sky clouds come from a local calendar, never a weather API (alpha-docs/ARCHITECTURE.md).
+  weather:
+    mode: calendar
+    seed: saltywan
+    afternoonStorms: true
+    # overrides: { "2026-12-31": sunny }
+
+  # Meteors in the Front's night sky (src/lib/sky.ts). "showers": only on real
+  # meteor-shower nights. Other modes: seeded (a few nights a month), always, off.
+  meteor:
+    mode: showers

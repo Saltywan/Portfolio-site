@@ -1,0 +1,37 @@
+---
+// Compact header that slides in when the reader scrolls back up (BEHAVIOUR.md "Header on scroll").
+import type { CollectionEntry } from "astro:content";
+import Stamp from "./Stamp.astro";
+import HeaderButtons from "./HeaderButtons.astro";
+
+interface Props {
+  site: CollectionEntry<"site">["data"];
+  current?: string | undefined;
+}
+const { site, current } = Astro.props;
+---
+
+<div class="dock needs-js" data-dock data-menu>
+  <div class="wrap dtop">
+    <a class="brand" href="/">
+      <span class="alo" aria-hidden="true"></span>
+      {site.brand}
+    </a>
+    <nav class="dnav" aria-label="Main (compact)">
+      {site.nav.map((item) => (
+        <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <HeaderButtons menuId="dockmenu" />
+  </div>
+  <nav class="dmenu" id="dockmenu" aria-label="Main (compact menu)">
+    {site.nav.map((item) => (
+      <a href={item.href} aria-current={item.key === current ? "page" : undefined}>
+        <Stamp class="menu-stamp" label={item.label} />
+        <span>{item.label}</span>
+      </a>
+    ))}
+  </nav>
+</div>

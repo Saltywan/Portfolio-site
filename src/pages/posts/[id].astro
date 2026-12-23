@@ -1,0 +1,130 @@
+---
+// One page per published post: /posts/<id>. Picked layout: Post A (Round 42).
+import type { GetStaticPaths } from "astro";
+import { getCollection, getEntry, render } from "astro:content";
+import DetailTags from "../../components/DetailTags.astro";
+import SectionRail from "../../components/SectionRail.astro";
+import Reading from "../../layouts/Reading.astro";
+import { formatPostDate, isLongPost, isPlaceholder, readingMinutes } from "../../lib/journal";
+import { filterPublished, isPublished, parseShowDraftsEnv } from "../../lib/publish";
+
+export const getStaticPaths = (async () => {
+  const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+  const posts = filterPublished(await getCollection("posts"), { showDrafts });
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const { Content, headings } = await render(post);
+const { title, date, tags, summary } = post.data;
+
+const projectEntry = post.data.project ? await getEntry(post.data.project) : undefined;
+if (post.data.project && !projectEntry) throw new Error(`posts/${post.id}: unknown project`);
+const project = projectEntry && isPublished(projectEntry, { showDrafts }) ? projectEntry : undefined;
+const eventEntry = project?.data.timeline ? await getEntry("timeline", project.data.timeline) : undefined;
+const team = project?.data.team;
+// "AIS JUMP THAILAND Hackathon 2026 (Jumbo37)" reads "Team Jumbo37 · AIS JUMP THAILAND Hackathon 2026".
+const eventTitle = team ? eventEntry?.data.title.replace(` (${team})`, "") : eventEntry?.data.title;
+const projectLine = [team && `Team ${team}`, eventTitle].filter(Boolean).join(" · ");
+
+const sections = headings.filter((heading) => heading.depth === 2);
+const showToc = isLongPost(headings);
+// Headings written as "1. Overview" bring their own numbers, so the list adds none.
+const ownNumbers = /^\d+\. /.test(sections[0]?.text ?? "");
+const railSections = [{ id: "top", label: "Top" }, ...sections.map((h) => ({ id: h.slug, label: h.text }))];
+const minutes = readingMinutes(post.body ?? "");
+
+const art = {
+  left: [{ art: "sakura", at: 0, size: 350 }],
+  right: [{ art: "petals", at: 68, size: 330 }],
+};
+---
+
+<Reading title={title} description={summary ?? title} sky="note" current="journal" art={art}>
+  {showToc && <SectionRail sections={railSections} stamps={false} />}
+  <a class="back" href="/journal?scope=all" data-collection-back>
+    ← Journal
+  </a>
+  <div class="phead">
+    <h1 class:list={{ ph: isPlaceholder(title) }}>{title}</h1>
+    <p class="pmeta">
+      <span>{formatPostDate(date)}</span>
+      <span>Post</span>
+      <DetailTags page="journal" tags={tags} />
+      <span>{minutes} min read</span>
+    </p>
+    {project && (
+      <p class="pref">
+        <span>From the project</span>
+        <a href={`/projects/${project.id}`}>{project.data.name} →</a>
+      </p>
+    )}
+  </div>
+  {summary && <p class:list={["lede", "plede", { ph: isPlaceholder(summary) }]}>{summary}</p>}
+  {showToc && (
+    <details class="toc">
+      <summary>
+        Contents <span>{sections.length} sections</span>
+      </summary>
+      <ol class:list={{ "own-numbers": ownNumbers }}>
+        {sections.map((heading) => (
+          <li>
+            <a
+              class:list={{ ph: isPlaceholder(heading.text) }}
+              href={`#${heading.slug}`}
+              data-section-link={heading.slug}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  )}
+  <div class="prose pbody">
+    <Content />
+  </div>
+  {project && (
+    <div class="endref">
+      <p class="k">Project</p>
+      <p>
+        <a href={`/projects/${project.id}`}>{project.data.name} →</a>
+      </p>
+      {projectLine && <p class="t2 eline">{projectLine}</p>}
+    </div>
+  )}
+  <p class="sr-only" aria-live="polite" data-copy-status></p>
+  <div class="plinks">
+    <a href="/journal?scope=all" data-collection-back>
+      ← Journal
+    </a>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</Reading>
+
+<script>
+  import "../../scripts/collection-back";
+  import "../../scripts/post-headings";
+  import "../../scripts/section-spy";
+  import "../../scripts/copy";
+  import "../../scripts/scroll-focus";
+</script>
+
+<style>
+  .plede {
+    margin-top: 24px;
+  }
+  .pbody {
+    margin-top: 20px;
+  }
+  .eline {
+    margin-top: 4px;
+  }
+  .toc .ph {
+    font-style: italic;
+  }
+  .pbody :global(.shot2) {
+    margin: 0;
+  }
+</style>

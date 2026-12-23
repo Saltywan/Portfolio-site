@@ -1,0 +1,103 @@
+---
+// A Timeline entry's own page: /timeline/<id>, for each file in src/content/entries.
+import type { GetStaticPaths } from "astro";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import DetailTags from "../../components/DetailTags.astro";
+import Reading from "../../layouts/Reading.astro";
+import { isExternalHref } from "../../lib/projects";
+import { filterPublished, parseShowDraftsEnv } from "../../lib/publish";
+import { formatEntryDate, validateTimelineEntries, type TimelineEntry } from "../../lib/timeline";
+
+export const getStaticPaths = (async () => {
+  const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+  const entries = validateTimelineEntries((await getCollection("timeline")).map((entry) => entry.data));
+  return filterPublished(await getCollection("entries"), { showDrafts }).flatMap((page) => {
+    const entry = entries.find(({ id }) => id === page.id);
+    if (!entry) throw new Error(`src/content/entries/${page.id}.md has no Timeline entry with that id`);
+    return filterPublished([entry], { showDrafts }).map(() => ({
+      params: { id: page.id },
+      props: { page, entry },
+    }));
+  });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: CollectionEntry<"entries">;
+  entry: TimelineEntry;
+}
+const { page, entry } = Astro.props;
+const { Content } = await render(page);
+const { research, placing, host } = entry;
+const back = `/timeline#${entry.id}`;
+const links = [...(research?.url ? [{ label: "Paper", href: research.url }] : []), ...(entry.links ?? [])];
+
+const art = {
+  left: [{ art: "balloon", at: 6, size: 235 }],
+  right: [{ art: "swallows", at: 58, size: 155 }],
+} as const;
+---
+
+<Reading title={entry.title} description={page.data.summary} sky="note" current="timeline" art={art}>
+  <a class="back" href={back} data-collection-back>
+    ← Timeline
+  </a>
+  <div class="phead">
+    <h1>{entry.title}</h1>
+    <p class="pmeta">
+      <span>{formatEntryDate(entry.date, entry.end, entry.separateMonths)}</span>
+      {placing && <span class="placing">{placing}</span>}
+      {host && <span>{host}</span>}
+      <DetailTags page="timeline" tags={entry.tags} />
+    </p>
+  </div>
+  <p class="lede">{page.data.summary}</p>
+  {research && (
+    <p class="pevent">
+      {research.title && <>{research.title}, </>}
+      {research.status} at {research.venue}
+    </p>
+  )}
+  {links.length > 0 && (
+    <div class="plinks">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          target={isExternalHref(link.href) ? "_blank" : undefined}
+          rel={isExternalHref(link.href) ? "noopener noreferrer" : undefined}
+        >
+          {link.label}
+          {isExternalHref(link.href) && (
+            <span class="go" aria-hidden="true">
+              ↗
+            </span>
+          )}
+        </a>
+      ))}
+    </div>
+  )}
+  <div class="prose">
+    <Content />
+  </div>
+  <nav class="plinks" aria-label="More from the Timeline">
+    <a href={back} data-collection-back>
+      ← Timeline
+    </a>
+  </nav>
+</Reading>
+
+<script>
+  import "../../scripts/collection-back";
+</script>
+
+<style>
+  .back {
+    margin-top: 0;
+  }
+  .placing {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .prose {
+    margin-top: 24px;
+  }
+</style>

@@ -1,0 +1,147 @@
+/* Theme tokens. With skies.css, the only CSS allowed raw colours (docs/CODING.md §4).
+   Values come from the Alpha boards (alpha-docs/DESIGN.md). */
+
+/* The two characters of です in the hero, from Noto Serif JP 500 (SIL Open Font License 1.1). */
+@font-face {
+  font-family: "Noto Serif JP desu";
+  src: url("/fonts/jp-desu.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+3059, U+3067;
+}
+
+:root {
+  --display: "Noto Serif JP desu", var(--font-display), var(--font-thai), Georgia, serif;
+  --body: var(--font-body), var(--font-thai), Arial, sans-serif;
+  --dw: 500;
+  /* Fixed colours used on top of photos, skies and scrims, same in both themes. */
+  --white: #fff;
+  --on-photo: #f2f6f9;
+  --on-photo-shadow: rgb(0 0 0 / 0.45);
+  --photo-shade-mid: rgb(12 18 26 / 0.18);
+  --photo-shade-end: rgb(12 18 26 / 0.62);
+  --scrim: rgb(10 20 28 / 0.45);
+  --shadow-dock: rgb(15 30 40 / 0.5);
+  --shadow-dialog: rgb(10 20 30 / 0.55);
+  --orb-core: rgb(255 250 235 / 0.85);
+  --orb-glow: rgb(255 240 215 / 0.34);
+  --ff-base: #1b2c27;
+  /* Front: sun glow, moon, meteor, stars and the sea footer */
+  --sun-core: rgb(255 250 232 / 0.95);
+  --sun-mid: rgb(255 240 205 / 0.5);
+  --sun-glow: rgb(255 230 180 / 0.16);
+  --sun-edge: rgb(255 225 170 / 0);
+  --moon: #e8eef5;
+  --moon-glow: rgb(225 235 255 / 0.55);
+  --meteor: rgb(255 255 255 / 0.95);
+  --sea-ground: #2b2d33;
+  --sea-shade: rgb(16 18 24 / 0.45);
+  --sea-shade-phone: rgb(16 18 24 / 0.55);
+  --sea-text: #f2f4f6;
+  --sea-muted: #d3d8dd;
+  --sea-accent: #bfe0f5;
+  --sea-rule: #ffffff33;
+  --card-shadow: rgb(15 30 40 / 0.1);
+  --card-shadow-up: rgb(15 30 40 / 0.18);
+  --sheet-scrim: rgb(10 20 28 / 0.4);
+  --panel-shadow: rgb(0 0 0 / 0.6);
+}
+
+.t-light {
+  color-scheme: light;
+  --bg: #eef6fb;
+  --text: #13262f;
+  --muted: #4f6472;
+  --rule: #cbdde8;
+  --accent: #1f6c9c;
+  --accent-strong: #174f73;
+  --tile: #dcebf4;
+  --print: #fff;
+  --sun: #f4fafd;
+  /* medal pills */
+  --gold-bg: #f3e6b6;
+  --gold-fg: #6a5000;
+  --silv-bg: #e2e8ee;
+  --silv-fg: #43515c;
+  --brz-bg: #f0dcc9;
+  --brz-fg: #7a431d;
+  /* Timeline stars */
+  --star-gold: #b07f00;
+  --star-silver: #788894;
+  --star-bronze: #b0653a;
+  /* phone menu and search header sky */
+  --dsky2: #8ec6e8;
+  --dsky: #d6ecf7;
+  --dtext: #13262f;
+  --drule: #00000022;
+  --field-tint: rgb(255 255 255 / 0.55);
+  /* activity chart categories (Front) */
+  --k-ai: #e8562f;
+  --k-cyber: #b06ae8;
+  --k-research: #35b865;
+  --k-work: #f0509a;
+  --k-other: #f1f5f8;
+  --onfore: #dceaf2;
+  /* the month panel always uses the page's own colours, not the sky's */
+  --page-bg: #f7fbfe;
+  --page-text: #13262f;
+  --page-muted: #4f6472;
+  --page-rule: #cbdde8;
+  --page-accent: #1f6c9c;
+  /* captions on photo prints */
+  --print-muted: #4f6472;
+}
+
+.t-dark {
+  color-scheme: dark;
+  --bg: #0f1b23;
+  --text: #e7eff4;
+  --muted: #9fb3c0;
+  --rule: #2a3b47;
+  --accent: #8ccbee;
+  --accent-strong: #8ccbee;
+  --tile: #1b2d3a;
+  --print: #33495a;
+  --sun: #2a4256;
+  --gold-bg: #3a3219;
+  --gold-fg: #efd37a;
+  --silv-bg: #29343c;
+  --silv-fg: #c8d3db;
+  --brz-bg: #3a291d;
+  --brz-fg: #e8b48a;
+  --star-gold: #f2c94c;
+  --star-silver: #b4c3ce;
+  --star-bronze: #cf8653;
+  --dsky2: #0e1f2e;
+  --dsky: #16293a;
+  --dtext: #eef3f7;
+  --drule: #ffffff33;
+  --field-tint: rgb(0 0 0 / 0.3);
+  --k-ai: #ff8a66;
+  --k-cyber: #c49bf5;
+  --k-research: #6fd68a;
+  --k-work: #f583b5;
+  --k-other: #e7eff4;
+  --onfore: #c9d8e2;
+  --page-bg: #0f1b23;
+  --page-text: #e7eff4;
+  --page-muted: #9fb3c0;
+  --page-rule: #2a3b47;
+  --page-accent: #8ccbee;
+  --print-muted: #c3d0da;
+}
+
+/* Fixed inks for the project illustrations. They keep their own paper and sky in either theme. */
+:root {
+  --cover-ink: #152b43;
+  --cover-paper: #fff8e7;
+  --cover-sky: #8fbcd4;
+  --cover-peach: #ffcfaa;
+  --cover-sun: #ed7758;
+  --cover-mist: #788ca6;
+  --cover-ridge: #365878;
+  --cover-lilac: #bbb9fb;
+  --cover-mint: #86d8c1;
+  --cover-spruce: #164f4d;
+  --cover-gold: #ffd376;
+}

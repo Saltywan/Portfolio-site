@@ -1,0 +1,191 @@
+---
+// One project card on /projects: name linked to its detail page, a 16:9 image
+// slot, the one-line summary and the tags. The whole card is the link.
+import FilterTag from "./FilterTag.astro";
+import type { CollectionEntry } from "astro:content";
+import { formatEntryDate, type YearMonth } from "../lib/timeline";
+import ProjectCover from "./ProjectCover.astro";
+import { projectExternalLinks, projectHref } from "../lib/projects";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** h2 in the main grid, h3 under the Backlog heading. */
+  level?: 2 | 3;
+}
+const { project, level = 2 } = Astro.props;
+const { name, summary, tags, sortMonth, featured, backlog } = project.data;
+const year = sortMonth?.slice(0, 4);
+const href = projectHref(project);
+const externalLinks = projectExternalLinks(project);
+const Heading = level === 2 ? "h2" : "h3";
+---
+
+<article
+  class="pcard"
+  data-row
+  data-list-item
+  data-date={sortMonth}
+  data-bucket={featured !== undefined && !backlog ? "featured" : "other"}
+  data-tags={tags.join("|")}
+>
+  <Heading class="pname">
+    <a class="plink row-link" href={href} draggable="false" data-row-link>
+      {name}
+      <span class="go" aria-hidden="true">
+        →
+      </span>
+    </a>
+  </Heading>
+  <div class="shot">
+    <ProjectCover project={project} />
+  </div>
+  {year && (
+    <p class="date" data-year-label>
+      <time datetime={year}>{year}</time>
+    </p>
+  )}
+  <p class="date" data-date-label hidden>
+    {sortMonth ? <time datetime={sortMonth}>{formatEntryDate(sortMonth as YearMonth)}</time> : "Undated"}
+    {backlog && " · Backlog"}
+  </p>
+  <p class="psum">{summary}</p>
+  {(tags.length > 0 || externalLinks.length > 0) && (
+    <div class="pfoot">
+      {tags.length > 0 && (
+        <div class="ptags">
+          {tags.map((tag) => (
+            <FilterTag tag={tag} />
+          ))}
+        </div>
+      )}
+      {externalLinks.length > 0 && (
+        <span class="pext">
+          {externalLinks.map((link) => (
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${link.label} for ${name}`}
+            >
+              {link.label}
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </span>
+      )}
+    </div>
+  )}
+</article>
+
+<style>
+  .pcard {
+    position: relative;
+    min-width: 0;
+  }
+  .pname {
+    margin: 0 0 10px;
+    font-size: 22px;
+    letter-spacing: 0;
+  }
+  .pfoot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 6px;
+  }
+  .pext {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 0 auto;
+    flex-shrink: 0;
+  }
+  .pext a {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pext a:is(:hover, :focus-visible) {
+    color: var(--accent-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 759px) {
+    .pext a::after {
+      content: "";
+      position: absolute;
+      inset: -10px -6px;
+    }
+  }
+  .plink {
+    color: var(--text);
+  }
+  .go {
+    display: inline-block;
+    margin-left: 0.3em;
+    font-size: 0.8em;
+    font-weight: 400;
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+  .pcard:is(:hover, :focus-within) .plink,
+  .pcard:is(:hover, :focus-within) .go {
+    color: var(--accent);
+  }
+  .pcard:is(:hover, :focus-within) .go {
+    transform: translateX(3px);
+  }
+  .shot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--tile);
+    color: var(--muted);
+    font-size: 16px;
+    font-style: italic;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .shot :global(svg),
+    .shot :global(img) {
+      transition: transform 0.32s ease-out;
+    }
+    .pcard:is(:hover, :focus-within) .shot :global(:is(svg, img)) {
+      transform: scale(1.025);
+    }
+  }
+  .psum {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--text);
+  }
+  .ptags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2px;
+    margin: 0 0 0 -7px;
+  }
+  .date {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .go {
+      transition: none;
+    }
+  }
+</style>

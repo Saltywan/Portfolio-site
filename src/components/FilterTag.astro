@@ -1,0 +1,43 @@
+---
+interface Props {
+  tag: string;
+}
+const { tag } = Astro.props;
+---
+
+<button type="button" disabled data-filter-tag={tag} aria-label={`Filter by ${tag}`}>
+  {tag}
+</button>
+
+<style>
+  button {
+    position: relative;
+    z-index: 2;
+    padding: 6px 7px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font: 500 14px var(--body);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  button:enabled {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  button:disabled {
+    pointer-events: none;
+    opacity: 1;
+  }
+  button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent-strong);
+  }
+  @media (max-width: 759px) {
+    button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>

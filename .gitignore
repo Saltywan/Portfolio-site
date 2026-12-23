@@ -1,0 +1,39 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+.cloudflare/
+.cf/
+
+# Secrets and local env (never commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.secrets
+
+# Private agent handoff notes (never commit)
+agent-notes/
+
+# Working docs and agent rules: kept on this machine, not published
+/docs/
+/alpha-docs/
+/AGENTS.md
+/CLAUDE.md
+
+# Test and tool output
+/generated_images/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+*.log
+
+# OS and editor
+.claude/
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/

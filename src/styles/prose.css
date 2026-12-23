@@ -1,0 +1,553 @@
+/* Reading pages (posts, notes, project pages): the 660px column and its prose.
+   Ported from the Post, Note and Project boards. */
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: 16px;
+}
+.phead h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.15;
+}
+.pmeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+.pref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tile) 70%, transparent);
+  font-size: 15px;
+  color: var(--muted);
+}
+.pref a {
+  font-weight: 600;
+}
+.lede {
+  margin: 20px 0 24px;
+  font-size: 20px;
+  line-height: 1.55;
+}
+.pevent {
+  margin: 12px 0 0;
+  font-size: 16px;
+}
+.ph {
+  font-style: italic;
+  color: var(--muted);
+}
+.shot2 {
+  display: flex;
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 32px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 16px;
+  font-style: italic;
+  text-align: center;
+}
+.gal {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 8px 0 28px;
+}
+.gal .shot2 {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .gal {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* prose (rendered Markdown) */
+.prose {
+  font-size: 18px;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+.prose h2 {
+  position: relative;
+  margin: 36px 0 10px;
+  font-size: 24px;
+  scroll-margin-top: 72px;
+}
+.prose h3 {
+  margin: 28px 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+  scroll-margin-top: 72px;
+}
+.prose p {
+  margin: 0 0 16px;
+}
+.prose hr {
+  margin: 40px 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.prose .fnames {
+  margin-bottom: 10px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+.prose code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--tile);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.86em;
+}
+.prose pre {
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: var(--tile);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+/* Long commands wrap; only text figures (byte layouts) keep their columns and scroll. */
+.prose pre:not(:has(.language-text)) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prose .codebox pre:not(:has(.language-text)) {
+  padding-right: 80px;
+}
+.prose .codebox pre:has(.language-text) {
+  padding-top: 52px;
+  font-size: 13px;
+}
+.prose table {
+  display: block;
+  margin: 0 0 20px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.prose :is(th, td) {
+  min-width: 90px;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.prose :is(th, td) code {
+  overflow-wrap: anywhere;
+}
+.prose blockquote {
+  margin: 0 0 20px;
+  padding: 2px 0 2px 18px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.prose figure {
+  margin: 8px 0 24px;
+}
+.prose figcaption {
+  padding-top: 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+/* Flowcharts written as a list (docs/CODING.md section 6). One column at every width: real text,
+   theme tokens, no image. A question can have one side exit; the main path goes straight down. */
+.prose .flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+}
+.flow li {
+  --gap: 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.flow li:has(> span) {
+  --gap: 58px;
+}
+.flow li + li {
+  padding-top: var(--gap);
+}
+.prose .flow p {
+  position: relative;
+  max-width: min(100%, 480px);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--muted);
+  background: var(--tile);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* Lines, then arrowheads. Drawn with borders, so they still print. */
+.flow li + li::before,
+.flow-exit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 0.5px);
+  height: var(--gap);
+  border-left: 1px solid var(--muted);
+}
+.flow li + li::after,
+.flow-exit p::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--gap) - 10px);
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+/* A piece of text to keep on one line, such as a file name. */
+.flow p span {
+  display: inline-block;
+}
+/* "Yes" and "No", sitting on their line. */
+.flow li > span,
+.flow-exit > span {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 1;
+  padding: 0 8px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--bg);
+  transform: translateX(-50%);
+}
+/* The question: a diamond that grows with its text. */
+.prose .flow .flow-ask > p {
+  z-index: 0;
+  padding: 30px 42px;
+  border: 0;
+  background: none;
+}
+.flow-ask > p::before,
+.flow-ask > p::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--muted);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.flow-ask > p::after {
+  inset: 1.3px 2.6px;
+  background: var(--tile);
+}
+/* The side exit fills the left half; the main path runs down past it. */
+.flow-exit {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  padding: 76px calc(50% + 16px) 0 0;
+}
+.flow-exit::before {
+  top: -2px;
+  height: calc(100% + 2px);
+}
+.flow-exit::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(25% - 8px);
+  width: calc(25% + 8px);
+  height: 62px;
+  border: solid var(--muted);
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: 8px;
+}
+.flow-exit > span {
+  top: 30px;
+  left: calc(25% - 8px);
+}
+.flow-exit p::before {
+  top: -11px;
+}
+.prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+@media (max-width: 640px) {
+  .prose pre {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 14px 16px;
+    border-radius: 0;
+    font-size: 14px;
+  }
+  .prose .codebox pre {
+    padding-top: 52px;
+  }
+  .prose .codebox pre:not(:has(.language-text)) {
+    padding-right: 16px;
+  }
+  .prose :is(li, blockquote) pre {
+    margin-inline: 0;
+    border-radius: 10px;
+  }
+}
+.hlink {
+  margin-left: 8px;
+  padding: 0 4px;
+  font-family: var(--body);
+  font-size: 0.7em;
+  font-weight: 500;
+  color: var(--muted);
+  opacity: 0;
+}
+.prose .hlink {
+  text-decoration: none;
+}
+.prose h2:hover .hlink,
+.hlink:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .hlink {
+    opacity: 0.55;
+  }
+}
+
+/* code block with a copy button (src/scripts/copy.ts) */
+.codebox {
+  position: relative;
+}
+.codebox .copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  /* --muted on this fill is under 4.5:1 in light mode. */
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.codebox .copy:hover {
+  color: var(--text);
+}
+@media (max-width: 759px) {
+  .codebox .copy {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .codebox .copy {
+    right: 0;
+  }
+}
+
+/* folded contents list for long posts */
+.toc {
+  margin: 24px 0 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tile) 65%, transparent);
+}
+.toc summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.toc summary::-webkit-details-marker {
+  display: none;
+}
+.toc summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s;
+}
+.toc[open] summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.toc summary span {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--muted);
+}
+.toc ol {
+  margin: 0;
+  padding: 0 14px 10px 36px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.toc ol.own-numbers {
+  padding-left: 14px;
+  list-style: none;
+}
+.toc li a {
+  display: block;
+  padding: 8px 0;
+  color: var(--text);
+}
+.toc li a:hover,
+.toc li a[aria-current="true"] {
+  color: var(--accent);
+}
+
+/* end-of-page blocks */
+.endref {
+  margin: 36px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.endref p {
+  margin: 0;
+}
+.endref .k {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.endref a {
+  font-size: 18px;
+  font-weight: 600;
+}
+.jback {
+  margin: 40px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.jback h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.jback a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.jback p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.plinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 24px;
+  margin: 32px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-size: 17px;
+}
+.plinks a,
+.plinks span {
+  display: inline-block;
+  padding: 12px 0;
+}
+.plinks .go {
+  margin-left: 0.2em;
+  font-size: 0.8em;
+}
+.lede + .plinks {
+  margin: -8px 0 24px;
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toc summary::after {
+    transition: none;
+  }
+}
+
+/* Jumping up in a long post brings back the compact header above the section bar. */
+@media (max-width: 1359px) {
+  .prose h2[data-jump-up] {
+    scroll-margin-top: 117px;
+  }
+}
+
+/* Touch screens: small links get 44px tap targets without changing the layout. */
+@media (pointer: coarse), (max-width: 640px) {
+  .toc li a {
+    padding: 11px 0;
+  }
+  .hlink,
+  .pref a,
+  .endref a {
+    position: relative;
+  }
+  .hlink::after,
+  .pref a::after,
+  .endref a::after {
+    content: "";
+    position: absolute;
+    inset: -13px -6px;
+  }
+  .hlink::after {
+    inset: -12px;
+  }
+}

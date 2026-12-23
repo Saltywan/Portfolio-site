@@ -1,0 +1,320 @@
+# Toolbox groups. `order` sets the page order; the id is the anchor (/toolbox#speech) and never changes.
+# The group with id "postponed" is the list of things wanted but not learned yet.
+
+- id: speech
+  order: 1
+  name: "Speech"
+  note: "Mostly Thai Whisper: fine-tuning, distillation, joint enhancement and recognition. Also dialects, end-of-turn detection, a speech-to-speech benchmark"
+  tools:
+    - "Whisper"
+    - "Typhoon Whisper"
+    - "Pathumma Whisper"
+    - "faster-whisper"
+    - "wav2vec2"
+    - "audiomentations"
+    - "Gemini native audio"
+    - "gpt-realtime"
+    - "Cascaded voice pipeline"
+    - "Google Cloud TTS"
+    - "MLX Whisper"
+
+- id: llms
+  order: 2
+  name: "LLMs"
+  note: "Fine-tunes for Thai translation and table question answering, RAG, running models locally"
+  tools:
+    - "OpenThaiGPT"
+    - "MADLAD-400"
+    - "Typhoon"
+    - "Llama 3"
+    - "Qwen"
+    - "Gemma"
+    - "LoRA / QLoRA"
+    - "Unsloth"
+    - "DeepSpeed"
+    - "vLLM"
+    - "Ollama"
+    - "llama.cpp"
+    - "BGE-M3"
+    - "FAISS"
+    - "LlamaIndex"
+    - "LangChain"
+    - "PromptGuard"
+    - "QwenGuard"
+    - "T5Gemma"
+    - "Rejection-sampling fine-tuning"
+
+- id: llm-apis
+  order: 3
+  name: "LLM APIs"
+  note: "LLM API blackhole"
+  tools:
+    - "GLM 5.2"
+    - "Claude Opus 4.8"
+    - "Kimi K2.7 Code"
+    - "Kimi K3"
+    - "GLM 5.3"
+    - "MiMo-V2.5-Pro"
+    - "Gemini 2.5 Pro"
+    - "Mistral Small 3.1 24B"
+    - "Copilot in VS Code"
+    - "OpenRouter"
+    - "Gemini 3.8 Flash"
+    - "GPT-5.4"
+    - "GPT-6 Luna"
+    - "Claude Code"
+    - "Codex"
+    - "Antigravity"
+
+- id: nlp
+  order: 4
+  name: "NLP"
+  note: "NER, dialects, course tags, summarization, retrieval, topic modeling, review ratings"
+  tools:
+    - "WangchanBERTa"
+    - "mDeBERTa"
+    - "XLM-RoBERTa"
+    - "mT5"
+    - "mDPR"
+    - "PhayaThaiBERT"
+    - "PyThaiNLP"
+    - "BERTopic"
+    - "UMAP"
+    - "HDBSCAN"
+    - "TF-IDF"
+    - "Bag of words"
+
+- id: images
+  order: 5
+  name: "Images"
+  note: "OCR, captioning, image search, classification"
+  tools:
+    - "YOLO"
+    - "TrOCR"
+    - "Typhoon OCR"
+    - "EasyOCR"
+    - "LLaVA"
+    - "BLIP-2"
+    - "MiniCPM-V"
+    - "Qwen2-VL"
+    - "timm"
+    - "ConvNeXt V2"
+    - "ViT"
+    - "BEiT"
+    - "EVA02"
+    - "DINOv3"
+    - "SigLIP 2"
+    - "CLIP"
+    - "OpenCLIP"
+    - "CoCa"
+    - "Swin"
+    - "EfficientNet"
+    - "ResNet"
+    - "Diffusion models"
+
+- id: signals
+  order: 6
+  name: "Signals"
+  note: "UWB radar, fast radio bursts, EEG, wrist sensors, accelerometers"
+  tools:
+    - "FFT"
+    - "Band-pass and notch filters"
+    - "LSTM / BiLSTM"
+    - "EEGNet"
+    - "Braindecode"
+    - "TSFEL"
+
+- id: forecasting-and-tabular
+  order: 7
+  name: "Forecasting and tabular"
+  note: "Wind power, PM2.5, electricity, rainfall, sugar prices, poverty rate, light pollution"
+  tools:
+    - "Chronos"
+    - "TimesFM"
+    - "PatchTST"
+    - "Temporal Fusion Transformer"
+    - "LSTM"
+    - "ARIMA"
+    - "Darts"
+    - "sktime"
+    - "PyCaret"
+    - "AutoGluon"
+    - "Optuna"
+    - "Google Earth Engine"
+    - "TabM"
+    - "TabICL"
+    - "Kumo"
+    - "TabFM"
+    - "Causilo"
+    - "Kronos"
+
+- id: reinforcement-learning
+  order: 8
+  name: "Reinforcement learning"
+  note: "TurtleBot in Gazebo, CartPole, a simulated robot for a class"
+  tools:
+    - "PPO"
+    - "A2C"
+    - "DDPG"
+    - "ROS 2"
+    - "Gazebo"
+    - "Stable-Baselines3"
+    - "Genetic algorithms"
+    - "Fuzzy logic"
+
+- id: libraries
+  order: 9
+  name: "Libraries"
+  tools:
+    - "PyTorch"
+    - "TensorFlow"
+    - "Keras"
+    - "Transformers"
+    - "PEFT"
+    - "TRL"
+    - "Diffusers"
+    - "bitsandbytes"
+    - "Ultralytics"
+    - "fastai"
+    - "scikit-learn"
+    - "LightGBM"
+    - "XGBoost"
+    - "CatBoost"
+    - "pandas"
+    - "OpenCV"
+    - "Albumentations"
+    - "Weights & Biases"
+    - "TensorBoard"
+
+- id: machines-i-ve-used
+  order: 10
+  name: "Machines I've used"
+  note: "Used at some point, not what I have now"
+  tools:
+    - "A100"
+    - "H100"
+    - "L40"
+    - "L40S"
+    - "L4"
+    - "T4"
+    - "P100"
+    - "RTX 3060"
+    - "RTX 3090"
+    - "RTX 5090"
+    - "RTX PRO 6000"
+    - "LANTA"
+    - "Slurm"
+    - "Google Cloud"
+    - "Colab"
+    - "Kaggle Notebooks"
+    - "RunPod"
+    - "B200"
+
+- id: systems
+  order: 11
+  name: "Systems"
+  tools:
+    - "VMware"
+    - "VirtualBox"
+    - "Docker"
+    - "WSL2"
+    - "conda"
+    - "Mamba"
+    - "uv"
+    - "Cloudflare Tunnel"
+    - "PostgreSQL"
+    - "SQLite"
+    - "nginx"
+
+- id: mlops
+  order: 12
+  name: "MLOps"
+  tools:
+    - "MLflow"
+    - "Airflow"
+    - "Grafana"
+    - "GitHub Actions"
+    - "k6"
+
+- id: code
+  order: 13
+  name: "Code"
+  note: "C for data structures and OS classes, C++ for algorithms, a tiny bit of CUDA, Rust as far as hello world"
+  tools:
+    - "Python"
+    - "SQL"
+    - "FastAPI"
+    - "Flask"
+    - "gRPC"
+    - "Streamlit"
+    - "Selenium"
+    - "HTML / CSS / JS"
+    - "C"
+    - "C++"
+    - "CUDA"
+    - "Rust"
+    - "mdBook"
+    - "LaTeX"
+    - "TypeScript"
+    - "React"
+    - "Astro"
+    - "Vite"
+    - "Bun"
+    - "Chrome extensions"
+    - "KaTeX"
+    - "Playwright"
+
+- id: hardware
+  order: 14
+  name: "Hardware"
+  note: "AVR C from the embedded class, some Verilog"
+  tools:
+    - "ATmega328P"
+    - "Arduino"
+    - "ESP32"
+    - "Node-RED"
+    - "micro:bit"
+    - "HuskyLens"
+    - "Verilog"
+
+- id: cybersecurity
+  order: 15
+  name: "Cybersecurity"
+  tools:
+    - "Kali Linux"
+    - "Nmap"
+    - "Wireshark"
+    - "NetworkMiner"
+    - "Netcat"
+    - "Aircrack-ng"
+    - "Deauth attacks"
+    - "Burp Suite"
+    - "OWASP ZAP"
+    - "ffuf"
+    - "Gobuster"
+    - "DirBuster"
+    - "wafw00f"
+    - "sqlmap"
+    - "SQL injection"
+    - "Command injection"
+    - "hashcat"
+    - "Hydra"
+    - "Crunch"
+    - "Ghidra"
+    - "jadx"
+    - "Volatility 3"
+    - "picoCTF"
+    - "STDiO"
+    - "Thailand Cyber Top Talent"
+    - "SECPlayground"
+
+- id: postponed
+  order: 16
+  name: Postponed till the end of time
+  tools:
+    - "Fine-tuning SBERT models for specific tasks"
+    - "Reinforcement learning, including the newer methods for LLMs"
+    - "LangGraph"
+    - "Jenkins, Argo CD and more DevOps"
+    - "LLMOps and infrastructure"
+    - "A homelab"

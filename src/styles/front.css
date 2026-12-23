@@ -1,0 +1,1774 @@
+/* The Front page. Ported from the Front-alpha board's final rules.
+   Sky colours come from src/lib/sky.ts as CSS variables on .skybox. */
+
+/* ---------- hero sky ---------- */
+.skybox {
+  position: relative;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--sky);
+  --muted: color-mix(in srgb, var(--text) 86%, transparent);
+}
+/* The first screen: fills the window, up to a cap so a tall monitor doesn't get an empty sky.
+   The chart stays on the bottom edge and the intro floats in the space above it. */
+.view {
+  --view-h: min(100svh, 960px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--view-h);
+}
+.view > * {
+  position: relative;
+  z-index: 1;
+}
+.view > .wrap {
+  /* Auto side margins stop a flex item stretching, so set the width; .wrap is content-box. */
+  width: calc(100% - 2 * clamp(16px, 3vw, 24px));
+}
+.view > .hero {
+  margin-block: auto;
+}
+.view > .fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.realsky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  /* Ends behind the hills, below their lowest dip even on very wide screens. */
+  height: 82%;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: linear-gradient(to bottom, var(--s2), var(--s1));
+}
+.skybox .drift {
+  --tw: calc(var(--ar) * 100cqh);
+  width: calc(100cqw + var(--tw));
+  background: none;
+  background-repeat: repeat-x;
+  background-size: var(--tw) 100%;
+  mix-blend-mode: normal;
+}
+.skybox .drift.g {
+  background-image: var(--sky-g);
+  mix-blend-mode: overlay;
+}
+.skybox .drift.c {
+  background-image: var(--sky-c);
+  opacity: var(--day);
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--white);
+  opacity: var(--stars, 0);
+}
+.sun {
+  position: absolute;
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--sun-core) 0 5%,
+    var(--sun-mid) 13%,
+    var(--sun-glow) 34%,
+    var(--sun-edge) 62%
+  );
+}
+.moon {
+  position: absolute;
+  left: calc(53% + 43% * var(--moon-f, 0));
+  top: max(100px, calc(54% - 42% * var(--moon-s, 0)));
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  box-shadow: inset -9px 3px 0 0 var(--moon);
+  filter: drop-shadow(0 0 14px var(--moon-glow));
+}
+.sun[hidden],
+.moon[hidden],
+.meteor[hidden] {
+  display: none;
+}
+@media (max-width: 1099px) {
+  .moon {
+    left: calc(70% + 26% * var(--moon-f, 0));
+  }
+}
+@media (max-width: 899px) {
+  .moon {
+    left: calc(86% + 10% * var(--moon-f, 0));
+  }
+}
+@media (max-width: 759px) {
+  .moon {
+    left: calc(100% - 24px - (1 - var(--moon-f, 0)) * min(34%, 100% - 256px));
+    /* Keep the lunar arc in the space beside the name, above the rotating intro. */
+    top: calc(127px - 21px * var(--moon-s, 0));
+  }
+}
+@media (min-width: 460px) and (max-width: 759px) {
+  .moon {
+    visibility: hidden;
+  }
+}
+.meteor {
+  position: absolute;
+  top: 9%;
+  left: 62%;
+  width: 130px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, var(--meteor), transparent);
+  opacity: 0;
+  transform: rotate(-24deg);
+  animation: meteor 19s linear 4s infinite;
+}
+@keyframes meteor {
+  0%,
+  93% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-24deg);
+  }
+  94% {
+    opacity: var(--stars, 0);
+  }
+  97.5% {
+    opacity: 0;
+    transform: translate(-240px, 108px) rotate(-24deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.skybox .flock.f1 {
+  top: 24%;
+  animation-duration: 44s;
+  animation-delay: -10s;
+}
+.skybox .flock.f2 {
+  top: 38%;
+  animation-duration: 70s;
+  animation-delay: -45s;
+}
+.branch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  --gx: max(clamp(16px, 3cqw, 24px), calc((100cqw - 1040px) / 2));
+  width: clamp(120px, calc(var(--gx) - 12px), 420px);
+  aspect-ratio: 675 / 600;
+  background-image: linear-gradient(var(--ptint), var(--ptint)), var(--bi);
+  background-blend-mode: multiply;
+  background-size: 100% 100%;
+  mask-image: var(--bi);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+@media (max-width: 1199px) {
+  .branch {
+    display: none;
+  }
+}
+@media (max-width: 759px) {
+  /* In the header, between the logo and the buttons, as on the other pages. */
+  .skybox .flock.f1 {
+    top: 14px;
+  }
+  .skybox .flock.f2 {
+    display: none;
+  }
+  body:has(.menu-open) .moon,
+  body:has(.menu-open) .sun {
+    visibility: hidden;
+  }
+}
+
+/* ---------- hero text and prints ---------- */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+  padding-top: clamp(24px, 3.5vw, 44px);
+  position: relative;
+  z-index: 2;
+}
+.hi {
+  flex: 1 1 380px;
+  min-width: 0;
+}
+.hi h1 {
+  font-size: clamp(44px, 6vw, 72px);
+}
+.intro-line {
+  margin: 16px 0 8px;
+  min-height: 2.8em;
+  font-size: clamp(20px, 2.1vw, 25px);
+  line-height: 1.35;
+  transition: opacity 0.4s ease;
+}
+.intro-line.fading {
+  opacity: 0;
+}
+@media (max-width: 359px) {
+  .intro-line {
+    /* The longest line takes three rows here; keep the page still as lines rotate. */
+    min-height: 4.05em;
+  }
+}
+.tagline {
+  margin: 0;
+  font-size: 18px;
+  color: var(--muted);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin-top: 6px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.links a {
+  padding: 12px 0;
+  color: var(--text);
+}
+.links a:hover {
+  color: var(--accent);
+}
+.prints {
+  flex: 1 1 400px;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 0;
+}
+.pslot {
+  min-width: 0;
+  position: relative;
+}
+.pslot.p1 {
+  flex: 0 1 250px;
+}
+.pslot.p2 {
+  flex: 0 1 190px;
+  margin: 46px 0 0 -18px;
+}
+.pslot.p3 {
+  flex: 0 1 130px;
+  margin: -6px 0 0 -14px;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Hover the stationary slot so the raised print doesn't slip out from under the pointer. */
+  .pslot:hover {
+    z-index: 1;
+  }
+  /* Tilted corners stick out of the slot. Keep the hover when the print lifts away from them. */
+  .pslot:hover::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+    z-index: -1;
+  }
+  .pslot:hover .print {
+    transform: translateY(-12px) rotate(0) scale(1.07);
+    box-shadow: 0 14px 30px var(--card-shadow-up);
+  }
+  :is(#latest, #research) .logo {
+    transition: transform 200ms ease-out;
+  }
+  :is(#latest, #research) .job:is(:hover, :focus-visible) .logo {
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+
+/* ---------- activity chart over the landscape photo ---------- */
+.zone {
+  position: relative;
+  container-type: inline-size;
+  margin-top: -28px;
+}
+.scn {
+  position: relative;
+  --h: clamp(240px, 26cqw, 400px);
+  --b: clamp(8px, 1.2cqw, 18px);
+  --ps: clamp(92px, 13.2cqw, 190px);
+  --gx: max(clamp(16px, 3cqw, 24px), calc((100cqw - 1040px) / 2));
+  --px: calc(var(--gx) + (100cqw - 2 * var(--gx)) * 0.3774);
+  --bw: min(320px, calc(100cqw - 32px));
+  --bl: max(16px, min(calc(var(--px) - 40px), calc(100cqw - 16px - var(--bw))));
+}
+.photo {
+  display: block;
+  width: 100%;
+  height: var(--h);
+  background-image: linear-gradient(var(--ptint), var(--ptint)), var(--photo);
+  background-blend-mode: multiply;
+  background-size: cover;
+  background-position: center top;
+  mask-image: var(--photo);
+  mask-size: cover;
+  mask-position: center top;
+  mask-repeat: no-repeat;
+}
+.pfade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--h);
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 38%, var(--fore) 100%);
+}
+.over {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.acts {
+  position: absolute;
+  left: var(--gx);
+  right: var(--gx);
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1px, 0.22cqw, 3px);
+  pointer-events: auto;
+}
+.mcol {
+  position: relative;
+  appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+/* Only painted blocks sit above the transparent parts of the plant button. */
+.mcol span {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: var(--b);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.mcol:hover span {
+  filter: brightness(1.12);
+}
+.acts.has-pick .mcol span {
+  opacity: 0.38;
+}
+.acts.has-pick .mcol[data-on="true"] span {
+  opacity: 1;
+}
+.mcol[data-on="true"] {
+  box-shadow: 0 3px 0 0 var(--onfore);
+}
+/* The bar's label belongs to the month, including the empty space above a short stack. */
+.mcol:enabled:is(:hover, :focus-visible) {
+  z-index: 3;
+}
+.mcol:disabled {
+  cursor: default;
+}
+.mcol:focus-visible {
+  outline-color: var(--onfore);
+}
+.mcol:enabled:is(:hover, :focus-visible) span {
+  outline: 1px solid var(--onfore);
+}
+.mcol::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset: auto auto calc(100% + 10px) 50%;
+  transform: translate(-50%, 3px);
+  width: max-content;
+  border-radius: 8px;
+  background: var(--page-bg);
+  color: var(--page-text);
+  box-shadow: 0 4px 15px var(--card-shadow-up);
+  padding: 8px 12px;
+  font: 600 14px var(--body);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.mcol[data-edge="start"]::after {
+  left: 0;
+  transform: translateY(3px);
+}
+.mcol[data-edge="end"]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(3px);
+}
+@media (max-width: 540px) {
+  .mcol:nth-of-type(-n + 16)::after {
+    left: 0;
+    transform: translateY(3px);
+  }
+  .mcol:nth-last-of-type(-n + 16)::after {
+    left: auto;
+    right: 0;
+    transform: translateY(3px);
+  }
+}
+@media (hover: hover) {
+  .mcol:enabled:hover::after {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 -3px;
+  }
+}
+.mcol:enabled:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 -3px;
+}
+.mcol[data-dismissed]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mcol::after {
+    transition:
+      opacity 110ms ease-out,
+      translate 110ms ease-out;
+  }
+  .mcol span {
+    transition:
+      opacity 150ms,
+      filter 150ms;
+  }
+}
+
+/* the aloe and its speech bubble */
+.plantbtn {
+  position: absolute;
+  left: calc(var(--px) - var(--ps) * 0.55);
+  bottom: 0;
+  width: var(--ps);
+  height: var(--ps);
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sway,
+.aloe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-box: fill-box;
+  transform-origin: 52% 100%;
+}
+.sway {
+  animation: sway 4.5s ease-in-out infinite;
+}
+.plantbtn:hover .sway {
+  animation-duration: 1.6s;
+}
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+.aloe {
+  --t: color-mix(in srgb, var(--ptint, var(--white)) 60%, var(--white));
+  background-image: linear-gradient(var(--t), var(--t)), var(--aloe);
+  background-blend-mode: multiply;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  mask: var(--aloe) center bottom / contain no-repeat;
+}
+.bubble {
+  position: absolute;
+  left: var(--bl);
+  bottom: max(calc(var(--ps) + 12px), calc(6 * var(--b) + 22px));
+  width: var(--bw);
+  padding: 10px 14px;
+  background: var(--print);
+  color: var(--text);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(14px, 1.4cqw, 17px);
+  line-height: 1.35;
+  pointer-events: auto;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--px) - var(--bl) - 6px);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--print);
+  border-left: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  transform: rotate(-45deg);
+}
+.bubble p {
+  margin: 0;
+}
+.bubble .hint {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  margin: 4px 0 0;
+  font-family: var(--body);
+  font-style: normal;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The hint's button covers the quote and the pointer as one target. */
+.bubble .hint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.bubble .hint:hover {
+  text-decoration: underline;
+}
+
+@media (min-width: 760px) {
+  .scn {
+    /* Tall, narrow windows give the hills more of the extra height. Short ones shrink the hills
+       and the plant, so the chart still fits: 430px is the header, intro and axis band. */
+    --h: clamp(260px, min(max(26cqw, 0.4 * var(--view-h)), var(--view-h) - 430px), 400px);
+    --ps: min(clamp(92px, 13.2cqw, 190px), 0.52 * var(--h));
+  }
+}
+
+/* the axis band under the chart */
+.axis {
+  padding: 0 0 14px;
+  background: var(--fore);
+}
+.ticks {
+  display: flex;
+  padding-top: 5px;
+  border-top: 1px solid color-mix(in srgb, var(--onfore) 55%, transparent);
+  font-size: 13px;
+  color: var(--onfore);
+}
+.ticks span {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+.axrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding-top: 12px;
+}
+.axrow h2 {
+  font-size: 22px;
+  color: var(--onfore);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+  color: var(--onfore);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.axcap {
+  font-size: 14px;
+  color: var(--onfore);
+  opacity: 0.8;
+}
+.axrow a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--onfore);
+}
+.axrow a:hover {
+  color: var(--white);
+}
+.pkopen {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--onfore) 14%, transparent);
+  color: var(--onfore);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pkopen:hover {
+  background: color-mix(in srgb, var(--onfore) 24%, transparent);
+}
+@media (max-width: 640px) {
+  .legend {
+    gap: 4px 12px;
+  }
+  .pkopen {
+    margin-left: 0;
+  }
+}
+
+/* ---------- month panel ("peek"): in the chart on wide screens, a bottom sheet on phones ---------- */
+.peekband {
+  display: flow-root;
+  background: var(--fore);
+}
+.peek {
+  --bg: var(--page-bg);
+  --text: var(--page-text);
+  --muted: var(--page-muted);
+  --rule: var(--page-rule);
+  --accent: var(--page-accent);
+  margin: 0 0 18px;
+  padding: 16px 18px 10px;
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px -18px var(--panel-shadow);
+}
+.peek[hidden] {
+  display: none;
+}
+.pkhd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.peek button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 0;
+}
+.peek button:disabled {
+  cursor: default;
+  color: var(--muted);
+  opacity: 0.55;
+}
+.peek button:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.peek button:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -2px;
+}
+.pkhd h3 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.peek .pkdate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  margin-left: -8px;
+  white-space: nowrap;
+}
+.pkhd svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.pkdate svg {
+  color: var(--accent);
+}
+.pkdate[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.pkn {
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.pkctl {
+  display: flex;
+  margin-left: auto;
+  align-items: center;
+}
+.peek .pkbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  border-radius: 50%;
+}
+.pkctl::after {
+  content: "";
+  width: 1px;
+  height: 20px;
+  background: var(--rule);
+  margin: 0 8px;
+}
+.peek [data-pk-close] {
+  order: 1;
+  margin-right: -8px;
+}
+.pkhd:has([aria-expanded="true"]) .pkn,
+.pkhd:has([aria-expanded="true"]) [data-pk-step],
+.pkhd:has([aria-expanded="true"]) .pkctl::after {
+  display: none;
+}
+.pkyears {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  margin: 10px 0;
+}
+.pkyears button {
+  flex: none;
+  min-width: 54px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.pkyears [aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.pkmonths {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  padding-bottom: 8px;
+}
+.pkmonths button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 58px;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pkmonths button:enabled {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.pkmonths button[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  color: var(--accent);
+}
+.pkmonths small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.pkmarks {
+  display: flex;
+  gap: 2px;
+  min-height: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.pkdot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 24%, transparent);
+}
+.pkmarks .pkdot {
+  width: 6px;
+  height: 6px;
+}
+.pkrow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.pkrow:is(:hover, :focus-visible),
+.pkgo {
+  color: var(--accent);
+}
+.pkc {
+  font-size: 14px;
+  color: var(--muted);
+}
+.pkfoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.pkfoot a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.pkfoot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pkgo,
+  .pkdate svg {
+    transition: transform 150ms ease-out;
+  }
+  .pkrow:hover .pkgo {
+    transform: translateX(3px);
+  }
+  .peek :is([data-pk-calendar], [data-pk-results]):not([hidden]) {
+    animation: pk-reveal 140ms ease-out;
+  }
+  @keyframes pk-reveal {
+    from {
+      opacity: 0.25;
+    }
+  }
+}
+@media (max-width: 1087px) {
+  .pkmonths {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (max-width: 759px) {
+  .pkhd {
+    gap: 4px;
+  }
+  .pkhd h3 {
+    font-size: 21px;
+  }
+  .peek .pkdate {
+    gap: 4px;
+  }
+  .pkctl::after {
+    margin: 0 3px;
+  }
+  .pkn {
+    display: none;
+  }
+  .pkrow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 9px;
+    font-size: 16px;
+  }
+  .pkc {
+    display: none;
+  }
+  .pkyears {
+    gap: 2px;
+  }
+  .pkyears button {
+    flex: 1 0 54px;
+  }
+  .pkmonths {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Phones: the panel is a bottom sheet over the page (outside the chart, whose container
+   would trap position: fixed). The script opens the copy that fits the screen. */
+.peek.as-sheet {
+  display: none;
+}
+@media (max-width: 759px) {
+  html:has(.peek.as-sheet[open]) {
+    overflow: hidden;
+  }
+  .peek.as-sheet::backdrop {
+    background: var(--sheet-scrim);
+  }
+  .peek.as-sheet[open] {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border: 0;
+    overscroll-behavior: contain;
+    max-height: min(78dvh, 640px);
+    margin: 0;
+    overflow: auto;
+    padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+  }
+  .peek.as-sheet::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 2px auto 10px;
+    border-radius: 2px;
+    background: var(--rule);
+  }
+  .peek.as-sheet .pkhd {
+    position: sticky;
+    top: -8px;
+    z-index: 1;
+    padding-top: 4px;
+    background: var(--bg);
+  }
+  .peek.in-zone {
+    display: none;
+  }
+}
+
+/* ---------- sections ---------- */
+.sec > .edges {
+  inset-inline: calc(50% - 50vw);
+}
+/* About the height with every row closed, so opening one doesn't move the drawings. */
+.sec:has(> .experience) > .edges {
+  bottom: auto;
+  height: 440px;
+}
+.sec .sketch {
+  height: min(92cqh, var(--size));
+}
+.sec {
+  position: relative;
+  padding-top: 16px;
+  padding-bottom: 80px;
+  scroll-margin-top: 16px;
+}
+.sec h2 {
+  font-size: clamp(32px, 3.8vw, 44px);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-bottom: 14px;
+}
+.head a {
+  /* 13px each way around the 16px line: a 45px tap target. */
+  padding: 13px 0;
+  font-size: 16px;
+}
+.sec .job,
+.sec .experience,
+.sec summary.job {
+  scroll-margin-top: 72px;
+}
+.clist .job {
+  scroll-margin-top: 196px;
+}
+@media (max-width: 1359px) {
+  .sec .job,
+  .sec .experience,
+  .sec summary.job {
+    scroll-margin-top: 116px;
+  }
+  .clist .job {
+    scroll-margin-top: 220px;
+  }
+}
+@media (max-width: 640px) {
+  .clist .job {
+    scroll-margin-top: 190px;
+  }
+}
+.job {
+  display: flex;
+  gap: 16px;
+  padding: 18px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--text);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.job:hover {
+  --hv: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--text);
+  background: var(--hv);
+  box-shadow:
+    -14px 0 0 var(--hv),
+    14px 0 0 var(--hv);
+}
+.job.mid {
+  align-items: center;
+}
+.job p {
+  margin: 0;
+}
+.job > div,
+.grow {
+  min-width: 0;
+}
+.grow {
+  flex: 1 1 240px;
+}
+.when2 {
+  flex: 0 0 76px;
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.job.mid .when2 {
+  padding: 0;
+}
+.logo {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.t1 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.what {
+  display: block;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.go {
+  display: inline-block;
+  margin-left: 0.3em;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.85em;
+  transition: transform 0.15s;
+}
+.job:hover .t1,
+.job:hover .what,
+.job:hover .go {
+  color: var(--accent);
+}
+.job:hover .go,
+.prow:hover .go {
+  transform: translateX(3px);
+}
+.sub {
+  margin-top: 2px;
+}
+.sub2 {
+  margin-top: 4px;
+}
+@media (min-width: 641px) {
+  .when2 {
+    flex: 0 0 96px;
+  }
+  .job {
+    gap: 20px;
+  }
+}
+@media (max-width: 640px) {
+  .sec {
+    padding-bottom: 64px;
+  }
+  .job {
+    flex-wrap: wrap;
+    column-gap: 14px;
+    row-gap: 4px;
+  }
+  .job .when2 {
+    flex: 1 0 100%;
+    padding: 0;
+  }
+  .job > div,
+  .job .grow {
+    flex: 1 1 0;
+  }
+}
+
+/* Work and Research rows */
+.experience summary {
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+}
+.experience summary::-webkit-details-marker {
+  display: none;
+}
+.experience .t2 {
+  display: block;
+}
+.experience:not([open]) .work-preview {
+  display: block;
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.experience[open] .work-preview {
+  display: none;
+}
+.experience svg {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.experience[open] svg {
+  transform: rotate(180deg);
+}
+.experience-body {
+  padding: 0 0 12px 188px;
+  max-width: 820px;
+}
+.experience-body p {
+  margin: 0;
+  line-height: 1.55;
+}
+.experience-body a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-right: 20px;
+  font-weight: 600;
+}
+.experience-body a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .experience-body {
+    padding-left: 66px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience svg {
+    transition: transform 150ms;
+  }
+  .experience[open] .experience-body {
+    animation: show-work 170ms ease-out;
+  }
+  @keyframes show-work {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
+
+/* About */
+.abt {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px 40px;
+  align-items: start;
+}
+.abio {
+  display: grid;
+  gap: 14px;
+  max-width: 62ch;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.abio p {
+  margin: 0;
+}
+.afacts {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.afacts dt {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.afacts dd {
+  margin: 0 0 14px;
+}
+.afacts > :last-child dd {
+  margin-bottom: 0;
+}
+@media (min-width: 641px) {
+  .abt {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    gap: 20px 64px;
+  }
+  .afacts {
+    padding-left: 24px;
+    border-left: 1px solid var(--rule);
+  }
+}
+@media (max-width: 640px) {
+  .afacts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .afacts dd {
+    margin: 0;
+  }
+  .afacts > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Projects */
+.prow {
+  position: relative;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.prow:hover {
+  --hv: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: var(--hv);
+  box-shadow:
+    -14px 0 0 var(--hv),
+    14px 0 0 var(--hv);
+}
+.prow p {
+  margin: 0;
+}
+.xlink {
+  color: var(--text);
+}
+.prow:hover .xlink,
+.prow:hover .go {
+  color: var(--accent);
+}
+.prow .pfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.prow .pfoot .ptags {
+  margin-top: 0;
+}
+.prow .pext {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.prow .pext a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.prow .pext a:is(:hover, :focus-visible) {
+  color: var(--accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 759px) {
+  .prow .pext a::after {
+    content: "";
+    position: absolute;
+    /* 21px of text plus 12px each way: a 45px tap target. */
+    inset: -12px -6px;
+  }
+}
+.ptags {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.more {
+  margin: 16px 0 0;
+}
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Competitions: a fan of photo prints, then the list */
+.cfan {
+  display: flex;
+  justify-content: safe center;
+  margin: 0 0 8px;
+  padding: 26px 8px 30px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cfan::-webkit-scrollbar {
+  display: none;
+}
+.fp {
+  position: relative;
+  display: block;
+  flex: 0 0 200px;
+  margin: 0 0 0 -36px;
+  padding: 8px 8px 6px;
+  background: var(--print);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 0 8px 20px var(--card-shadow);
+  color: inherit;
+  transform: translateY(var(--dy)) rotate(var(--r));
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s;
+}
+.fp:first-child {
+  margin-left: 0;
+}
+/* Wide screens: the prints spread past the text column, so they can be bigger. */
+@media (min-width: 1360px) {
+  .cfan {
+    margin-inline: -120px;
+  }
+  .fp {
+    flex-basis: 236px;
+  }
+  .fcap {
+    font-size: 14px;
+  }
+}
+.fp:hover,
+.fp[data-on] {
+  z-index: 10;
+  color: inherit;
+  transform: translateY(-14px) rotate(0) scale(1.06);
+  box-shadow: 0 14px 30px var(--card-shadow-up);
+}
+/* The print moves under the pointer, so cover the spot it left or the hover flickers. */
+.fp:hover::after {
+  content: "";
+  position: absolute;
+  inset: -4px -10px -34px;
+  z-index: -1;
+}
+.pph {
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.fp .tpill {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+}
+.fcap {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--print-muted);
+}
+/* Small photos that dock at the top while the competition list is read. */
+.cmini {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  height: 0;
+  transition: top 0.22s;
+}
+.has-dock .cmini {
+  top: 57px;
+}
+.cmini-in {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px 12px;
+  background: var(--bg);
+  box-shadow: 0 10px 16px -12px var(--shadow-dock);
+  transform: translateY(-110%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s,
+    visibility 0.3s;
+}
+#competitions[data-docked] .cmini-in {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.mp {
+  position: relative;
+  flex: 0 0 96px;
+  padding: 5px 5px 8px;
+  background: var(--print);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  transform: rotate(var(--r));
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.mp[data-on],
+.mp:hover {
+  z-index: 2;
+  transform: translateY(3px) rotate(0) scale(1.2);
+  box-shadow: 0 8px 16px var(--card-shadow-up);
+}
+.mp:hover::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+}
+@media (max-width: 1359px) {
+  .cmini {
+    top: 44px;
+  }
+  .has-dock .cmini {
+    top: 101px;
+  }
+}
+@media (max-width: 640px) {
+  .cmini-in {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mp {
+    flex-basis: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmini,
+  .cmini-in,
+  .mp {
+    transition: none;
+  }
+}
+.cnav {
+  display: none;
+}
+.competition-tools[hidden] {
+  display: none;
+}
+.competition-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.csort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.csl {
+  margin-right: 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.chip {
+  appearance: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.chip[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+.clist .job[data-on] {
+  --hv: color-mix(in srgb, var(--accent) 9%, transparent);
+  background: var(--hv);
+  box-shadow:
+    -14px 0 0 var(--hv),
+    14px 0 0 var(--hv);
+}
+.clist .job[data-on] .logo {
+  background: var(--bg);
+}
+.pline {
+  display: block;
+  margin-top: 3px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.rank {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--rk-bg, var(--tile));
+  color: var(--rk-fg, var(--accent));
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.rank[data-m="g"] {
+  --rk-bg: var(--gold-bg);
+  --rk-fg: var(--gold-fg);
+}
+.rank[data-m="s"] {
+  --rk-bg: var(--silv-bg);
+  --rk-fg: var(--silv-fg);
+}
+.rank[data-m="b"] {
+  --rk-bg: var(--brz-bg);
+  --rk-fg: var(--brz-fg);
+}
+.fp .rank {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.clist .job > .rank {
+  align-self: center;
+}
+@media (max-width: 1087px) {
+  .cfan {
+    justify-content: flex-start;
+    mask-image: linear-gradient(90deg, var(--white) 86%, transparent);
+  }
+  .competition-tools:has(.cnav:not([hidden])) {
+    justify-content: space-between;
+  }
+  .cfan[data-end] {
+    mask-image: none;
+  }
+  .cnav:not([hidden]) {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .cnav .chip:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+  .cnav .chip {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+}
+@media (max-width: 640px) {
+  .fp {
+    flex-basis: 180px;
+    margin-left: -28px;
+  }
+  .csl {
+    display: none;
+  }
+  .csort .chip {
+    min-height: 44px;
+  }
+  .clist .job {
+    position: relative;
+  }
+  .clist .job > .rank {
+    position: absolute;
+    top: 14px;
+    right: 0;
+  }
+}
+
+/* Toolbox: a pile of labels */
+.lead {
+  margin: 0 0 16px;
+}
+.pile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 8px;
+  margin-bottom: 32px;
+}
+.lab {
+  display: inline-block;
+  padding: 7px 13px;
+  background: var(--print);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text) 14%, transparent);
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 17px;
+  transform: rotate(var(--r)) translateY(var(--y));
+  transition: transform 0.2s;
+}
+.lab:hover {
+  position: relative;
+  z-index: 1;
+  color: var(--accent);
+  transform: none;
+}
+.lab:hover::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+@media (max-width: 759px) {
+  .lab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* Jumping to a section leaves room for the section bar and the compact header. */
+@media (max-width: 1359px) {
+  .sec,
+  #activity {
+    scroll-margin-top: 60px;
+  }
+}
+.sec[data-jump-up],
+#activity[data-jump-up] {
+  scroll-margin-top: 117px;
+}
+@media (min-width: 1360px) {
+  .sec[data-jump-up],
+  #activity[data-jump-up] {
+    scroll-margin-top: 73px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .meteor {
+    display: none;
+  }
+  .sway,
+  .flock,
+  .flock .w {
+    animation: none;
+  }
+  .lab,
+  .fp {
+    transition: none;
+  }
+}
+
+.first {
+  padding-top: 32px;
+}
+.what .go {
+  padding-left: 12px;
+  font-size: 18px;
+}
+
+/* Keep the time-of-day sky. Paper surfaces use the reader's selected theme. */
+.skybox .print,
+.skybox .bubble,
+.bubble {
+  --print: var(--page-bg);
+  --text: var(--page-text);
+  --muted: var(--page-muted);
+  --rule: var(--page-rule);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skybox .print figcaption,
+  .bubble,
+  .bubble::before,
+  .bubble .hint {
+    transition:
+      background-color 230ms,
+      color 230ms,
+      border-color 230ms;
+  }
+  .skybox .print {
+    transition:
+      transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 300ms,
+      background-color 230ms,
+      border-color 230ms;
+  }
+}

@@ -1,0 +1,113 @@
+---
+// One page per published work note: /notes/<id>. Boards: Note-alpha and R42-Note.
+import type { GetStaticPaths } from "astro";
+import { getCollection, render } from "astro:content";
+import DetailTags from "../../components/DetailTags.astro";
+import EntryLogo from "../../components/EntryLogo.astro";
+import Reading from "../../layouts/Reading.astro";
+import { filterPublished, parseShowDraftsEnv } from "../../lib/publish";
+import { formatEntryDate, isValidYearMonth, validateTimelineEntries } from "../../lib/timeline";
+
+export const getStaticPaths = (async () => {
+  const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+  const notes = filterPublished(await getCollection("notes"), { showDrafts });
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}) satisfies GetStaticPaths;
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const { company, role, start, end, logo, summary, tags } = note.data;
+if (!isValidYearMonth(start) || (end !== undefined && !isValidYearMonth(end))) {
+  throw new Error(`notes/${note.id}: start and end must be YYYY-MM`);
+}
+const when = formatEntryDate(start, end);
+const entry = validateTimelineEntries((await getCollection("timeline")).map((e) => e.data)).find(
+  ({ id }) => id === note.data.timeline,
+);
+const mark = logo ?? company.slice(0, 2).toUpperCase();
+
+const art = {
+  left: [{ art: "sakura", at: 0, size: 350 }],
+  right: [{ art: "petals", at: 68, size: 330 }],
+};
+---
+
+<Reading title={company} description={summary} sky="note" current="journal" art={art}>
+  <a class="back" href="/journal?scope=all" data-collection-back>
+    ← Journal
+  </a>
+  <div class="nhead">
+    <span class="nlogo" aria-hidden="true">
+      {entry ? <EntryLogo entry={entry} size={64} /> : mark}
+    </span>
+    <div class="ntext">
+      <h1>{company}</h1>
+      <p class="nrole">{role}</p>
+      <p class="nwhen">
+        {when} · Note · <a href="/journal?scope=all">Journal</a>
+      </p>
+      <DetailTags page="journal" tags={tags} />
+    </div>
+  </div>
+  <div class="prose nbody">
+    <Content />
+  </div>
+  <div class="plinks">
+    <a href="/journal?scope=all" data-collection-back>
+      ← Journal
+    </a>
+    <a href="/#work">Work on the front page</a>
+  </div>
+</Reading>
+
+<script>
+  import "../../scripts/collection-back";
+</script>
+
+<style>
+  .nhead {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 0 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .nlogo {
+    flex: 0 0 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: var(--tile);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .ntext {
+    min-width: 0;
+  }
+  .nhead h1 {
+    margin: 0 0 4px;
+    font-size: clamp(32px, 5vw, 44px);
+    line-height: 1.15;
+  }
+  .nrole {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .nwhen {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nbody {
+    padding-top: 24px;
+  }
+  .nbody :global(p) {
+    margin: 0 0 14px;
+    line-height: 1.6;
+  }
+</style>

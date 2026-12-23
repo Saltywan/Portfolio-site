@@ -1,0 +1,98 @@
+---
+// Projects: every published project as a card, featured first, then the Backlog.
+import { getCollection } from "astro:content";
+import ProjectCard from "../components/ProjectCard.astro";
+import FilterBar from "../components/FilterBar.astro";
+import { collectionGroups } from "../lib/filters";
+import Page from "../layouts/Page.astro";
+import { orderProjects, projectFilterTags } from "../lib/projects";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const projects = filterPublished(await getCollection("projects"), { showDrafts });
+const { main, backlog } = orderProjects(projects);
+const tags = projectFilterTags(projects);
+
+const art = {
+  left: [
+    { art: "saturn", at: 3 },
+    { art: "stars", at: 48, size: 145, minHeight: "medium" },
+    { art: "moon", at: 94, size: 170 },
+  ],
+  right: [
+    { art: "comet", at: 12, size: 165 },
+    { art: "orbit", at: 45, size: 124, minHeight: "medium" },
+    { art: "galaxy", at: 84 },
+  ],
+} as const;
+---
+
+<Page
+  title="Projects"
+  description="Things I've built: hobby projects, hackathon entries and the odd experiment."
+  sky="projects"
+  current="projects"
+  art={art}
+>
+  <FilterBar page="projects" groups={collectionGroups(tags)} />
+
+  <section class="pgrid" aria-label="Projects" data-project-list data-filter-results>
+    {main.map((project) => (
+      <ProjectCard project={project} />
+    ))}
+  </section>
+
+  {backlog.length > 0 && (
+    <section class="backlog" aria-labelledby="backlog-h" data-project-backlog data-filter-results>
+      <h2 id="backlog-h">Backlog</h2>
+      <p class="t2 bsub">Old, broken or abandoned</p>
+      <div class="pgrid" data-backlog-grid>
+        {backlog.map((project) => (
+          <ProjectCard project={project} level={3} />
+        ))}
+      </div>
+    </section>
+  )}
+</Page>
+
+<script>
+  import "../scripts/collection-filters";
+</script>
+
+<style>
+  :global(.s-projects main.wrap) {
+    padding-top: 0;
+  }
+  .pgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+    gap: 40px 32px;
+  }
+  @media (min-width: 600px) and (max-width: 900px) {
+    .pgrid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .backlog {
+    margin-top: 80px;
+  }
+  .pgrid[hidden] + .backlog {
+    margin-top: 0;
+  }
+  .backlog h2 {
+    margin: 0;
+    font-size: clamp(32px, 3.8vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+  .bsub {
+    margin: 4px 0 20px;
+  }
+
+  /* The filter script hides cards and sections with the hidden attribute; restate it over display rules. */
+  .pgrid[hidden],
+  .pgrid > :global([hidden]),
+  .backlog[hidden] {
+    display: none;
+  }
+</style>

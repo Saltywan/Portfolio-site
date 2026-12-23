@@ -1,0 +1,102 @@
+---
+// A single sheet of landscape illustrations per page. Each scene also crops to a square.
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="dusk-ink" x2="0" y2="1">
+      <stop stop-color="var(--cover-lilac)" />
+      <stop offset="1" stop-color="var(--cover-peach)" />
+    </linearGradient>
+    <linearGradient id="sea-ink" x2="0" y2="1">
+      <stop stop-color="var(--cover-sky)" />
+      <stop offset="1" stop-color="var(--cover-paper)" />
+    </linearGradient>
+    <g id="scene-paper">
+      <path fill="url(#dusk-ink)" d="M0 0H96V72H0z" />
+      <circle fill="var(--cover-paper)" cx="63" cy="27" r="13" />
+      <path fill="var(--cover-mist)" d="M0 38 18 31 53 46 96 33V72H0Z" />
+      <path fill="var(--cover-ridge)" d="M0 53 25 46 53 54 96 42V72H0Z" />
+      <path fill="var(--cover-ink)" d="M0 59Q27 51 59 56L96 50V72H0ZM31 55l6-16h5l6 16h-4l-5-12-5 12Z" />
+      <g transform="rotate(-28 39 38)" fill="var(--cover-ink)">
+        <path d="M20 27H58A19 16 0 0 1 20 27" />
+        <path d="M21 27 39 14 57 27M39 14V28" fill="none" stroke="var(--cover-ink)" stroke-width="1.6" />
+        <circle cx="39" cy="14" r="3" />
+      </g>
+    </g>
+    <g id="scene-work">
+      <path fill="url(#sea-ink)" d="M0 0H96V72H0z" />
+      <circle fill="var(--cover-sun)" cx="60" cy="24" r="13" />
+      <path fill="var(--cover-mist)" d="M0 28h11v12h9V25h10v17h19V29h8v11h23V27h16v45H0Z" />
+      <path fill="var(--cover-ridge)" d="M0 47h24v-9h8V18l13-6v39h19V33h11v14h21v25H0Z" />
+      <path fill="var(--cover-ink)" d="M0 59h17V43h15v14h15V38h13v17h9V45h14v11h13v16H0Z" />
+      <path
+        stroke="var(--cover-paper)"
+        stroke-width="2"
+        stroke-dasharray="3 2"
+        d="M35 23h9M35 29h9M35 35h9M50 43h9M50 49h9M21 49h8"
+      />
+    </g>
+    <g id="scene-peak">
+      <path fill="var(--cover-sky)" d="M0 0H96V72H0z" />
+      <circle fill="var(--cover-gold)" cx="66" cy="25" r="15" />
+      <path fill="var(--cover-mist)" d="M0 49 21 29 55 56 84 31 96 36V72H0Z" />
+      <path fill="var(--cover-ridge)" d="M0 72 45 24 88 72Z" />
+      <path fill="var(--cover-paper)" d="M28 42 45 24 61 42 48 36 40 44 41 36Z" />
+      <path stroke="var(--cover-ink)" stroke-width="2" d="M45 24V8" />
+      <path fill="var(--cover-sun)" d="M46 8l16 5-16 5Z" />
+      <path fill="var(--cover-ink)" d="M0 56 17 55 48 65 96 44V72H0Z" />
+    </g>
+    <g id="scene-night">
+      <path fill="var(--cover-ink)" d="M0 0H96V72H0z" />
+      <path fill="var(--cover-mint)" d="M0 5Q22 39 46 23T96 13V0Q70 22 59 13T27 14Z" opacity=".75" />
+      <path
+        fill="var(--cover-paper)"
+        d="M61 22a11 11 0 1 0 12 14A13 13 0 0 1 61 22M22 19h3v3h-3zM40 34h2v2h-2zM49 9h2v2h-2zM77 17h2v2h-2z"
+      />
+      <path fill="var(--cover-ridge)" d="M0 54 28 37 49 55 73 43 96 47V72H0Z" />
+      <path fill="var(--cover-spruce)" d="M0 40 26 60 96 47V72H0Z" />
+      <path fill="var(--cover-ink)" d="M0 61h19l6-16 6 16h4l8-20 8 19 45-8v20H0Z" />
+    </g>
+    <g id="scene-flight">
+      <path fill="url(#sea-ink)" d="M0 0H96V72H0z" />
+      <path
+        fill="var(--cover-paper)"
+        d="M0 36h36a8 8 0 0 0-9-6 14 14 0 0 0-27-2ZM96 51H58q2-9 13-8a13 13 0 0 1 25 1Z"
+      />
+      <path fill="var(--cover-ridge)" d="M0 66 28 54 58 62 96 42V72H0Z" />
+      <path fill="var(--cover-sun)" d="M32 24a16 16 0 1 1 32 0Q64 31 52 43H44Q32 31 32 24" />
+      <path fill="var(--cover-paper)" d="M48 8Q33 19 46 43H50Q63 19 48 8" />
+      <path fill="var(--cover-ink)" d="M44 45h8l-1 5h-6ZM0 72 39 64 65 67 96 56V72Z" />
+    </g>
+    <g id="scene-coast">
+      <path fill="var(--cover-peach)" d="M0 0H96V72H0z" />
+      <circle fill="var(--cover-sun)" cx="60" cy="26" r="14" />
+      <path fill="var(--cover-mist)" d="M0 31 20 26 49 43 96 31V72H0Z" />
+      <path fill="var(--cover-ridge)" d="M0 40H96V72H0Z" />
+      <path fill="var(--cover-paper)" d="M39 18V45H24ZM42 26 52 45H42Z" />
+      <path fill="var(--cover-ink)" d="M21 47H57L50 53H27ZM0 54 42 67 96 52V72H0Z" />
+      <path stroke="var(--cover-peach)" stroke-width="2" d="M55 43H71M58 48H68M54 53H63M35 57H45" />
+    </g>
+    <g id="scene-orbit">
+      <path fill="var(--cover-ink)" d="M0 0H96V72H0z" />
+      <circle fill="var(--cover-lilac)" cx="48" cy="31" r="20" />
+      <path fill="var(--cover-mist)" d="M55 13Q71 46 31 41A20 20 0 0 0 55 13" />
+      <ellipse
+        transform="rotate(-24 48 31)"
+        cx="48"
+        cy="31"
+        rx="37"
+        ry="7"
+        fill="none"
+        stroke="var(--cover-gold)"
+        stroke-width="3"
+      />
+      <path
+        fill="var(--cover-paper)"
+        d="M21 9l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM62 52h3v3h-3zM71 8h2v2h-2zM33 60h2v2h-2z"
+      />
+      <path fill="var(--cover-ridge)" d="M0 46 26 64 47 60 60 66 96 48V72H0Z" />
+    </g>
+  </defs>
+</svg>

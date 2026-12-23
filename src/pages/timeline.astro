@@ -1,0 +1,637 @@
+---
+// Timeline: every entry from src/data/timeline.yaml, newest first, grouped by year.
+import FilterTag from "../components/FilterTag.astro";
+import { getCollection, getEntry } from "astro:content";
+import EntryLogo from "../components/EntryLogo.astro";
+import EntryScenes from "../components/EntryScenes.astro";
+
+import YearReview from "../components/YearReview.astro";
+import FilterBar from "../components/FilterBar.astro";
+import Page from "../layouts/Page.astro";
+import { entryDestinations, isExternalHref } from "../lib/projects";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+import {
+  FILTER_GROUPS,
+  availableReviewYears,
+  deriveYearInReview,
+  deriveMedalTone,
+  findUniDividerPosition,
+  formatEntryDate,
+  formatMonthRange,
+  getVisibleRowTags,
+  groupEntriesByYear,
+  validateTimelineEntries,
+} from "../lib/timeline";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const site = (await getEntry("site", "site"))?.data;
+if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
+const raw = (await getCollection("timeline")).map((entry) => entry.data);
+const entries = filterPublished(validateTimelineEntries(raw), { showDrafts });
+const notes = filterPublished(await getCollection("notes"), { showDrafts });
+const projects = filterPublished(await getCollection("projects"), { showDrafts });
+const pages = new Set(filterPublished(await getCollection("entries"), { showDrafts }).map((page) => page.id));
+const years = groupEntriesByYear(entries);
+const reviews = availableReviewYears(entries).map((year) => deriveYearInReview(entries, year));
+const divider = findUniDividerPosition(entries);
+const MEDAL = { gold: "g", silver: "s", bronze: "b", plain: "" } as const;
+
+const art = {
+  left: [
+    { art: "stars", at: 2, size: 100, minHeight: "tall" },
+    { art: "plane", at: 22, size: 255 },
+    { art: "balloon", at: 58, size: 235 },
+    { art: "cirrus", at: 78, size: 185, minHeight: "extended" },
+    { art: "swallows", at: 97, size: 155, minHeight: "medium" },
+  ],
+  right: [
+    { art: "iss", at: 3, size: 255 },
+    { art: "cirrus", at: 40, minHeight: "medium" },
+    { art: "cumulus", at: 70, size: 380 },
+    { art: "kite", at: 94, size: 122, minHeight: "tall" },
+  ],
+} as const;
+---
+
+<Page
+  title="Timeline"
+  description="Papers, work, awards, competitions and events, newest first."
+  intro="Papers, work, awards, competitions and events."
+  sky="timeline"
+  current="timeline"
+  art={art}
+>
+  <EntryScenes />
+  <div class="tools needs-js">
+    <nav class="views" aria-label="Timeline view">
+      <a href="/timeline" data-view="list" aria-current="page">
+        Timeline
+      </a>
+      {reviews[0] && (
+        <a href={`/timeline?view=review&year=${reviews[0].year}`} data-view="review">
+          Year in review
+        </a>
+      )}
+    </nav>
+    <FilterBar page="timeline" groups={FILTER_GROUPS} />
+  </div>
+  <YearReview reviews={reviews} />
+  <div data-chronology data-filter-results>
+    <nav class="srail rail-off needs-js" aria-label="Years" data-rail>
+      <a class="tick" href="#top">
+        <span class="tick-bar" aria-hidden="true" />
+        <span class="tick-label">Top</span>
+      </a>
+      {years.map((group) => (
+        <a class="tick" href={`#y${group.year}`} data-year-link={group.year}>
+          <span class="tick-bar" aria-hidden="true" />
+          <span class="tick-label">{group.year}</span>
+        </a>
+      ))}
+    </nav>
+    <nav class="yjump" aria-label="Jump to year" data-yjump>
+      {years.map((group) => (
+        <a href={`#y${group.year}`} data-year-link={group.year}>
+          {group.year}
+        </a>
+      ))}
+    </nav>
+
+    <section class="ysec flat" aria-label="Best overall" data-best-overall hidden></section>
+    {years.map((group) => (
+      <section class="ysec" id={`y${group.year}`} data-year={group.year}>
+        <div class="era">
+          <h2 class="yh">{group.year}</h2>
+          {reviews.some(({ year }) => year === group.year) && (
+            <a class="needs-js" data-open-review href={`/timeline?view=review&year=${group.year}`}>
+              Review {group.year} <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </div>
+        {group.entries.map((entry) => {
+          const tone = deriveMedalTone(entry.placing);
+          const note = notes.find((n) => n.data.timeline === entry.id);
+          const project = projects.find(
+            (p) => p.data.timeline === entry.id || p.data.relatedTimeline.includes(entry.id),
+          );
+          const paper = entry.research;
+          const host = entry.host === "[host?]" ? undefined : entry.host;
+          const links = entryDestinations(
+            project,
+            note?.id,
+            paper?.url,
+            entry.links,
+            pages.has(entry.id) ? entry.id : undefined,
+          );
+          return (
+            <>
+              {divider?.beforeEntryId === entry.id && (
+                <div class="unidiv" data-divider>
+                  <span data-divider-label data-best-label="Before uni">
+                    {site.uniDivider}
+                  </span>
+                  <span class="line" aria-hidden="true" />
+                </div>
+              )}
+              <div
+                class="trow"
+                id={entry.id}
+                data-entry
+                data-row={links.length > 0 ? "" : undefined}
+                data-date={entry.date}
+                data-tags={entry.tags.join("|")}
+                data-star={entry.star}
+                data-placing={entry.placing}
+              >
+                <span class="td">
+                  <span class="in-year">{formatMonthRange(entry.date, entry.end, entry.separateMonths)}</span>
+                  <span class="with-year">
+                    {formatEntryDate(entry.date, entry.end, entry.separateMonths)}
+                  </span>
+                </span>
+                <span class="tlogo">
+                  <EntryLogo entry={entry} size={56} />
+                </span>
+                <div class="tt">
+                  <div class="entry-title">
+                    {paper?.title ?? entry.title}
+                    {entry.placing && tone && (
+                      <span class="rank tpill" data-m={MEDAL[tone]}>
+                        {entry.placing}
+                      </span>
+                    )}
+                  </div>
+                  {paper && (
+                    <span class="venue">
+                      {paper.status} at {paper.venue}
+                    </span>
+                  )}
+                  {entry.competition?.blurb && <span class="venue">{entry.competition.blurb}</span>}
+                  {entry.detail && <span class="venue">{entry.detail}</span>}
+                  <div class="rtags">
+                    {links.length > 0 && (
+                      <span class="destinations">
+                        {links.map(({ label, href }, i) => (
+                          <a
+                            class:list={["destination", { "primary row-link": i === 0 }]}
+                            data-row-link={i === 0 ? "" : undefined}
+                            href={href}
+                            target={isExternalHref(href) ? "_blank" : undefined}
+                            rel={isExternalHref(href) ? "noopener noreferrer" : undefined}
+                            aria-label={`${label} for ${entry.title}`}
+                          >
+                            {label}
+                            <span aria-hidden="true">{isExternalHref(href) ? "↗" : ""}</span>
+                          </a>
+                        ))}
+                      </span>
+                    )}
+                    {entry.star && (
+                      <svg
+                        class="hstar"
+                        data-level={entry.star}
+                        role="img"
+                        aria-label={`${entry.star[0]?.toUpperCase()}${entry.star.slice(1)} star`}
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                      >
+                        <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.1L12 17.6 5.7 21.4l1.6-7.1L2 9.6 9 9z" />
+                      </svg>
+                    )}
+                    {getVisibleRowTags(entry.tags).map((tag) => (
+                      <FilterTag tag={tag} />
+                    ))}
+                  </div>
+                </div>
+                {host && <span class="th">{host}</span>}
+                {links[0] && (
+                  <span class="row-arrow" aria-hidden="true">
+                    {isExternalHref(links[0].href) ? "↗" : "→"}
+                  </span>
+                )}
+              </div>
+            </>
+          );
+        })}
+      </section>
+    ))}
+  </div>
+</Page>
+
+<script>
+  import "../scripts/year-review";
+  import "../scripts/filters";
+  import "../scripts/year-spy";
+</script>
+
+<style>
+  :global(.s-timeline main.wrap) {
+    padding-top: 0;
+  }
+
+  /* ---------- filters ---------- */
+  .tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding-bottom: 20px;
+  }
+  .views {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-height: 44px;
+  }
+  .views a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .views a[aria-current="page"] {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .views a:hover {
+    color: var(--accent-strong);
+  }
+  /* ---------- year rail (wide screens) ---------- */
+  /* Leave just enough room for the current year beside the active mark. */
+  .srail:not(:hover, :focus-within) {
+    inline-size: 92px;
+  }
+  .srail .tick[aria-current="true"] .tick-label {
+    opacity: 1;
+    color: var(--accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- year jump bar (narrower screens) ---------- */
+  .yjump {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    gap: 4px;
+    margin: 0 0 20px;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      top 0.22s;
+  }
+  .yjump[data-stuck="true"] {
+    margin-inline: calc(-1 * clamp(16px, 3vw, 24px));
+    padding-inline: clamp(16px, 3vw, 24px);
+    border-bottom-color: var(--rule);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(10px);
+    /* A solid strip above the bar, so the page doesn't show through (see section-rail.css). */
+    box-shadow:
+      0 -44px 0 var(--bg),
+      0 -88px 0 var(--bg),
+      0 -132px 0 var(--bg);
+  }
+  :global(.has-dock) .yjump {
+    top: 57px;
+  }
+  .yjump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 clamp(7px, 2.6vw, 14px);
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .yjump a:hover {
+    color: var(--accent);
+  }
+  .yjump a[aria-current="true"] {
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent-strong);
+  }
+  @media (min-width: 1360px) {
+    .yjump {
+      display: none;
+    }
+  }
+
+  /* ---------- years and rows ---------- */
+  .ysec {
+    padding-bottom: 72px;
+    --year-gap: 66px;
+    scroll-margin-top: var(--year-gap);
+  }
+  .ysec[data-jump-up] {
+    scroll-margin-top: calc(var(--year-gap) + 57px);
+  }
+  .era {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .era a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .era a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .yh {
+    margin: 0 0 10px;
+    font-size: clamp(32px, 3.8vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+  .unidiv {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .unidiv .line {
+    flex: 1 1 0;
+    height: 1px;
+    background: var(--accent);
+  }
+  .trow {
+    --pad: 17px;
+    --size: 56px;
+    display: grid;
+    grid-template-columns: 86px var(--size) minmax(0, 1fr) 148px;
+    grid-template-areas: "date image text host";
+    gap: 0 18px;
+    position: relative;
+    padding: var(--pad) 0;
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 124px;
+  }
+  .trow:not(:has(.th)) .tt {
+    grid-column-end: -1;
+  }
+  .trow.hit,
+  .trow[data-row]:is(:hover, :has(.primary:focus-visible)) {
+    --hv: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: var(--hv);
+    box-shadow:
+      -12px 0 0 var(--hv),
+      12px 0 0 var(--hv);
+  }
+  .td,
+  .th {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.4;
+    padding-top: 2px;
+  }
+  .td {
+    grid-area: date;
+    font-variant-numeric: tabular-nums;
+  }
+  /* "Best overall" mixes the years, so its rows carry their own. */
+  .with-year,
+  .flat .in-year {
+    display: none;
+  }
+  .flat .with-year {
+    display: inline;
+  }
+  .th {
+    grid-area: host;
+    text-align: right;
+    text-wrap: balance;
+  }
+  .tlogo {
+    grid-area: image;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 11px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .tt {
+    grid-area: text;
+    min-width: 0;
+  }
+  .entry-title {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.38;
+    text-wrap: pretty;
+  }
+  .venue {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .venue::first-letter {
+    text-transform: uppercase;
+  }
+  .trow:has(.row-arrow) {
+    padding-right: 32px;
+  }
+  .row-arrow {
+    position: absolute;
+    right: 2px;
+    top: var(--pad);
+    color: var(--accent-strong);
+    font-size: 21px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row-arrow {
+      transition: translate 0.15s;
+    }
+    .trow[data-row]:is(:hover, :has(.primary:focus-visible)) .row-arrow {
+      translate: 3px;
+    }
+  }
+  .destinations {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 4px 4px 7px;
+  }
+  .destination {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding-inline: 10px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 8px;
+    color: var(--accent-strong);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .destination:is(:hover, :focus-visible) {
+    background: var(--tile);
+  }
+  .primary::after {
+    inset: 0 -10px;
+    border-radius: 8px;
+  }
+  .primary:focus-visible {
+    outline: none;
+  }
+  .primary:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .trow[data-row]:is(:hover, :has(.primary:focus-visible)) .entry-title {
+    color: var(--accent-strong);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .entry-title {
+      transition: color 140ms;
+    }
+    .destination span {
+      transition: translate 150ms;
+    }
+    .destination:hover span {
+      translate: 2px 0;
+    }
+  }
+  .rank {
+    display: inline-block;
+    margin: 0 6px 0 10px;
+    padding: 3px 10px;
+    vertical-align: 2px;
+    border-radius: 999px;
+    background: var(--rk-bg, var(--tile));
+    color: var(--rk-fg, var(--accent));
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rank[data-m="g"] {
+    --rk-bg: var(--gold-bg);
+    --rk-fg: var(--gold-fg);
+  }
+  .rank[data-m="s"] {
+    --rk-bg: var(--silv-bg);
+    --rk-fg: var(--silv-fg);
+  }
+  .rank[data-m="b"] {
+    --rk-bg: var(--brz-bg);
+    --rk-fg: var(--brz-fg);
+  }
+  .rtags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 4px;
+    margin: 2px 0 -4px -7px;
+  }
+  .hstar {
+    margin-left: 7px;
+    fill: var(--star-bronze);
+  }
+  .hstar[data-level="gold"] {
+    fill: var(--star-gold);
+  }
+  .hstar[data-level="silver"] {
+    fill: var(--star-silver);
+  }
+  @media (max-width: 1087px) {
+    .trow {
+      grid-template-columns: 72px var(--size) minmax(0, 1fr) 120px;
+      gap: 0 14px;
+    }
+  }
+  @media (min-width: 1360px) {
+    .ysec {
+      --year-gap: 16px;
+    }
+    .trow {
+      scroll-margin-top: 74px;
+    }
+  }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 640px) {
+    .tools {
+      gap: 10px 8px;
+      padding-bottom: 10px;
+    }
+    .views {
+      flex-basis: 100%;
+    }
+    .ysec {
+      --year-gap: 68px;
+    }
+    :global(.s-timeline .hdr) {
+      padding-bottom: 20px;
+    }
+  }
+
+  @media (max-width: 759px) {
+    .trow {
+      --size: 48px;
+      --pad: 16px;
+      grid-template-columns: var(--size) auto minmax(0, 1fr);
+      grid-template-areas:
+        "image date host"
+        "image text text";
+      gap: 4px 12px;
+    }
+    .trow:has(.row-arrow) {
+      padding-right: 0;
+    }
+    .trow:has(.row-arrow) .th {
+      padding-right: 28px;
+    }
+    .td,
+    .th {
+      padding-top: 0;
+      font-size: 14px;
+    }
+    .th {
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .entry-title {
+      font-size: 17px;
+    }
+    .destination {
+      min-height: 44px;
+    }
+  }
+  /* The filter script hides rows with the hidden attribute; these rules set display, so restate it. */
+  .trow[hidden],
+  .unidiv[hidden],
+  .srail[hidden],
+  .yjump[hidden],
+  .yjump a[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yjump {
+      transition: none;
+    }
+  }
+</style>
