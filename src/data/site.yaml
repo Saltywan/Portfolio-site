@@ -31,7 +31,7 @@
 
   elsewhere:
     - { label: GitHub, href: "https://github.com/Saltywan/" }
-    - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit-97883a190/" }
+    - { label: LinkedIn, href: "https://www.linkedin.com/in/thanapol-popit/" }
     - { label: Kaggle, href: "https://www.kaggle.com/thanapolpopit/competitions" }
 
   # Front hero. The intro lines rotate in a random order. Keep each under about 70
