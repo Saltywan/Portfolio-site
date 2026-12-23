@@ -8,6 +8,7 @@
 }
 body {
   margin: 0;
+  min-height: 100vh;
   color: var(--text);
   background: var(--bg);
   font-family: var(--body);
@@ -456,9 +457,18 @@ body:has(main.reading) .hdr {
   z-index: 1;
 }
 /* ---------- footer over the landscape photo ---------- */
+.ftr {
+  /* Space under the last line, the same on every page (the Front included). */
+  --foot-gap: 56px;
+}
+/* On a page shorter than the window, this holds the footer at the bottom of the window. */
+.ftr:is(.band, .sea) {
+  position: sticky;
+  top: 100vh;
+}
 .ftr.band {
   background: var(--bg);
-  --fh: clamp(250px, 24vw, 340px);
+  --fh: round(clamp(250px, 24vw, 340px), 1px);
 }
 .ftr.band .fx {
   /* 1px down, under the opaque top of the fade: at a fractional page height the sky's
@@ -506,7 +516,11 @@ body:has(main.reading) .hdr {
   align-items: end;
   gap: 12px clamp(18px, 2.5vw, 36px);
   min-height: var(--fh);
-  padding-block: 120px 32px;
+  padding-block: 120px var(--foot-gap);
+  /* Its own layer, so the lines move as one. Page heights end on a fraction of a pixel, and
+     without this each line rounds up or down by itself, differently on every page. The footer's
+     own height stays a whole number of pixels (round() and the line heights) for the same reason. */
+  will-change: transform;
 }
 .ftr .wrap,
 .ftr .wrap a,
@@ -537,6 +551,7 @@ body:has(main.reading) .hdr {
 .ftr .wrap .t2 {
   color: var(--sea-muted);
   font-size: 14px;
+  line-height: 20px;
 }
 .ftr .contact {
   overflow-wrap: anywhere;
@@ -602,13 +617,16 @@ body:has(main.reading) .hdr {
   outline-color: var(--on-photo);
 }
 @media (max-width: 759px) {
+  .ftr {
+    --foot-gap: calc(36px + env(safe-area-inset-bottom, 0px));
+  }
   .ftr.band {
     --fh: 300px;
   }
   .ftr .wrap {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px 8px;
-    padding-block: 124px calc(14px + env(safe-area-inset-bottom, 0px));
+    padding-block: 124px var(--foot-gap);
   }
   .ftr .lists {
     grid-column: 1 / -1;
@@ -918,14 +936,13 @@ main.wrap {
 
 /* ---------- Front footer over the sea photo ---------- */
 .ftr.sea {
-  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-  min-height: 22vw;
+  min-height: round(22vw, 1px);
   padding-top: 185px;
-  padding-bottom: 20px;
+  padding-bottom: var(--foot-gap);
   background: var(--sea-ground);
   --text: var(--sea-text);
   --muted: var(--sea-muted);

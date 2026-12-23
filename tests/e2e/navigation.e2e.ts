@@ -41,6 +41,29 @@ test("the compact menu fits a short screen and closes for search", async ({ page
   await expect(page.locator("#srq")).toBeFocused();
 });
 
+test("the footer sits the same distance from the bottom on every page", async ({ page }) => {
+  // Tall enough that the 404 page is shorter than the window.
+  const { width } = page.viewportSize() ?? { width: 1440 };
+  await page.setViewportSize({ width, height: 1200 });
+  const seen = new Set<string>();
+  for (const path of ["/", "/timeline", "/about", "/projects/jpext", "/404"]) {
+    await page.goto(path);
+    seen.add(
+      await page.locator("footer").evaluate(async (footer) => {
+        await document.fonts.ready;
+        const box = footer.getBoundingClientRect();
+        const bottom = Math.round(document.documentElement.scrollHeight - box.bottom - window.scrollY);
+        const lines = [...footer.querySelectorAll(".name, .t2, .contact, .lists, .to-top")];
+        const gaps = lines.map((line) => (box.bottom - line.getBoundingClientRect().bottom).toFixed(1));
+        // A fractional height would let the text round differently from page to page.
+        return JSON.stringify({ bottom, whole: Math.abs(box.height - Math.round(box.height)) < 0.02, gaps });
+      }),
+    );
+  }
+  expect([...seen]).toHaveLength(1);
+  expect([...seen][0]).toContain('"bottom":0,"whole":true');
+});
+
 test("the landscape footer takes the reader back to the top", async ({ page }) => {
   for (const path of ["/", "/journal", "/timeline?view=review&year=2024"]) {
     await page.goto(path);
