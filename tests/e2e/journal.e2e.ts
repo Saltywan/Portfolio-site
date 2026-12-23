@@ -142,18 +142,14 @@ test.describe("posts", () => {
 
   test("the malware analysis starts with the overview and ends with reference sections", async ({ page }) => {
     await page.goto(MALWARE_POST);
-    for (const theme of ["light", "dark"]) {
-      await page.evaluate((t) => {
-        document.documentElement.classList.remove("t-light", "t-dark");
-        document.documentElement.classList.add(`t-${t}`);
-      }, theme);
-      for (const name of ["Modpack attack chain", "V8 deobfuscation pipeline"]) {
-        const image = page.getByRole("figure", { name, exact: true }).getByRole("img");
-        await expect(image).toHaveCount(1);
-        await expect(image).toHaveAttribute("src", new RegExp(`-${theme}\.png$`));
-        await image.scrollIntoViewIfNeeded();
-        await expect.poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-      }
+    // Real text in boxes that fits the column, so nothing is cut off or scrolls sideways.
+    for (const [name, steps] of [
+      ["Modpack attack chain", 12],
+      ["V8 deobfuscation pipeline", 6],
+    ] as const) {
+      const flow = page.getByRole("figure", { name, exact: true }).locator(".flow");
+      await expect(flow.locator("> li")).toHaveCount(steps);
+      expect(await flow.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     }
     const toc = page.locator("details.toc");
     await expect(toc).toHaveCount(1);

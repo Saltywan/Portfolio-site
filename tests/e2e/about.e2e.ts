@@ -12,9 +12,9 @@ test.describe("about", () => {
     });
   }
 
-  test("has one canonical URL and marks About as the current page", async ({ page }) => {
+  test("stays out of search results and marks About as the current page", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://saltywan.com/about");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
     await expect(page.locator('header [aria-current="page"]')).toHaveText("About");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("About");
   });
@@ -31,24 +31,43 @@ test.describe("about", () => {
     }
   });
 
-  test("the email works as a link but isn't in the page source", async ({ page, request }) => {
+  test("clicking the email copies it, and the address is never in the page", async ({ page, request }) => {
+    // Records the address, so a test run leaves the real clipboard alone.
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = async (text) => {
+        document.documentElement.dataset["wrote"] = text;
+      };
+    });
     for (const path of ["/about", "/"]) {
       const html = await (await request.get(path)).text();
       expect(html).toContain("hello [at] saltywan [dot] com");
       expect(html).not.toMatch(/mailto:|hello@/);
       await page.goto(path);
-      const links = page.getByRole("link", { name: "hello [at] saltywan [dot] com" });
-      await expect(links).toHaveCount(path === "/about" ? 2 : 1);
-      for (const link of await links.all())
-        await expect(link).toHaveAttribute("href", /^mailto:hello\x40saltywan\.com$/);
+      const buttons = page.getByRole("button", { name: "hello [at] saltywan [dot] com" });
+      await expect(buttons).toHaveCount(path === "/about" ? 2 : 1);
+      // Bots that run JavaScript read the finished page, so it can't be there either.
+      expect(await page.content()).not.toMatch(/mailto:|hello@/);
+      for (const span of await page.locator("[data-email]").all()) {
+        await page.evaluate(() => delete document.documentElement.dataset["wrote"]);
+        await span.getByRole("button").click();
+        await expect(page.locator("html")).toHaveAttribute("data-wrote", "hello\x40saltywan.com");
+        await expect(span.getByRole("button")).toHaveText("Copied");
+        await expect(span.getByRole("status")).toHaveText("Email address copied");
+        await expect(span.getByRole("button")).toHaveText("hello [at] saltywan [dot] com");
+      }
     }
   });
 
-  test("placeholders stay marked until the owner writes them", async ({ page }) => {
+  test("both prints show a photo, and no placeholder text is left", async ({ page }) => {
     await page.goto("/about");
-    const heading = page.getByRole("heading", { level: 2, name: "[Another heading]" });
-    await expect(heading).toHaveCSS("font-style", "italic");
-    await expect(page.getByText("I'm shy")).toHaveCSS("font-style", "normal");
+    const photos = page.locator("main figure img");
+    await expect(photos).toHaveCount(2);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded(); // They load lazily.
+      await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+      await expect(photo).toHaveAttribute("alt", /\w/);
+    }
+    await expect(page.locator("main .tbd")).toHaveCount(0);
   });
 
   test("on a phone the prints sit straight and the moon clears the header buttons", async ({
@@ -72,8 +91,8 @@ test.describe("about without JavaScript", () => {
 
   test("the page still reads in full", async ({ page }) => {
     await page.goto("/about");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(3);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(2);
     await expect(page.locator("main figure")).toHaveCount(2);
-    await expect(page.getByText("[Where, and roughly when]")).toBeVisible();
+    await expect(page.locator("main figcaption").last()).toBeVisible();
   });
 });

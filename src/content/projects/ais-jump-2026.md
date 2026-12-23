@@ -30,3 +30,7 @@ A browser checker steps through the pages and flags overlaps, broken formulas an
 ## Teacher review
 
 The checks can catch display problems, so we also reviewed whether the diagrams actually explained the right thing. In a separate 20-problem run, all final answers matched the answer key, and four physics diagrams were misleading or wrong. The review screen shows the problem the model read next to the original upload, so a teacher can catch a misread photo or a bad diagram before publishing.
+
+![Our team on stage at the JUMP THAILAND Hackathon 2026 demo day](../../assets/photos/comp-ais-jump-2026-team.jpg)
+
+![Group photo in front of the AIS Academy backdrop, September 2026](../../assets/photos/comp-ais-jump-2026.jpg)

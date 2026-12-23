@@ -7,6 +7,7 @@ url: https://github.com/Saltywan/llm-video-chaptering
 links:
   - { label: T5Gemma adapter, href: "https://huggingface.co/Saltywan/t5gemma-2b-2b-ytseg-chaptering-lora" }
   - { label: Qwen RFT adapter, href: "https://huggingface.co/Saltywan/qwen3.5-9b-ytseg-chaptering-rft-lora" }
+featured: 2
 ---
 
 This was a group project for text analytics. One system found topic shifts by comparing sentence embeddings on either side of a possible cut. Another trained a Transformer to score each sentence as a possible chapter start. My part was seeing if a language model could pick the cuts and come up with the titles in one go.

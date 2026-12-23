@@ -21,6 +21,7 @@
   host: AIFUL
   competition:
     name: Aihack Thailand 2026
+    photo: comp-aihack-2026.jpg
   links:
     - { label: Results, href: "https://conomi.co/japanandthailand/aihack-thailand-2026/" }
 
@@ -32,6 +33,8 @@
   tags: [AI, Competition]
   star: bronze
   host: "Sea, OpenAI"
+  competition:
+    name: Sea x OpenAI Regional Codex Hackathon
 
 - id: 2026-thai-llm-guardrails
   date: "2026-10"
@@ -57,6 +60,9 @@
   tags: [AI, Competition]
   star: bronze
   host: AIS
+  competition:
+    name: AIS JUMP THAILAND Hackathon 2026
+    photo: comp-ais-jump-2026-team.jpg
   links:
     - { label: AIS finalists, href: "https://www.ais.th/about-us/pr-news/10-finalists-of-jump" }
 
@@ -71,6 +77,7 @@
   host: NECTEC
   competition:
     name: AI Thailand Benchmark, LLM Trustworthiness
+    photo: comp-ai-benchmark-2026.jpg
   links:
     - { label: Results, href: "https://www.facebook.com/aithailandcommu/posts/1035331969288034/" }
 
@@ -289,6 +296,9 @@
   tags: [AI, Competition]
   star: silver
   host: "Krungsri, KMITL"
+  competition:
+    name: Krungsri UniVerse x KMITL Hackathon 2024
+    photo: comp-krungsri-kmitl-2024.jpg
   links:
     - { label: KMITL results, href: "https://www2.it.kmitl.ac.th/th/achievement/16419/" }
 
@@ -354,6 +364,7 @@
   host: AIAT
   competition:
     name: Super AI Engineer Season 3
+    photo: comp-superai-season-3.jpg
   links:
     - { label: Medal list, href: "https://superai.aiat.or.th/2023/hall-of-fame-2022/bronze-medal/" }
 

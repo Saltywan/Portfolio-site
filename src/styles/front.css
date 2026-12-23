@@ -184,6 +184,10 @@
   }
 }
 @media (max-width: 759px) {
+  /* In the header, between the logo and the buttons, as on the other pages. */
+  .skybox .flock.f1 {
+    top: 14px;
+  }
   .skybox .flock.f2 {
     display: none;
   }
@@ -1228,11 +1232,15 @@
   gap: 16px 40px;
   align-items: start;
 }
-.abt > p {
-  margin: 0;
+.abio {
+  display: grid;
+  gap: 14px;
   max-width: 62ch;
   font-size: 18px;
   line-height: 1.5;
+}
+.abio p {
+  margin: 0;
 }
 .afacts {
   margin: 0;

@@ -123,8 +123,76 @@ test.describe("front", () => {
     );
   });
 
-  test("the sky follows the time of day", async ({ page }) => {
-    const style = await page.locator("[data-sky]").getAttribute("style");
-    expect(style).toContain("--stars:");
+  test("the sky opens at the real time, never at the built-in midday one", async ({ page }) => {
+    // Notes the sky's colours at every frame, from the first one.
+    await page.addInitScript(() => {
+      const seen = new Set<string>();
+      const look = () => {
+        const sky = document.querySelector("[data-sky]");
+        if (sky) seen.add(getComputedStyle(sky).backgroundImage);
+        document.documentElement.dataset["skies"] = String(seen.size);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    const sun = page.locator("[data-sun]");
+    const moon = page.locator("[data-moon]");
+    await page.clock.setFixedTime(new Date("2026-12-23T23:00:00+07:00"));
+    await page.reload();
+    await expect(moon).not.toHaveAttribute("hidden");
+    await expect(sun).toHaveAttribute("hidden");
+    await expect(page.locator("html")).toHaveAttribute("data-skies", "1");
+    await page.clock.setFixedTime(new Date("2026-12-23T10:00:00+07:00"));
+    await page.reload();
+    await expect(sun).not.toHaveAttribute("hidden");
+    await expect(moon).toHaveAttribute("hidden");
+  });
+
+  test("a stormy day never opens with sunny clouds", async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = new Set<string>();
+      const look = () => {
+        if (document.body) seen.add(getComputedStyle(document.documentElement).getPropertyValue("--sky-g"));
+        document.documentElement.dataset["clouds"] = [...seen].join();
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.clock.setFixedTime(new Date("2027-09-02T16:00:00+07:00"));
+    for (const path of ["/", "/timeline"]) {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveClass(/wx-storm/);
+      await expect(page.locator("html")).toHaveAttribute("data-clouds", /^[^,]*clouds-storm[^,]*$/);
+    }
+  });
+
+  test("on a phone the birds stay clear of the logo, the text and the buttons", async ({ page }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    for (const width of [320, 390, 480]) {
+      await page.setViewportSize({ width, height: 844 });
+      const hits = await page.evaluate(() => {
+        const text = [...document.querySelectorAll("header a, header button, .hi h1, .hi p, .hi a, .print")]
+          .map((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return { name: el.textContent?.trim(), box: range.getBoundingClientRect() };
+          })
+          .filter(({ box }) => box.width > 0);
+        return [...document.querySelectorAll(".flock .w")].flatMap((bird) => {
+          const b = bird.getBoundingClientRect();
+          return text
+            .filter(
+              ({ box }) =>
+                b.width &&
+                b.left < box.right &&
+                b.right > box.left &&
+                b.top < box.bottom &&
+                b.bottom > box.top,
+            )
+            .map(({ name }) => name);
+        });
+      });
+      expect(hits, `${width}px`).toEqual([]);
+    }
   });
 });

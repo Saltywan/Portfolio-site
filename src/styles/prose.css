@@ -187,19 +187,127 @@
   font-size: 15px;
   color: var(--muted);
 }
-/* Prerendered diagrams: one image per theme, scrolled sideways on phones. */
-.report-diagram {
-  overflow-x: auto;
+/* Flowcharts written as a list (docs/CODING.md section 6). One column at every width: real text,
+   theme tokens, no image. A question can have one side exit; the main path goes straight down. */
+.prose .flow {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
 }
-.report-diagram a {
-  display: block;
+.flow li {
+  --gap: 28px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-.t-light .report-diagram .on-dark,
-.t-dark .report-diagram .on-light {
-  display: none;
+.flow li:has(> span) {
+  --gap: 58px;
 }
-.prose .report-diagram img {
-  margin-inline: auto;
+.flow li + li {
+  padding-top: var(--gap);
+}
+.prose .flow p {
+  position: relative;
+  max-width: min(100%, 480px);
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--muted);
+  background: var(--tile);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* Lines, then arrowheads. Drawn with borders, so they still print. */
+.flow li + li::before,
+.flow-exit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 0.5px);
+  height: var(--gap);
+  border-left: 1px solid var(--muted);
+}
+.flow li + li::after,
+.flow-exit p::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--gap) - 10px);
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+/* A piece of text to keep on one line, such as a file name. */
+.flow p span {
+  display: inline-block;
+}
+/* "Yes" and "No", sitting on their line. */
+.flow li > span,
+.flow-exit > span {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 1;
+  padding: 0 8px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--bg);
+  transform: translateX(-50%);
+}
+/* The question: a diamond that grows with its text. */
+.prose .flow .flow-ask > p {
+  z-index: 0;
+  padding: 30px 42px;
+  border: 0;
+  background: none;
+}
+.flow-ask > p::before,
+.flow-ask > p::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--muted);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.flow-ask > p::after {
+  inset: 1.3px 2.6px;
+  background: var(--tile);
+}
+/* The side exit fills the left half; the main path runs down past it. */
+.flow-exit {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  padding: 76px calc(50% + 16px) 0 0;
+}
+.flow-exit::before {
+  top: -2px;
+  height: calc(100% + 2px);
+}
+.flow-exit::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: calc(25% - 8px);
+  width: calc(25% + 8px);
+  height: 62px;
+  border: solid var(--muted);
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: 8px;
+}
+.flow-exit > span {
+  top: 30px;
+  left: calc(25% - 8px);
+}
+.flow-exit p::before {
+  top: -11px;
 }
 .prose img {
   display: block;
@@ -224,10 +332,6 @@
   .prose :is(li, blockquote) pre {
     margin-inline: 0;
     border-radius: 10px;
-  }
-  .prose .report-diagram img[width="767"] {
-    width: 620px;
-    max-width: none;
   }
 }
 .hlink {

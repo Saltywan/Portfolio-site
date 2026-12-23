@@ -16,11 +16,24 @@ On a normal Windows machine, the infection chain starts once the modpack is impo
 3. **Stage 2 (`javaw.exe`):** Rather than Java, this file is a heavily obfuscated **Node.js 22** stealer packaged into a standalone executable with `vercel/pkg` (internally versioned `8.4.3`, using the embed footer `"heroes dont last"`). Once past its anti-sandbox checks, it loops UAC prompts until granted Administrator privileges, harvests **28 web browsers** (bypassing Chrome/Edge/Brave `v20` App-Bound Encryption and brute-forcing locked Firefox vaults), steals **116 cryptocurrency wallets**, collects **Discord tokens, HQ Friends, and 2FA backup codes**, injects a **207 KB persistent JavaScript backdoor** into Discord's desktop client, recursively exfiltrates **76+ personal and developer file extensions**, installs a `HIGHEST`-privilege Scheduled Task, and runs **two infinite loops**: repeating the full harvest every **10 minutes** and uploading screenshots of **every connected monitor every 60 seconds**.
 
 <figure aria-label="Modpack attack chain">
-  <div class="report-diagram">
-    <a class="on-light" href="/img/modpack-attack-chain-light.png"><img src="/img/modpack-attack-chain-light.png" width="767" height="1374" loading="lazy" alt="A compromised Discord friend sends the modpack, the launcher imports it, and Minecraft starts the extra JAR. macOS and Linux stop there. On Windows it downloads and runs javaw.exe, which checks for sandboxes, loops through theft and screenshots, and uploads to Gofile, Catbox and Discord webhooks." /></a>
-    <a class="on-dark" href="/img/modpack-attack-chain-dark.png"><img src="/img/modpack-attack-chain-dark.png" width="767" height="1374" loading="lazy" alt="A compromised Discord friend sends the modpack, the launcher imports it, and Minecraft starts the extra JAR. macOS and Linux stop there. On Windows it downloads and runs javaw.exe, which checks for sandboxes, loops through theft and screenshots, and uploads to Gofile, Catbox and Discord webhooks." /></a>
-  </div>
-  <figcaption>Modpack attack chain. Click for full size.</figcaption>
+  <ol class="flow" role="list">
+    <li><p>Compromised Discord Friend<br />Sends Democracy ModPack 3.9.2.mrpack</p></li>
+    <li><p>Victim Imports Modpack<br />(Prism / Modrinth Launcher)</p></li>
+    <li><p>Launcher Fetches 108 Legit Mods<br />+ Copies overrides/mods/<span>CombinedMod-1.0.0.jar</span></p></li>
+    <li><p>Minecraft 1.20.1 (Fabric) Starts<br />UpdateRunner.onInitializeClient()</p></li>
+    <li class="flow-ask">
+      <p>Windows OS?</p>
+      <div class="flow-exit"><span>No</span><p>Silent Return<br />(macOS / Linux Unaffected)</p></div>
+    </li>
+    <li><span>Yes</span><p>Spawns combinedmod-worker Thread<br />Decodes Base64 + XOR(0x5A) Dropbox URL<br />Writes Blank Decoy config/combined_config.json</p></li>
+    <li><p>Downloads javaw.exe (~74.4 MB)<br />to %LOCALAPPDATA%/Java/cache/<span>javaw/javaw.exe</span></p></li>
+    <li><p>Hidden Execution via powershell.exe<br />Start-Process -WindowStyle Hidden</p></li>
+    <li><p>Stage 2: Connectivity Check (google.com)<br />+ Anti-Sandbox Gate</p></li>
+    <li><p>Parallel Infinite Loops<br />Loop 1: Full Harvest (every 10 min)<br />Loop 2: All-Monitor Screenshots (every 60s)</p></li>
+    <li><p>UAC Loop <span>-&gt; AV Recon</span> <span>-&gt; Discord &amp; MFA Theft</span><br /><span>-&gt; 28 Browsers (v10/v20/NSS)</span> <span>-&gt; 116 Crypto Wallets</span><br /><span>-&gt; 207 KB Discord Backdoor</span> <span>-&gt; Scheduled Task</span> <span>-&gt; File Theft</span></p></li>
+    <li><p>Exfiltration via Gofile / Catbox<br />&amp; 4 Discord Webhooks</p></li>
+  </ol>
+  <figcaption>Modpack attack chain.</figcaption>
 </figure>
 
 ## 2. How I Got the Sample
@@ -194,11 +207,15 @@ Two protection layers worked against each other. Before `vercel/pkg` ran, the Ja
 ### 5.2 Step-by-Step Deobfuscation Pipeline
 
 <figure aria-label="V8 deobfuscation pipeline">
-  <div class="report-diagram">
-    <a class="on-light" href="/img/modpack-v8-analysis-light.png"><img src="/img/modpack-v8-analysis-light.png" width="380" height="590" loading="lazy" alt="Six steps from javaw.exe: unpack the snapshot, carve the UTF-16LE source, decode the Base91 string table, replace lookups and fold strings, then inflate the embedded Discord backdoor." /></a>
-    <a class="on-dark" href="/img/modpack-v8-analysis-dark.png"><img src="/img/modpack-v8-analysis-dark.png" width="380" height="590" loading="lazy" alt="Six steps from javaw.exe: unpack the snapshot, carve the UTF-16LE source, decode the Base91 string table, replace lookups and fold strings, then inflate the embedded Discord backdoor." /></a>
-  </div>
-  <figcaption>V8 deobfuscation pipeline. Click for full size.</figcaption>
+  <ol class="flow" role="list">
+    <li><p>javaw.exe (74.44 MB)<br />vercel/pkg PE + 20.6 MB overlay</p></li>
+    <li><p>Unpack VFS Snapshot<br />package.json + main.js (1.66 MB)</p></li>
+    <li><p>Carve UTF-16LE Span<br />0x16B..0x19571F -&gt; 830 KB JS</p></li>
+    <li><p>Sandbox-Eval Base91 Table<br />DmfNoW / QiLNFKA (3,212 strings)</p></li>
+    <li><p>Replace Lookups + Fold Strings<br />830 KB -&gt; 256 KB Clean JS</p></li>
+    <li><p>Base64 Decode + zlib.inflateSync<br />63 KB Blob <span>-&gt; 207 KB Discord Backdoor</span></p></li>
+  </ol>
+  <figcaption>V8 deobfuscation pipeline.</figcaption>
 </figure>
 
 1. **Unpacking the `vercel/pkg` Snapshot:** I parsed the VFS metadata table near the end of `javaw.exe` (around offset `78,048,510`), fixed offset extraction, and unpacked `\snapshot\f2d0bc5dea89889e\`.

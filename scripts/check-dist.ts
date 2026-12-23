@@ -1,5 +1,6 @@
 // Fails if the built site has an inline <script> (the CSP is script-src 'self').
-// The one allowed script without a bundle is <script src="/theme-init.js">.
+// The allowed scripts without a bundle are the <head> ones: /theme-init.js, /weather-init.js
+// and, on the Front, /sky-init.js.
 import { Glob } from "bun";
 import { existsSync } from "node:fs";
 

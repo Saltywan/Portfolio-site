@@ -15,3 +15,5 @@ We also planned to use the quiz scores to adjust the difficulty, and to read the
 Our five-person team placed second in the final on 18 August 2024.
 
 ![Our team on stage with the first runner-up check, under a screen that reads "1st Runner-Up, Mind AI"](../../assets/photos/comp-krungsri-kmitl-2024.jpg)
+
+![The glass award for first runner-up, in its box](../../assets/photos/comp-krungsri-kmitl-2024-trophy.jpg)

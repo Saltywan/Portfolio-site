@@ -15,22 +15,23 @@ for (const pre of document.querySelectorAll<HTMLPreElement>(".prose pre")) {
   box.append(button, pre);
 
   let timer: number | undefined;
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
     const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
-    navigator.clipboard.writeText(code).then(
-      () => {
-        button.textContent = "Copied";
-        if (status) status.textContent = "Code copied to the clipboard";
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          button.textContent = "Copy";
-          if (status) status.textContent = "";
-        }, COPIED_MS);
-      },
-      () => {
-        if (status) status.textContent = "Copying failed. Select the code and copy it by hand.";
-      },
-    );
+    const say = (shown: string, announced: string) => {
+      button.textContent = shown;
+      if (status) status.textContent = announced;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.textContent = "Copy";
+        if (status) status.textContent = "";
+      }, COPIED_MS);
+    };
+    try {
+      await navigator.clipboard.writeText(code); // There is no clipboard on plain http.
+      say("Copied", "Code copied to the clipboard");
+    } catch {
+      say("Couldn't copy", "Copying failed. Select the code and copy it by hand.");
+    }
   });
 }
 

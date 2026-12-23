@@ -3,22 +3,24 @@
 - id: site
   name: Thanapol Popit
   brand: Wan
-  tabTitle: John Engineer
+  # Home's title in browser tabs, search results and shared links. Other pages put theirs in front.
+  tabTitle: Thanapol Popit (Wan)
   description: Work and life of Thanapol Popit.
   # Shown in the footer as "Last patched Dec 2026". Update it when the site changes.
   lastPatched: "2026-12"
   # Keep the [at] and [dot]: they hide the address from spam bots (EmailLink.astro).
   email: hello [at] saltywan [dot] com
 
-  # Selected competitions on Home, in display order. Use up to six Timeline IDs.
-  # Remove a line to show fewer or use [] to hide the section.
+  # Competitions on Home, in display order. Use up to seven Timeline IDs. The ones with a
+  # competition photo in timeline.yaml also get a print above the list. Remove a line to show
+  # fewer or use [] to hide the section.
   selectedCompetitions:
     - 2026-aihack-thailand
     - 2023-superai-season-3
     - 2026-ai-benchmark-guardrail
-    - 2025-new-gen-inventors-paimai
+    - 2024-krungsri-kmitl-mindai
+    - 2026-ais-jump-hackathon
     - 2024-northern-thai-translation
-    - 2024-ticta-binoculars
 
   nav:
     - { key: timeline, label: Timeline, href: /timeline }
@@ -45,26 +47,35 @@
     - John AI
     - John Engineer
     - I'm cooked
-  # Captions of the three photo prints in the hero (photos go through bun run photo:prep).
+  # The three photo prints in the hero: large, medium, small. Each photo is a file name in
+  # src/assets/photos (from bun run photo:prep), cropped to 5:3.
   heroPhotos:
-    - { caption: "[Mountains or a trip]" }
-    - { caption: "[Hackathon or event]" }
-    - { caption: "[Another photo]" }
+    - photo: home-lmwn-2026.jpg
+      caption: LINE MAN, Jul 2026
+      alt: Three people around a giant LINE MAN mascot. Two of them have a red line drawn across their eyes.
+    - photo: home-aihack-2026.jpg
+      caption: Aihack, Dec 2026
+      alt: Holding the Aihack 1st prize check up to a Christmas tree at night
+    - photo: home-window-2026.jpg
+      caption: Oct 2026
+      alt: Bright orange and pink sunset through a window
 
   # The aloe in the activity chart says one of these when clicked.
   facts:
     - I've had five accounts on LANTA, Thailand's national supercomputer.
-    - GLM got more of my OpenRouter money than Claude Opus.
     - Did you know my name means aloe vera? It's used to make lots of things.
     - I have a folder literally called RandomCrap.
-    - Turns out my signal models score higher if I pretend the signal is an image.
 
   # Front "About" section.
   about:
     blurb: I go by Wan (ว่าน), which is a kind of plant, hence the icon. I live in Bangkok and study Computer Engineering at KMUTT.
+    # Front only: the short version. The longer, more personal one is in about.yaml.
+    front:
+      - I mostly work on Thai language and speech models. I got into AI in my last year of high school, and I've joined a lot of hackathons since.
+      - I'm also trying to get better at English and Japanese, and I'd want to visit places abroad some day.
     facts:
       - { label: Right now, value: "My senior project, and planning for jobs after I graduate" }
-      - { label: Into, value: "YouTube, anime, movies, VTubers, mountains, and games now and then" }
+      - { label: Into, value: "YouTube, anime, movies, J-pop, mountains, and games now and then" }
       - { label: Languages, value: "Thai (native)\nEnglish (fluent, C1), TOEIC 985: 495\_listening, 490\_reading\nJapanese (こんにちは)" }
 
   # Timeline: label of the divider above the newest "Before uni" entry.

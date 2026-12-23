@@ -1,10 +1,11 @@
 ---
-// About: intro and facts, a story, an event photo, and life outside of computers.
+// About: intro and facts, a story beside a photo, and life outside of computers.
 // Text comes from src/data/site.yaml (opening line, facts, contact) and src/data/about.yaml.
 import { getEntry } from "astro:content";
 import AboutSky from "../components/AboutSky.astro";
 import EmailLink from "../components/EmailLink.astro";
 import FactValue from "../components/FactValue.astro";
+import Photo from "../components/Photo.astro";
 import Page from "../layouts/Page.astro";
 
 const site = (await getEntry("site", "site"))?.data;
@@ -32,7 +33,7 @@ const art = {
 } as const;
 ---
 
-<Page title="About" description={site.about.blurb} sky="about" current="about" art={art}>
+<Page title="About" description={site.about.blurb} sky="about" current="about" art={art} noindex>
   <AboutSky slot="hero" site={site} title="About" current="about" />
 
   <div class="row opening">
@@ -73,25 +74,24 @@ const art = {
     </dl>
   </div>
 
-  <section class="txt story">
-    <h2 class:list={tbd(about.story.heading)}>{about.story.heading}</h2>
-    {about.story.paragraphs.map((para) => (
-      <p class:list={tbd(para)}>{para}</p>
-    ))}
-  </section>
-
-  <section class="row event">
-    <div class="shot">
-      <figure class="aprint">
-        <div class="photo-ph">{about.event.photo.label}</div>
-        {about.event.photo.caption && <figcaption>{about.event.photo.caption}</figcaption>}
-      </figure>
-    </div>
-    <div class="txt side">
-      <h2 class:list={tbd(about.event.heading)}>{about.event.heading}</h2>
-      {about.event.paragraphs.map((para) => (
+  <section class="row story">
+    <div class="txt">
+      <h2 class:list={tbd(about.story.heading)}>{about.story.heading}</h2>
+      {about.story.paragraphs.map((para) => (
         <p class:list={tbd(para)}>{para}</p>
       ))}
+    </div>
+    <div class="shot">
+      <figure class="aprint">
+        <div class="photo-ph">
+          {about.story.photo.photo ? (
+            <Photo photo={about.story.photo.photo} alt={about.story.photo.alt} width={520} ratio={4 / 3} />
+          ) : (
+            about.story.photo.label
+          )}
+        </div>
+        {about.story.photo.caption && <figcaption>{about.story.photo.caption}</figcaption>}
+      </figure>
     </div>
   </section>
 
@@ -104,7 +104,13 @@ const art = {
     </div>
     <div class="shot">
       <figure class="aprint wide">
-        <div class="photo-ph">{about.outside.photo.label}</div>
+        <div class="photo-ph">
+          {about.outside.photo.photo ? (
+            <Photo photo={about.outside.photo.photo} alt={about.outside.photo.alt} width={1020} />
+          ) : (
+            about.outside.photo.label
+          )}
+        </div>
         {about.outside.photo.caption && <figcaption>{about.outside.photo.caption}</figcaption>}
       </figure>
     </div>
@@ -122,11 +128,11 @@ const art = {
     min-width: 0;
   }
   .opening > .bio,
-  .event > .shot {
+  .story > .txt {
     flex: 3 1 400px;
   }
   .opening > .facts,
-  .event > .side {
+  .story > .shot {
     flex: 2 1 280px;
   }
   /* A text block: 14px between lines, and 14px after the last one, as on the board. */
@@ -171,11 +177,6 @@ const art = {
     margin: 0;
   }
   .story {
-    max-width: 36rem;
-    padding-bottom: 94px;
-  }
-  .event {
-    flex-wrap: wrap-reverse;
     align-items: center;
   }
   .outside {
@@ -197,8 +198,8 @@ const art = {
     box-shadow: 0 8px 22px var(--card-shadow);
     transform: rotate(var(--r, 0deg));
   }
-  .event .aprint {
-    --r: -2.5deg;
+  .story .aprint {
+    --r: 2deg;
     max-width: 542px; /* 520px photo, as on the board */
   }
   .wide {
@@ -232,7 +233,6 @@ const art = {
     align-items: center;
     justify-content: center;
     aspect-ratio: 4 / 3;
-    padding: 16px;
     text-align: center;
     background: var(--dsky);
     font-size: 16px;
@@ -253,15 +253,20 @@ const art = {
     }
   }
   @media (max-width: 640px) {
-    .event .aprint,
+    .story .aprint,
     .aprint.wide {
       --r: 0deg;
     }
+    /* Keeps the email's touch target clear of the links under it */
+    .facts :global([data-email]) {
+      display: inline-block;
+      margin-bottom: 22px;
+    }
     /* 44px touch targets for the contact links */
-    .facts :global(a) {
+    .facts :global(:is(a, button)) {
       position: relative;
     }
-    .facts :global(a::after) {
+    .facts :global(:is(a, button)::after) {
       content: "";
       position: absolute;
       inset: -13px -5px;

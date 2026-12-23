@@ -15,6 +15,14 @@
   --sky-c: url("/sky/day-clouds-sunny.webp");
   --alo: url("/img/aloe-logo.webp");
 }
+/* Phones only show the middle of these photos, so they get that part, at the same height. */
+@media (max-width: 480px) {
+  :root {
+    --valley: url("/img/valley-phone.webp");
+    --photo: url("/img/front-landscape-phone.webp");
+    --sea: url("/img/sea-phone.webp");
+  }
+}
 .wx-storm {
   --sky-g: url("/sky/clouds-storm.webp");
   --sky-c: url("/sky/day-clouds-storm.webp");

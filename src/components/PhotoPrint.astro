@@ -1,6 +1,8 @@
 ---
 // A photo print in the Front hero. Shows the drawn landscape placeholder until a
 // photo (from bun run photo:prep) is set in site.yaml.
+import Photo from "./Photo.astro";
+
 interface Props {
   caption: string;
   tilt: string;
@@ -12,7 +14,9 @@ const { caption, tilt, photo, alt } = Astro.props;
 
 <figure class="print" style={`--tilt: ${tilt}`}>
   {photo ? (
-    <img class="pimg" src={photo} alt={alt ?? caption} loading="eager" decoding="async" />
+    <div class="pimg">
+      <Photo photo={photo} alt={alt ?? caption} width={260} ratio={5 / 3} loading="eager" />
+    </div>
   ) : (
     <svg class="pimg" aria-hidden="true" viewBox="0 0 400 240">
       <path

@@ -27,3 +27,5 @@ I built a workflow that used an AI coding agent and the team’s existing deploy
 I tried the workflow on People Also Order and in mock runs. The People Also Order trial shortened the time spent preparing and tuning that model for production.
 
 At the end, our project was one of six picked to present to the CEO and CTO.
+
+![Three of us at the office next to a giant LINE MAN mascot, two with a red line drawn across their eyes, holding a card that reads "Junior 2026 Capstone Project, Winner"](../../assets/photos/work-lmwn-2026.jpg)

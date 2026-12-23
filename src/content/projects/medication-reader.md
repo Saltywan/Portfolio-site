@@ -11,6 +11,7 @@ imageAlt: "Medication review screen with two example entries and a potential int
 url: https://github.com/Saltywan/Medication-Reconciliation
 links:
   - { label: Hackathon, href: "https://luma.com/39zve8ph" }
+featured: 1
 ---
 
 ## Medication reconciliation at intake

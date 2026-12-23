@@ -14,6 +14,8 @@ summary: "I built a turn detector for a Thai call-center voice agent and worked 
 
 From 5 June to 31 July 2025, I worked on a Thai call-center voice agent in the R&D lab. A caller could pause halfway through explaining a problem and the agent would jump in. It could happen several times in the same call, making it hard to finish what you were saying.
 
+![In an SCBX internship T-shirt, next to the SCBX sign](../../assets/photos/work-scbx-2025.jpg)
+
 ## Call-center turn detection
 
 The agent used speech recognition (ASR) to turn the caller’s audio into text, a large language model (LLM) to write the reply, and text-to-speech (TTS) to read it back. I built a turn detector that sat between speech recognition and the language model. It checked the transcript so far to decide whether to keep listening or hand it to the language model for a reply.

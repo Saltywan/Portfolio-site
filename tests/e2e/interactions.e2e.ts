@@ -174,7 +174,7 @@ test("Competitions precedes Projects in the page, rail and section menu", async 
   const picks = await page
     .locator("[data-clist] [data-k]")
     .evaluateAll((items) => items.map((item) => item.getAttribute("data-k")));
-  expect(picks.length).toBeLessThanOrEqual(6);
+  expect(picks.length).toBeLessThanOrEqual(7);
   if (!picks.length) {
     await expect(page.locator("#competitions")).toBeHidden();
     await expect(page.locator('[data-srail] [href="#competitions"]')).toHaveCount(0);
@@ -183,12 +183,19 @@ test("Competitions precedes Projects in the page, rail and section menu", async 
   for (const menu of ["[data-srail]", "[data-secbar]"]) {
     await expect(page.locator(menu + ' [href="#competitions"] + [href="#projects"]')).toHaveCount(1);
   }
-  expect(
-    await page
-      .locator("[data-cfan] [data-k]")
-      .evaluateAll((items) => items.map((item) => item.getAttribute("data-k"))),
-  ).toEqual(picks);
-  await expect(page.locator("[data-cfan] svg")).toHaveCount(picks.length);
+  // Only the picks with a photo get a print, in the same order as the list.
+  const prints = await page
+    .locator("[data-cfan] [data-k]")
+    .evaluateAll((items) => items.map((item) => item.getAttribute("data-k")));
+  expect(prints.length).toBeGreaterThan(0);
+  expect(prints).toEqual(picks.filter((id) => prints.includes(id)));
+  const photos = page.locator("[data-cfan] img");
+  await expect(photos).toHaveCount(prints.length);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded(); // They load lazily.
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.locator("[data-cfan]").evaluate((fan) => fan.scrollTo({ left: 0, behavior: "instant" }));
   if ((page.viewportSize()?.width ?? 0) < 760) {
     await page.locator("[data-secbtn]").click();
     await expect(page.locator("#seclist")).toBeVisible();

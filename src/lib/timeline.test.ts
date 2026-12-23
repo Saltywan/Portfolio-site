@@ -356,9 +356,9 @@ describe("Front page derived lists", () => {
     expect(() =>
       deriveCompetitions(
         timelineEntries,
-        Array.from({ length: 7 }, (_, i) => String(i)),
+        Array.from({ length: 8 }, (_, i) => String(i)),
       ),
-    ).toThrow(/at most 6/);
+    ).toThrow(/at most 7/);
   });
 });
 

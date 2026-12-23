@@ -8,3 +8,5 @@ We used Thai subtitles from the YODAS corpus, and compared prompting small langu
 
 - **Fine-tuned Typhoon2-1B** reached 0.881 F1 at about 110 ms per prediction on CPU.
 - **Fine-tuned Qwen3-0.6B** reached 0.866 F1 at about 90 ms per prediction on CPU.
+
+![Receiving the certificate of presentation at ICSEC 2025](../../assets/photos/paper-icsec-2025.jpg)

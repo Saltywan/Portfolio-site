@@ -21,6 +21,8 @@ I was interviewed in December and picked for Level 2.
 
 January to March 2023. It started with two weeks of online workshops, then four weeks of camp on site, three more weeks online and a final round on site. We worked in teams called houses, and most weeks had a new topic and a hackathon.
 
+![Talking to an interviewer with a microphone at the camp](../../assets/photos/comp-superai-season-3-camp.jpg)
+
 **Data science.** Predicting poverty rates from TPMAP, Thailand's poverty map data. There were five targets: health, education, income, living conditions and access to services. I used PyCaret and AutoGluon.
 
 **Image processing.** Image search for a company called APPMAN: matching each picture to the right one from a set of reference images.
@@ -50,3 +52,5 @@ April to July 2023. I worked at Connected Tech as a data scientist intern and pr
 The program also ran online hackathons during the year. I placed in [Detection of AI-Generated Texts](/timeline#2023-ai-text-detection), [Diabetic Retinopathy](/timeline#2023-diabetic-retinopathy), [Plant Seeds Detection](/timeline#2023-plant-seed-detection) and [Thai Name Matching](/timeline#2023-thai-name-matching).
 
 I received the bronze medal on 17 August 2023, at the closing ceremony during AI Thailand Forum.
+
+![Receiving the bronze medal and certificate on stage](../../assets/photos/comp-superai-season-3.jpg)

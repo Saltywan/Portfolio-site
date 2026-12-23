@@ -217,6 +217,7 @@ test("an entry with its own page opens it, and the back link returns to the row"
     /^https:\/\/superai\./,
   );
   await expect(page.locator(".back")).toHaveText("← Timeline");
+  await expect(page.locator(".back")).toHaveAttribute("href", /tag=Competition/);
   await page.locator(".back").click();
   await expect(page).toHaveURL(/timeline\?.*tag=Competition.*#2023-superai-season-3$/);
   await expect(row).toBeInViewport();

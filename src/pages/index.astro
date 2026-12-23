@@ -5,12 +5,12 @@ import { entryHref, projectExternalLinks, projectHref } from "../lib/projects";
 import { getCollection, getEntry } from "astro:content";
 import ActivityChart from "../components/ActivityChart.astro";
 import EdgeArt from "../components/EdgeArt.astro";
-import EntryArt from "../components/EntryArt.astro";
 import EntryLogo from "../components/EntryLogo.astro";
 import EntryScenes from "../components/EntryScenes.astro";
 import FactValue from "../components/FactValue.astro";
 import FrontHero from "../components/FrontHero.astro";
 import MonthPanel from "../components/MonthPanel.astro";
+import Photo from "../components/Photo.astro";
 import SectionRail from "../components/SectionRail.astro";
 import Page from "../layouts/Page.astro";
 import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
@@ -43,11 +43,23 @@ const months = chartMonths(entries, new Date());
 const latest = deriveLatest(entries, 3);
 const research = deriveResearch(entries);
 const competitions = filterPublished(deriveCompetitions(timeline, site.selectedCompetitions), { showDrafts });
+const pictured = competitions.flatMap((entry) =>
+  entry.competition?.photo ? [{ entry, photo: entry.competition.photo }] : [],
+);
 const notes = filterPublished(await getCollection("notes"), { showDrafts }).sort((a, b) =>
   b.data.start.localeCompare(a.data.start),
 );
 const work = notes.map((note) => ({ note, entry: entries.find((e) => e.id === note.data.timeline) }));
-const projects = filterPublished(await getCollection("projects"), { showDrafts })
+const allProjects = filterPublished(await getCollection("projects"), { showDrafts });
+/** Where a Latest or Competitions row goes: the entry's own page, then its project's, then its work note. */
+const ownHref = (id: string) => {
+  const project = allProjects.find((p) => p.data.timeline === id);
+  const note = notes.find((n) => n.data.timeline === id);
+  if (pages.has(id)) return entryHref(id);
+  if (project) return projectHref(project);
+  return note ? `/notes/${note.id}` : rowHref(id);
+};
+const projects = allProjects
   .filter((p) => p.data.featured !== undefined && !p.data.backlog)
   .sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0))
   .slice(0, 3);
@@ -90,6 +102,8 @@ const sections = [
 ---
 
 <Page title={site.tabTitle} description={site.description} sky="home" footer="sea" bare>
+  <link slot="head" rel="preload" href="/fonts/jp-desu.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline slot="head" src="/sky-init.js"></script>
   <Fragment slot="top">
     <MonthPanel variant="as-sheet" months={months} />
     <EntryScenes />
@@ -111,7 +125,7 @@ const sections = [
         <h2>Latest</h2>
       </div>
       {latest.map((e) => (
-        <a class="job mid" href={rowHref(e.id)} draggable="false">
+        <a class="job mid" href={ownHref(e.id)} draggable="false">
           <span class="when2">{formatEntryDate(e.date)}</span>
           <span class="logo">
             <EntryLogo entry={e} size={52} />
@@ -136,9 +150,14 @@ const sections = [
         <h2>About</h2>
       </div>
       <div class="abt">
-        <p>
-          {site.about.blurb} <a href="/about">More about me</a>
-        </p>
+        <div class="abio">
+          {[site.about.blurb, ...site.about.front].map((para) => (
+            <p>{para}</p>
+          ))}
+          <p>
+            <a href="/about">More about me</a>
+          </p>
+        </div>
         <dl class="afacts">
           {site.about.facts.map((f) => (
             <div>
@@ -231,15 +250,15 @@ const sections = [
     <section class="sec" id="competitions" data-competitions hidden={!competitions.length}>
       <EdgeArt left={[{ art: "kite", at: 79, size: 118 }]} right={[{ art: "balloon", at: 16, size: 235 }]} />
       <div class="head">
-        <h2>Selected competitions</h2>
+        <h2>Competitions</h2>
         <a href="/timeline?tag=Competition">Timeline highlights →</a>
       </div>
       <div class="cfan" id="cstrip" data-cfan tabindex="-1">
-        {competitions.map((e, i) => (
+        {pictured.map(({ entry: e, photo }, i) => (
           <a
             class="fp"
             tabindex="-1"
-            href={rowHref(e.id)}
+            href={ownHref(e.id)}
             aria-label={e.competition?.name ?? e.title}
             title={e.competition?.name ?? e.title}
             data-k={e.id}
@@ -248,7 +267,7 @@ const sections = [
             style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
           >
             <span class="pph">
-              <EntryArt entry={e} />
+              <Photo photo={photo} width={220} ratio={4 / 3} />
             </span>
             {e.placing && (
               <span class="tpill">
@@ -283,10 +302,10 @@ const sections = [
       {/* Once the fan scrolls away, small copies dock at the top while the list is read. */}
       <div class="cmini" aria-hidden="true">
         <div class="cmini-in" data-cmini tabindex="-1">
-          {competitions.map((e, i) => (
+          {pictured.map(({ entry: e, photo }, i) => (
             <a
               class="mp"
-              href={rowHref(e.id)}
+              href={ownHref(e.id)}
               tabindex="-1"
               title={e.competition?.name ?? e.title}
               data-k={e.id}
@@ -295,7 +314,7 @@ const sections = [
               style={`--r: ${CARD_TILT[i % 6]}`}
             >
               <span class="pph">
-                <EntryArt entry={e} />
+                <Photo photo={photo} width={86} ratio={4 / 3} />
               </span>
             </a>
           ))}
@@ -305,7 +324,7 @@ const sections = [
         {competitions.map((e, i) => (
           <a
             class="job mid"
-            href={rowHref(e.id)}
+            href={ownHref(e.id)}
             draggable="false"
             data-k={e.id}
             data-date={effectiveDate(e)}
@@ -340,7 +359,10 @@ const sections = [
         <h2>Projects</h2>
       </div>
       {projects.map((p) => {
-        const externalLinks = projectExternalLinks(p);
+        // Home keeps to the project itself. Models, event pages and the rest are on its own page.
+        const externalLinks = projectExternalLinks(p).filter(({ label }) =>
+          ["Website", "Repo"].includes(label),
+        );
         return (
           <div class="prow" data-row>
             <p class="t1">
@@ -397,7 +419,6 @@ const sections = [
 </Page>
 
 <script>
-  import "../scripts/front-sky";
   import "../scripts/intro-line";
   import "../scripts/plant";
   import "../scripts/month-panel";

@@ -1,7 +1,7 @@
 ---
 // The Front's hero: a sky that follows Bangkok time (src/lib/sky.ts), the header,
 // the intro and three photo prints. The build bakes in a fixed midday sky so the page
-// reads without JavaScript; src/scripts/front-sky.ts then moves it to the real time.
+// reads without JavaScript; src/scripts/front-sky.ts moves it to the real time before the first paint.
 // .view fills the first screen. The "panel" slot sits below it, so opening the month
 // panel adds height underneath and the scene stays still.
 import type { CollectionEntry } from "astro:content";

@@ -6,7 +6,7 @@
 
 import { collectionGroups, matchesTags, toggleTag, type FilterGroup } from "./filters";
 
-export const HOME_COMPETITION_LIMIT = 6;
+export const HOME_COMPETITION_LIMIT = 7;
 
 export const TIMELINE_TAGS = [
   "Competition",

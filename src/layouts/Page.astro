@@ -29,6 +29,8 @@ interface Props {
   reading?: boolean;
   /** Rain in the sky band and the footer (the Journal's storm). */
   rain?: boolean;
+  /** Keep the page out of search results (About and the 404). */
+  noindex?: boolean;
 }
 const {
   title,
@@ -42,6 +44,7 @@ const {
   bare = false,
   reading = false,
   rain = false,
+  noindex = false,
 } = Astro.props;
 const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
 const entry = await getEntry("site", "site");
@@ -51,21 +54,38 @@ const fullTitle = sky === "home" ? title : `${title} · ${site.tabTitle}`;
 ---
 
 <!doctype html>
-<html lang="en" class="t-light">
+<html lang="en" class="t-light" data-weather={JSON.stringify(site.weather)}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    {/* Photos stay out of image search. public/_headers says the same for the files themselves. */}
+    <meta name="robots" content={noindex ? "noindex" : "noimageindex"} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.tabTitle} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/link-preview.jpg", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Wan です, Thanapol Popit, over green hills with an aloe plant" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline src="/theme-init.js"></script>
+    <script is:inline src="/weather-init.js"></script>
+    <slot name="head" />
     <Font cssVariable="--font-display" preload />
     <Font cssVariable="--font-body" preload />
     <Font cssVariable="--font-thai" />
   </head>
-  <body class={`s-${sky}`} data-weather={JSON.stringify(site.weather)}>
+  <body class={`s-${sky}`}>
     <a class="skip" href="#main">
       Skip to content
     </a>
@@ -94,7 +114,6 @@ const fullTitle = sky === "home" ? title : `${title} · ${site.tabTitle}`;
       import "../scripts/theme";
       import "../scripts/menu";
       import "../scripts/dock";
-      import "../scripts/weather-sky";
       import "../scripts/search";
       import "../scripts/remember-origin";
       import "../scripts/row-links";

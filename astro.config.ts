@@ -7,8 +7,8 @@ export default defineConfig({
   site: "https://saltywan.com",
   trailingSlash: "never",
   build: { format: "file" },
-  // Drafts never build on production, so the sitemap only lists published pages.
-  integrations: [sitemap({ filter: (page) => !page.endsWith("/404") })],
+  // Drafts never build on production, so the sitemap only lists published pages. About and the 404 are noindex.
+  integrations: [sitemap({ filter: (page) => !/\/(404|about)$/.test(page) })],
   // Plain code blocks on the tile colour, as on the boards (Shiki writes inline dark colours).
   markdown: { syntaxHighlight: false },
   fonts: [

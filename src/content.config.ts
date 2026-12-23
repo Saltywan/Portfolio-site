@@ -66,6 +66,7 @@ const site = defineCollection({
     facts: z.array(z.string()).min(1),
     about: z.object({
       blurb: z.string(),
+      front: z.array(z.string().min(1)),
       facts: z.array(z.object({ label: z.string(), value: z.string() })),
     }),
     uniDivider: z.string(),
@@ -87,13 +88,20 @@ const site = defineCollection({
 
 // About page: the owner's own words. Photos show their label as a placeholder for now.
 const aboutSection = z.object({ heading: z.string().min(1), paragraphs: z.array(z.string()).min(1) });
-const aboutPhoto = z.object({ label: z.string().min(1), caption: z.string().optional() });
+const aboutPhoto = z
+  .object({
+    /** Shown in the empty print while there is no photo. */
+    label: z.string().min(1).optional(),
+    caption: z.string().optional(),
+    photo: z.string().optional(),
+    alt: z.string().min(1).optional(),
+  })
+  .refine(({ label, photo, alt }) => (photo ? alt : label), "Needs a photo with an alt text, or a label");
 const about = defineCollection({
   loader: file("src/data/about.yaml"),
   schema: z.object({
     intro: z.array(z.string()),
-    story: aboutSection,
-    event: aboutSection.extend({ photo: aboutPhoto }),
+    story: aboutSection.extend({ photo: aboutPhoto }),
     outside: aboutSection.extend({ photo: aboutPhoto }),
   }),
 });

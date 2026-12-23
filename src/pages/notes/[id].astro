@@ -3,9 +3,10 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 import DetailTags from "../../components/DetailTags.astro";
+import EntryLogo from "../../components/EntryLogo.astro";
 import Reading from "../../layouts/Reading.astro";
 import { filterPublished, parseShowDraftsEnv } from "../../lib/publish";
-import { formatEntryDate, isValidYearMonth } from "../../lib/timeline";
+import { formatEntryDate, isValidYearMonth, validateTimelineEntries } from "../../lib/timeline";
 
 export const getStaticPaths = (async () => {
   const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
@@ -20,6 +21,9 @@ if (!isValidYearMonth(start) || (end !== undefined && !isValidYearMonth(end))) {
   throw new Error(`notes/${note.id}: start and end must be YYYY-MM`);
 }
 const when = formatEntryDate(start, end);
+const entry = validateTimelineEntries((await getCollection("timeline")).map((e) => e.data)).find(
+  ({ id }) => id === note.data.timeline,
+);
 const mark = logo ?? company.slice(0, 2).toUpperCase();
 
 const art = {
@@ -33,8 +37,8 @@ const art = {
     ← Journal
   </a>
   <div class="nhead">
-    <span class="nlogo" role="img" aria-label={`${company} logo placeholder`}>
-      {mark}
+    <span class="nlogo" aria-hidden="true">
+      {entry ? <EntryLogo entry={entry} size={64} /> : mark}
     </span>
     <div class="ntext">
       <h1>{company}</h1>

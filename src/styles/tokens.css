@@ -1,8 +1,17 @@
 /* Theme tokens. With skies.css, the only CSS allowed raw colours (docs/CODING.md §4).
    Values come from the Alpha boards (alpha-docs/DESIGN.md). */
 
+/* The two characters of です in the hero, from Noto Serif JP 500 (SIL Open Font License 1.1). */
+@font-face {
+  font-family: "Noto Serif JP desu";
+  src: url("/fonts/jp-desu.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+3059, U+3067;
+}
+
 :root {
-  --display: var(--font-display), var(--font-thai), Georgia, serif;
+  --display: "Noto Serif JP desu", var(--font-display), var(--font-thai), Georgia, serif;
   --body: var(--font-body), var(--font-thai), Arial, sans-serif;
   --dw: 500;
   /* Fixed colours used on top of photos, skies and scrims, same in both themes. */

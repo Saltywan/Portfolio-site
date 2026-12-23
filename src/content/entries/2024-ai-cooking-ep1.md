@@ -10,3 +10,5 @@ Some of what I ran:
 - MADLAD-400 for translation
 - Typhoon 70B on vLLM for the prompt engineering task
 - a small RAG search with FAISS
+
+![On stage with the consolation prize check, in front of a screen that reads "AI Thailand Hackathon 2024, Ep. 1 AI Cooking"](../../assets/photos/comp-ai-cooking-2024.jpg)
