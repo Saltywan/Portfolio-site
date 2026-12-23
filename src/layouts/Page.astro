@@ -50,9 +50,9 @@ const canonical = new URL(canonicalPath(Astro.url.pathname), Astro.site);
 const entry = await getEntry("site", "site");
 if (!entry) throw new Error("src/data/site.yaml needs an entry with id: site");
 const site = entry.data;
-// Cloudflare Web Analytics: no cookies. This public site token is the one the old site used, so the
-// numbers continue in the same dashboard. A tag here covers this site only, not the other subdomains.
-const analytics = JSON.stringify({ token: "0c74401d28eb42598932d360ec2a2b5a" });
+// Cloudflare Web Analytics: no cookies, and the token is public. A tag here covers this site only,
+// where Cloudflare's automatic setup could also reach the other subdomains.
+const analytics = JSON.stringify({ token: "314ae39139144760b21365422123e68b" });
 const fullTitle = sky === "home" ? title : `${title} · ${site.tabTitle}`;
 ---
 
