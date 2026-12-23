@@ -249,6 +249,11 @@ test("small competition photos dock while the list is read, then leave", async (
   await expect(section).toHaveAttribute("data-docked", "");
   await expect(strip).toBeVisible();
   await expect(strip.locator(".mp")).toHaveCount(await page.locator("[data-cfan] .fp").count());
+  // Let the strip finish sliding in. A hover on a moving photo makes Playwright scroll the page,
+  // which can undock the strip.
+  await page
+    .locator(".cmini")
+    .evaluate((el) => Promise.allSettled(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 
   // Hovering a small photo lights up its row.
   const first = strip.locator(".mp").first();
@@ -291,14 +296,17 @@ test("a click outside the open desktop filter panel only closes it", async ({ pa
 });
 
 test("the intro line rotates, waits on hover and stops on click", async ({ page }) => {
-  await page.clock.install();
+  // Paused once loaded, so only runFor moves the time and a slow machine can't skip a line.
+  await page.clock.install({ time: "2026-12-23T12:00:00" });
   await page.goto("/");
+  await page.clock.pauseAt("2026-12-23T12:05:00");
+  await page.clock.runFor(500); // The jump starts a fade: let it finish.
   const line = page.locator("[data-intro]");
   const seen = new Set<string>();
   const total = await line.evaluate((el) => (JSON.parse(el.dataset["intro"] ?? "[]") as string[]).length);
   for (let i = 0; i < total; i++) {
     seen.add(await line.innerText());
-    await page.clock.runFor(6500);
+    await page.clock.runFor(6000); // One line's turn: HOLD_MS in intro-line.ts.
   }
   expect(seen.size).toBe(total);
 
