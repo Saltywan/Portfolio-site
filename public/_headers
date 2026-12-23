@@ -1,10 +1,33 @@
 # Cloudflare Workers static-assets headers (alpha-docs/ARCHITECTURE.md "Hosting and URLs").
-# The one CSP. Add static.cloudflareinsights.com only if Web Analytics is turned on.
+# The one CSP. static.cloudflareinsights.com is Cloudflare Web Analytics, the only outside script.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   X-Content-Type-Options: nosniff
 
+# The test address stays out of search results.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
+
+# Hashed names, so they can be kept for a year. X-Robots-Tag keeps the photos out of image search.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex
+
+# Files with fixed names: kept for an hour, so a replaced one reaches everyone within the hour.
+/img/*
+  Cache-Control: public, max-age=3600
+  X-Robots-Tag: noindex
+/art/*
+  Cache-Control: public, max-age=3600
+/sky/*
+  Cache-Control: public, max-age=3600
+/fonts/*
+  Cache-Control: public, max-age=3600
+/favicon*
+  Cache-Control: public, max-age=3600
+/apple-touch-icon.png
+  Cache-Control: public, max-age=3600
+/link-preview.jpg
+  Cache-Control: public, max-age=3600

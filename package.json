@@ -8,6 +8,7 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 bun --bun astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 bun --bun astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 bun --bun astro preview",
+    "deploy": "bun run build && bun run check:output && CF_SEND_TELEMETRY=false cf deploy dist",
     "check": "bun run lint && bun run check:stale && bun run check:privacy && ASTRO_TELEMETRY_DISABLED=1 bun --bun astro check && tsc --noEmit && bun test src/lib && bun run check:dist --if-built",
     "lint": "prettier --check . && eslint .",
     "format": "prettier --write .",
@@ -15,7 +16,7 @@
     "check:privacy": "bun run scripts/check-privacy.ts",
     "check:dist": "bun run scripts/check-dist.ts",
     "check:links": "bun run scripts/check-links.ts",
-    "check:placeholders": "bun run scripts/check-placeholders.ts",
+    "check:placeholders": "bun run scripts/check-placeholders.ts --strict",
     "check:output": "bun run check:dist && bun run check:links && bun run check:placeholders",
     "check:unused": "knip",
     "test": "bun test src/lib",
@@ -31,6 +32,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/bun": "~1.4.5",
+    "cf": "^1.3.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-jsx-a11y": "^6.10.2",
@@ -41,6 +43,7 @@
     "prettier-plugin-astro": "^1.1.2",
     "sharp": "~0.35.6",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "wrangler": "^4.177.0"
   }
 }

@@ -4,7 +4,18 @@ import astro from "eslint-plugin-astro";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["dist/", ".astro/", "node_modules/", "agent-notes/", "public/theme-init.js", "assets/"] },
+  {
+    ignores: [
+      "dist/",
+      ".astro/",
+      ".wrangler/",
+      ".cloudflare/",
+      "node_modules/",
+      "agent-notes/",
+      "public/theme-init.js",
+      "assets/",
+    ],
+  },
   tseslint.configs.recommended,
   astro.configs["flat/recommended"],
   astro.configs["flat/jsx-a11y-recommended"],

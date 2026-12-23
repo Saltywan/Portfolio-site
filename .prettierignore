@@ -3,6 +3,7 @@ dist/
 .astro/
 node_modules/
 agent-notes/
+.claude/
 bun.lock
 *.md
 *.yaml
