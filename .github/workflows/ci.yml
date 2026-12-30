@@ -1,0 +1,26 @@
+# Checks for pull requests into rebuild and main (alpha-docs/ARCHITECTURE.md "Quality checks").
+name: CI
+on:
+  pull_request:
+    branches: [rebuild, main]
+  push:
+    branches: [rebuild]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun run build
+      - run: bun run check:output
+      - run: bun run check:unused
+        continue-on-error: true
+      - run: bun run test:e2e

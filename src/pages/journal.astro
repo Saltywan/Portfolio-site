@@ -1,0 +1,179 @@
+---
+// Journal: posts and work notes together, newest first, with a scope switch and tag filter.
+import FilterTag from "../components/FilterTag.astro";
+import { getCollection } from "astro:content";
+import FilterBar from "../components/FilterBar.astro";
+import { collectionGroups } from "../lib/filters";
+import Page from "../layouts/Page.astro";
+import { buildJournalList, isPlaceholder, journalTags } from "../lib/journal";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+import { formatEntryDate } from "../lib/timeline";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const posts = filterPublished(await getCollection("posts"), { showDrafts });
+const notes = filterPublished(await getCollection("notes"), { showDrafts });
+const items = buildJournalList(posts, notes);
+const tags = journalTags(items);
+
+const art = {
+  left: [{ art: "sakura", at: 0, size: 350 }],
+  right: [{ art: "petals", at: 68, size: 330 }],
+};
+---
+
+<Page
+  title="Journal"
+  description="Posts and work notes, newest first."
+  sky="journal"
+  current="journal"
+  art={art}
+  rain
+>
+  <FilterBar page="journal" groups={collectionGroups(tags)} />
+
+  <section aria-label="Posts and notes" data-filter-results>
+    {items.map((item) => (
+      <div
+        class="rrow"
+        data-row
+        data-kind={item.kind}
+        data-date={item.month}
+        data-list-item
+        data-bucket={item.kind === "post" ? "posts" : "notes"}
+        data-tags={item.tags.join("|")}
+      >
+        <span class="rd">
+          <time datetime={item.month}>{formatEntryDate(item.month)}</time>
+          <span class="jkind">{item.kind === "post" ? "Post" : "Note"}</span>
+        </span>
+        <span class="rt">
+          <span class="rtitle">
+            <a
+              class:list={["rlink", "row-link", { ph: isPlaceholder(item.title) }]}
+              href={item.href}
+              draggable="false"
+              data-row-link
+            >
+              {item.title}
+              <span class="go" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </span>
+          {item.tags.length > 0 && (
+            <span class="rtags">
+              {item.tags.map((tag) => (
+                <FilterTag tag={tag} />
+              ))}
+            </span>
+          )}
+        </span>
+      </div>
+    ))}
+  </section>
+</Page>
+
+<script>
+  import "../scripts/collection-filters";
+</script>
+
+<style>
+  /* ---------- scope switch and tag chips ---------- */
+  :global(.s-journal main.wrap) {
+    padding-top: 8px;
+  }
+  /* ---------- rows ---------- */
+  .rrow {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 24px;
+    padding: 18px 32px 14px 0;
+    border-top: 1px solid var(--rule);
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .rrow:is(:hover, :focus-within) {
+    --hv: color-mix(in srgb, var(--accent) 8%, transparent);
+    background: var(--hv);
+    box-shadow:
+      -14px 0 0 var(--hv),
+      14px 0 0 var(--hv);
+  }
+  .rd {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 0 0 100px;
+    color: var(--muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rt {
+    flex: 999 1 360px;
+    min-width: 0;
+  }
+  .rtitle {
+    display: block;
+    font: var(--dw) clamp(20px, 2.3vw, 24px) / 1.3 var(--display);
+    text-wrap: pretty;
+  }
+  .rlink {
+    color: var(--text);
+  }
+  .rlink.ph {
+    font-style: italic;
+  }
+  .rrow:is(:hover, :focus-within) .rlink,
+  .rrow:is(:hover, :focus-within) .go {
+    color: var(--accent);
+  }
+  .go {
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    transform: translateY(-50%);
+    font: normal 22px var(--body);
+    color: var(--muted);
+    font-weight: 400;
+    transition: transform 0.15s;
+  }
+  .rrow:is(:hover, :focus-within) .go {
+    transform: translate(3px, -50%);
+  }
+  .jkind {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rtags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 4px;
+    margin: 3px 0 -4px -7px;
+  }
+  @media (max-width: 640px) {
+    .rd {
+      flex: 0 0 100%;
+      flex-direction: row;
+      align-items: baseline;
+    }
+    .jkind::before {
+      content: "·";
+      margin-right: 8px;
+    }
+  }
+
+  /* The filter script hides rows with the hidden attribute; .rrow sets display, so restate it. */
+  .rrow[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rrow,
+    .go {
+      transition: none;
+    }
+  }
+</style>

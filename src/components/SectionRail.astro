@@ -1,0 +1,45 @@
+---
+// Section rail on wide screens and a section bar on narrower ones (BEHAVIOUR.md "Rails").
+import "../styles/section-rail.css";
+import Stamp from "./Stamp.astro";
+
+interface Section {
+  readonly id: string;
+  readonly label: string;
+}
+interface Props {
+  sections: readonly Section[];
+  /** Home's sections each have an ink stamp. Without them, the rail makes room for long names. */
+  stamps?: boolean;
+}
+const { sections, stamps = true } = Astro.props;
+---
+
+<nav
+  class:list={["srail rail-off needs-js", stamps ? "stamped" : "long"]}
+  aria-label="Sections on this page"
+  data-srail
+>
+  {sections.map((s) => (
+    <a class="tick" href={`#${s.id}`} data-section-link={s.id} aria-current="false">
+      <span class="tick-bar" aria-hidden="true" />
+      {stamps && s.id !== "top" && <Stamp class="tick-stamp" label={s.label} />}
+      <span class="tick-label">{s.label}</span>
+    </a>
+  ))}
+</nav>
+<div class="secbar rail-off needs-js" data-secbar>
+  <button class="secbtn" type="button" aria-expanded="false" aria-controls="seclist" data-secbtn>
+    <span data-secnow>{sections[0]?.label}</span>
+    <svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 9l6 6 6-6"></path>
+    </svg>
+  </button>
+  <nav class="seclist" id="seclist" aria-label="Sections on this page (menu)">
+    {sections.map((s) => (
+      <a class="secitem" href={`#${s.id}`} data-section-link={s.id} aria-current="false">
+        {s.label}
+      </a>
+    ))}
+  </nav>
+</div>

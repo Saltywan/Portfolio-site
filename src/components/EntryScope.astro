@@ -1,0 +1,91 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  choices?: readonly { value: string; label: string; star?: boolean }[] | undefined;
+  selected?: string;
+  highlights?: number;
+  total?: number;
+}
+const {
+  highlights,
+  total,
+  selected = "highlights",
+  choices = [
+    { value: "all", label: "All entries" },
+    { value: "highlights", label: "Highlights", star: true },
+  ],
+} = Astro.props;
+---
+
+<div class="scope" role="group" aria-label="Entries to show" data-scope>
+  {choices.map((choice) => (
+    <button
+      type="button"
+      data-scope-choice={choice.value}
+      aria-pressed={selected === choice.value ? "true" : "false"}
+    >
+      {choice.star && <Icon name="star" size={14} />} {choice.label}
+      <small data-scope-count>{choice.value === "highlights" ? highlights : total}</small>
+    </button>
+  ))}
+</div>
+<style>
+  .scope {
+    display: inline-flex;
+    background: color-mix(in srgb, var(--text) 6%, transparent);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  button {
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    padding: 0 13px;
+    min-height: 40px;
+    font: 600 15px var(--body);
+    color: var(--muted);
+    cursor: pointer;
+    border-radius: 9px;
+  }
+  button:hover {
+    color: var(--text);
+  }
+  button[aria-pressed="true"] {
+    background: var(--page-bg);
+    color: var(--accent-strong);
+    box-shadow: 0 1px 4px var(--card-shadow);
+  }
+  small {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 759px) {
+    button {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 640px) {
+    .scope {
+      display: flex;
+      flex: 1;
+    }
+    button {
+      flex: auto;
+      font-size: clamp(14px, 4vw, 15px);
+      padding: 0 7px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button {
+      transition:
+        background-color 150ms,
+        color 150ms;
+    }
+  }
+</style>

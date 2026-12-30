@@ -1,0 +1,40 @@
+# The About page (/about), in the owner's own words. One entry (id: about), loaded as the
+# "about" collection. The opening line, "Right now", "Into" and the contact links come from
+# site.yaml (about.blurb, about.facts, email, elsewhere), so they are written once.
+# Text in [square brackets] is a placeholder until the owner writes it.
+# Personal details are the owner's call: never add a birthday or phone number (AGENTS.md).
+- id: about
+  # Paragraphs after the opening line (site.yaml about.blurb).
+  intro:
+    - I'm shy and don't really approach people first, so feel free to say hi.
+    - I'm in my 20s-life crisis. Lots of things to figure out, but I think I'm holding on.
+    - I'm still figuring out my goals. One of them is to be richer lol ofc ofc.
+
+  story:
+    heading: How I started
+    paragraphs:
+      - In school I was only good at two things, English and computers. By computers I mean tech and IT, not so much coding.
+      - >-
+        In my last year of high school I knew a bit of Python and C and barely anything else. Then I found
+        Super AI Engineer on Facebook and from my online friends. It runs bootcamps that teach AI and has you train and use models on
+        real tasks. I joined, and came out of it with some idea of how to do AI.
+        I started with computer vision projects, then moved to NLP.
+      - >-
+        I also participated in a few CTFs and did all right. I think AI and cybersecurity are the two
+        areas of tech with the most potential. I've mostly focused on AI since then but rn I think that the field isn't that great anymore. I might have to switch to something else like maybe infrastructure or just SWE.
+    # Shown beside the text.
+    photo:
+      photo: comp-superai-season-3-camp.jpg
+      alt: Two people in camp lanyards and a third holding a microphone, talking over a sheet of paper outdoors
+      caption: Super AI Engineer Season 3 camp, 2023
+
+  outside:
+    heading: Outside of computers
+    paragraphs:
+      - I watch a lot of YouTube, anime and movies, and I like J-pop. I used to play games a lot, but now I barely do.
+      - I'm trying to get better at English and Japanese.
+      - I'm an introvert and I've been a shut-in for a while, so I want to get out to more places and visit other countries.
+    photo:
+      photo: about-sea-2026.jpg
+      alt: Orange sunset over a calm sea, under dark blue clouds
+      caption: November 2026

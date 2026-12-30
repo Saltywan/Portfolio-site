@@ -1,0 +1,35 @@
+---
+// The value of an About fact; a line break in the text starts a new line. Text the owner
+// hasn't written yet, "[like this]", is muted italics, and Japanese is marked as such so it
+// gets the right glyphs and pronunciation.
+interface Props {
+  text: string;
+}
+const lines = Astro.props.text
+  .split("\n")
+  .map((line) => line.split(/(\[[^\]]+\]|[\u3040-\u30ff\u4e00-\u9fff]+)/).filter(Boolean));
+---
+
+{lines.map((parts) => (
+  <span class="line">
+    {parts.map((part) =>
+      part.startsWith("[") ? (
+        <span class="tbd">{part}</span>
+      ) : /^[\u3040-\u30ff\u4e00-\u9fff]/.test(part) ? (
+        <span lang="ja">{part}</span>
+      ) : (
+        part
+      ),
+    )}
+  </span>
+))}
+
+<style>
+  .line {
+    display: block;
+  }
+  .tbd {
+    font-style: italic;
+    color: var(--muted);
+  }
+</style>

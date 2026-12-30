@@ -1,0 +1,172 @@
+---
+// Toolbox: the groups in src/data/toolbox.yaml as boxes in a masonry grid, then the
+// "postponed" group (things wanted, not learned yet) as dashed pills. Each group's id is
+// its anchor, so /toolbox#<id> from the Front lands on it.
+import { getCollection, getEntry } from "astro:content";
+import Page from "../layouts/Page.astro";
+import { formatEntryDate, type YearMonth } from "../lib/timeline";
+
+const POSTPONED_ID = "postponed";
+
+const site = (await getEntry("site", "site"))?.data;
+if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
+const all = (await getCollection("toolbox")).sort((a, b) => a.data.order - b.data.order);
+const groups = all.filter((g) => g.id !== POSTPONED_ID);
+const postponed = all.find((g) => g.id === POSTPONED_ID);
+const patched = formatEntryDate(site.lastPatched as YearMonth);
+
+const art = {
+  left: [
+    { art: "fish", at: 5, size: 190 },
+    { art: "bubbles", at: 30, size: 98, minHeight: "tall" },
+    { art: "jellyfish", at: 54 },
+    { art: "coral", at: 99 },
+  ],
+  right: [
+    { art: "boat", at: 1, size: 130, minHeight: "tall" },
+    { art: "manta", at: 29 },
+    { art: "kelp", at: 72 },
+    { art: "nautilus", at: 99, size: 170, minHeight: "medium" },
+  ],
+} as const;
+---
+
+<Page
+  title="Toolbox"
+  description="Tools and topics I've worked with, grouped."
+  intro="Do, did, done"
+  sky="toolbox"
+  current="toolbox"
+  art={art}
+>
+  <h2 class="big">Once upon a time</h2>
+  <p class="patched">Last patched {patched}</p>
+
+  <nav class="jidx" aria-label="Topics">
+    {groups.map((g) => (
+      <a href={`#${g.id}`}>{g.data.name}</a>
+    ))}
+  </nav>
+
+  <div class="jgrid">
+    {groups.map((g) => (
+      <section class="group" id={g.id}>
+        <h3>{g.data.name}</h3>
+        {g.data.note && <p class="note">{g.data.note}</p>}
+        <ul class="pills">
+          {g.data.tools.map((tool) => (
+            <li>{tool}</li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+
+  {postponed && (
+    <section class="later" id={postponed.id}>
+      <h2 class="big">{postponed.data.name}</h2>
+      {postponed.data.note && <p class="note">{postponed.data.note}</p>}
+      <ul class="pills">
+        {postponed.data.tools.map((tool) => (
+          <li>{tool}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Page>
+
+<style>
+  .big {
+    margin: 0 0 6px;
+    font-size: clamp(32px, 3.8vw, 44px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .patched {
+    margin: 0 0 20px;
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  /* ---------- topic index ---------- */
+  .jidx {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0 0 20px;
+    font-size: 15px;
+  }
+  .jidx a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--muted);
+  }
+  .jidx a:hover {
+    color: var(--accent);
+  }
+
+  /* ---------- groups: masonry columns so short groups don't leave gaps ---------- */
+  .jgrid {
+    columns: 3 300px;
+    column-gap: 16px;
+  }
+  .group,
+  .later {
+    /* Clear the compact header, which slides in when the visitor scrolls back up. */
+    scroll-margin-top: 72px;
+  }
+  .group {
+    display: block;
+    break-inside: avoid;
+    margin: 0 0 16px;
+    padding: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--bg) 58%, transparent);
+  }
+  .group h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+  .note {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pills li {
+    padding: 3px 9px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  /* ---------- postponed: dashed pills ---------- */
+  .later {
+    margin-top: 80px;
+  }
+  .later .big {
+    margin-bottom: 14px;
+  }
+  .later .pills li {
+    border: 1px dashed var(--accent);
+    border-radius: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .jidx a {
+      min-height: 44px;
+    }
+  }
+</style>

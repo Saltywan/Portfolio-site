@@ -1,0 +1,392 @@
+---
+import EntryScope from "./EntryScope.astro";
+import {
+  activityLabel,
+  CATEGORY_LABEL,
+  deriveCategory,
+  formatMonthRange,
+  isHighlight,
+  reviewMonth,
+  SHORT_MONTHS,
+  type YearInReview,
+  type YearMonth,
+} from "../lib/timeline";
+
+interface Props {
+  reviews: readonly YearInReview[];
+}
+const { reviews } = Astro.props;
+const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
+---
+
+<div data-review hidden>
+  <nav aria-label="Review year">
+    {reviews.map(({ year }) => (
+      <a href={`/timeline?view=review&year=${year}`} data-review-link={year}>
+        {year}
+      </a>
+    ))}
+  </nav>
+  {reviews.map(({ year, totalEntries, months, highlights }) => (
+    <section aria-labelledby={`review-${year}`} data-review-year={year} hidden>
+      <header>
+        <h2 id={`review-${year}`}>{year}</h2>
+        <span>
+          {totalEntries} {totalEntries === 1 ? "entry" : "entries"} in {months.length}{" "}
+          {months.length === 1 ? "month" : "months"}
+        </span>
+      </header>
+      <div class="calendar" role="group" aria-label={`Activity in ${year}, one square per entry`}>
+        {SHORT_MONTHS.map((name, i) => {
+          const date: YearMonth = `${year}-${String(i + 1).padStart(2, "0")}`;
+          const entries = months.find((m) => m.month === date)?.entries ?? [];
+          return (
+            <button
+              type="button"
+              data-review-month={date}
+              disabled={!entries.length}
+              aria-pressed="false"
+              aria-label={activityLabel(date, entries.length)}
+              aria-controls={`entries-${year}`}
+            >
+              <span class="stack" aria-hidden="true">
+                {entries.map((entry) => (
+                  <i class={`k-${deriveCategory(entry.tags)}`} />
+                ))}
+              </span>
+              <span class="mon">{name}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div class="key">
+        {Object.entries(CATEGORY_LABEL).map(([key, label]) => (
+          <span>
+            <i class={`k-${key}`} aria-hidden="true" />
+            {label}
+          </span>
+        ))}
+      </div>
+      <div data-annual-scope>
+        <EntryScope highlights={highlights.length} total={totalEntries} />
+      </div>
+      <div id={`entries-${year}`} aria-live="polite">
+        {[{ month: null, entries: highlights }, ...months].map(({ month, entries }) => (
+          <div class="period" data-period={month ?? "highlights"} hidden={!!month}>
+            {month && (
+              <div class="subhead">
+                <h3>
+                  <time datetime={month}>{monthName.format(new Date(month))}</time>
+                </h3>
+                <button type="button" data-month-reset>
+                  All months <span aria-hidden="true">×</span>
+                </button>
+              </div>
+            )}
+            {entries.length === 0 && <p>Choose All entries or a month to explore this year.</p>}
+            <ul>
+              {entries.map((entry) => (
+                <li>
+                  <a href={`/timeline#${entry.id}`} draggable="false">
+                    {!month && (
+                      <time datetime={reviewMonth(entry)}>{formatMonthRange(reviewMonth(entry))}</time>
+                    )}
+                    <span>
+                      {month && isHighlight(entry) && (
+                        <span class="star" role="img" aria-label="Highlight">
+                          ★{" "}
+                        </span>
+                      )}
+                      {entry.title}
+                      {entry.placing && <small>{entry.placing}</small>}
+                    </span>
+                    <span class="arrow" aria-hidden="true">
+                      →
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <a class="browse" href={`/timeline#y${year}`}>
+        Browse all {totalEntries} {totalEntries === 1 ? "entry" : "entries"} in {year} →
+      </a>
+    </section>
+  ))}
+</div>
+
+<style>
+  nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 clamp(7px, 2.6vw, 14px);
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+    border-radius: 999px;
+  }
+  nav a[aria-current="page"],
+  nav a:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent-strong);
+  }
+  section {
+    padding-bottom: 36px;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 20px 0 8px;
+    color: var(--muted);
+  }
+  h2 {
+    color: var(--text);
+    font-size: clamp(32px, 3.8vw, 44px);
+  }
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+  }
+  button {
+    color: var(--accent-strong);
+    font: 600 15px var(--body);
+    padding: 0;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .calendar button {
+    position: relative;
+    color: var(--text);
+    padding: 8px 0;
+  }
+  .calendar button:disabled {
+    cursor: default;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .calendar button:is(:enabled:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .calendar button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent-strong);
+  }
+  .calendar button::after {
+    content: attr(aria-label);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--bg);
+    background: var(--text);
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .calendar button:first-child::after {
+    left: 0;
+    transform: none;
+  }
+  .calendar button:last-child::after {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+  .calendar button:focus-visible::after {
+    visibility: visible;
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .calendar button:enabled:hover::after {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+  .stack {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
+    min-height: 112px;
+    border-bottom: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+  }
+  i {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  }
+  .key {
+    display: flex;
+    gap: 8px 18px;
+    flex-wrap: wrap;
+    margin: 12px 0 26px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .key i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  [data-annual-scope] {
+    margin-bottom: 14px;
+  }
+  .star {
+    color: var(--accent-strong);
+    font-size: 14px;
+  }
+  .subhead,
+  h3 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+  }
+  .subhead {
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  h3 {
+    font-size: 24px;
+  }
+  .subhead button:hover,
+  .browse:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    border-top: 1px solid var(--rule);
+  }
+  li a {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding: 15px 0;
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+  li time,
+  small,
+  .arrow {
+    color: var(--muted);
+  }
+  li time {
+    flex: 0 0 9ch;
+    font-size: 14px;
+  }
+  small {
+    margin-left: 10px;
+  }
+  .arrow {
+    margin-left: auto;
+  }
+  li a:is(:hover, :focus-visible),
+  li a:hover .arrow {
+    color: var(--accent-strong);
+  }
+  .browse {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  @media (max-width: 759px) {
+    .calendar {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .stack {
+      min-height: 78px;
+      margin-bottom: 5px;
+    }
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+    .calendar button {
+      font-size: 14px;
+    }
+    .calendar button:nth-child(6n + 1)::after {
+      left: 0;
+      transform: none;
+    }
+    .calendar button:nth-child(6n)::after {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+    .key {
+      gap: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    li a {
+      gap: 10px;
+      font-size: 17px;
+    }
+    li time {
+      flex-basis: 6ch;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    section,
+    .period {
+      animation: reveal 170ms ease-out;
+    }
+    button,
+    nav a,
+    button::after,
+    .arrow {
+      transition:
+        background-color 150ms,
+        color 150ms,
+        opacity 120ms,
+        translate 150ms;
+    }
+    li a:hover .arrow {
+      translate: 3px;
+    }
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        translate: 0 4px;
+      }
+    }
+  }
+</style>

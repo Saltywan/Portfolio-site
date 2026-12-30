@@ -1,0 +1,61 @@
+---
+// Not-found page (NotFound-alpha board): a plain sky band and a short way back.
+import Page from "../layouts/Page.astro";
+
+const art = { right: [{ art: "comet", at: 20 }] };
+---
+
+<Page title="Page not found" description="This page does not exist." sky="note" art={art} reading noindex>
+  <div class="nf">
+    <p class="nfcode">404</p>
+    <h1>Page not found</h1>
+    <p>Nothing is at this address. It may have moved.</p>
+    <p class="nflinks">
+      <a class="nfmain" href="/">
+        Front page
+      </a>
+      <a href="/journal">Journal</a>
+      <a href="/projects">Projects</a>
+      <a href="/timeline">Timeline</a>
+    </p>
+  </div>
+</Page>
+
+<style>
+  :global(main.reading:has(.nf)) {
+    max-width: 760px;
+  }
+  .nf {
+    padding: 48px 0 32px;
+  }
+  .nf .nfcode {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(72px, 14vw, 120px);
+    line-height: 1;
+    color: var(--accent);
+  }
+  h1 {
+    margin: 10px 0;
+    font-size: 32px;
+  }
+  .nf p {
+    margin: 0 0 16px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .nflinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  .nflinks a {
+    padding: 10px 0;
+  }
+  .nflinks a.nfmain {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+</style>

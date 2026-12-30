@@ -1,0 +1,15 @@
+---
+// The public email, written as "name [at] domain [dot] com" so spam bots that scrape the HTML
+// don't find an address. email-link.ts turns it into a button that copies the address. Don't
+// make it a mailto: link: that puts the real address in the page for bots that run JavaScript.
+interface Props {
+  email: string;
+}
+const { email } = Astro.props;
+---
+
+<span data-email>{email}</span>
+
+<script>
+  import "../scripts/email-link";
+</script>

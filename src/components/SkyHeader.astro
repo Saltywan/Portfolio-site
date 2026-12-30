@@ -1,0 +1,47 @@
+---
+// The sky band at the top of an inner page: header bar, page title and intro.
+import type { CollectionEntry } from "astro:content";
+import SiteHeader from "./SiteHeader.astro";
+
+interface Props {
+  site: CollectionEntry<"site">["data"];
+  title?: string | undefined;
+  intro?: string | undefined;
+  current?: string | undefined;
+  /** Storm sky with rain and an occasional flash instead of the sun and birds (the Journal). */
+  rain?: boolean | undefined;
+}
+const { site, title, intro, current, rain = false } = Astro.props;
+---
+
+<div class="band hdr" id="top">
+  <div class="fx" aria-hidden="true">
+    <div class="ssky">
+      <div class="drift"></div>
+    </div>
+    <div class="hfade"></div>
+    {rain ? (
+      <>
+        <div class="rain" />
+        <div class="flash" />
+      </>
+    ) : (
+      <>
+        <div class="orb" />
+        <svg class="flock" viewBox="0 0 160 50">
+          <path class="w" d="M0 30 q9 -9 16 0 q7 -9 16 0" />
+          <path class="w" d="M40 12 q9 -9 16 0 q7 -9 16 0" />
+          <path class="w" d="M84 36 q9 -9 16 0 q7 -9 16 0" />
+          <path class="w" d="M120 20 q9 -9 16 0 q7 -9 16 0" />
+        </svg>
+      </>
+    )}
+  </div>
+  <SiteHeader site={site} current={current} />
+  {title && (
+    <div class="wrap intro">
+      <h1>{title}</h1>
+      {intro && <p class="t2">{intro}</p>}
+    </div>
+  )}
+</div>

@@ -1,0 +1,431 @@
+---
+import EntryScope from "./EntryScope.astro";
+import Icon from "./Icon.astro";
+import type { FilterGroup } from "../lib/filters";
+interface Props {
+  page: "timeline" | "projects" | "journal";
+  groups: readonly FilterGroup[];
+}
+const { page, groups } = Astro.props;
+const choices =
+  page === "projects"
+    ? [
+        { value: "all", label: "All projects" },
+        { value: "featured", label: "Featured", star: true },
+      ]
+    : page === "journal"
+      ? [
+          { value: "all", label: "All" },
+          { value: "posts", label: "Posts" },
+          { value: "notes", label: "Notes" },
+        ]
+      : undefined;
+const selected = page === "timeline" ? "highlights" : "all";
+---
+
+<div class="filters needs-js" data-filters={page}>
+  <div class="toolbar" data-toolbar>
+    <EntryScope choices={choices} selected={selected} />
+    <div class="actions">
+      <button
+        class="trigger"
+        type="button"
+        aria-controls="tl-tags"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        data-filters-toggle
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+          <circle cx="9.5" cy="7" r="2.5" />
+          <circle cx="14.5" cy="17" r="2.5" />
+        </svg>{" "}
+        Filters <span data-selected-count hidden></span>
+      </button>
+      <label>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4v16m-4-4 4 4 4-4M12 5h10m-10 5h7m-7 5h4" />
+        </svg>
+        <select aria-label={`Sort ${page}`} data-sort>
+          {page === "projects" && <option value="featured">Featured first</option>}
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          {page === "timeline" && <option value="best-year">Best of each year</option>}
+          {page === "timeline" && <option value="best">Best overall</option>}
+        </select>
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </label>
+    </div>
+  </div>
+  <dialog id="tl-tags" aria-label={`Filter ${page}`} data-tag-panel>
+    <div class="panel">
+      <div class="heading">
+        <span data-picker-count aria-live="polite" aria-atomic="true"></span>
+        <button type="button" data-widen hidden></button>
+        <button type="button" data-filter-clear>
+          Clear all
+        </button>
+        <button type="button" data-done aria-label="Close filters">
+          <Icon name="close" />
+        </button>
+      </div>
+      {groups.map((group) => (
+        <div class="group" data-filter-group role="group" aria-label={group.label}>
+          <span>{group.label}</span>
+          <div>
+            {group.tags.map((tag) => (
+              <button type="button" class="chip" data-option={tag} data-filter-tag={tag} aria-pressed="false">
+                {tag} <small data-option-count></small>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </dialog>
+  <div class="picked" data-selected hidden>
+    {page === "timeline" && (
+      <button type="button" data-remove-month hidden>
+        <span data-month-label></span>
+        <Icon name="close" size={14} />
+      </button>
+    )}
+    {groups
+      .flatMap((group) => group.tags)
+      .map((tag) => (
+        <button type="button" data-remove={tag} aria-label={`Remove ${tag}`} hidden>
+          {tag} <Icon name="close" size={14} />
+        </button>
+      ))}
+    <button type="button" data-picker-clear data-filter-clear>
+      Clear all
+    </button>
+  </div>
+  <p class="sr-only" aria-live="polite" data-filter-count></p>
+  <div class="empty" data-filter-empty hidden>
+    <span data-empty-message></span>
+    <button type="button" data-widen hidden></button>
+  </div>
+</div>
+<style>
+  .empty {
+    font-size: 17px;
+    color: var(--muted);
+    margin-top: 18px;
+    padding-block: 16px;
+    border-top: 1px solid var(--rule);
+  }
+  .filters:not([data-filters="timeline"]) {
+    margin-bottom: 20px;
+  }
+
+  .filters {
+    position: relative;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .toolbar,
+  .actions,
+  .picked:not([hidden]),
+  .group > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .toolbar {
+    gap: 10px 16px;
+  }
+  .actions {
+    margin-left: auto;
+  }
+  button,
+  label {
+    border: none;
+    background: none;
+    font: 600 15px var(--body);
+    color: var(--accent-strong);
+    cursor: pointer;
+    padding: 0 10px;
+    border-radius: 9px;
+    min-height: 44px;
+  }
+  button:not([hidden]),
+  label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  button:hover,
+  label:hover,
+  .trigger[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  [data-selected-count]:not([hidden]) {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    min-width: 20px;
+    height: 20px;
+    font-size: 13px;
+    background: var(--accent-strong);
+    color: var(--bg);
+  }
+  .trigger,
+  label {
+    color: var(--text);
+    border: 1px solid var(--rule);
+    background: var(--field-tint);
+    padding-inline: 14px;
+  }
+  svg,
+  :global([data-filters] [data-icon]) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  label {
+    position: relative;
+    padding: 0;
+  }
+  label svg {
+    position: absolute;
+    left: 12px;
+  }
+  label svg:last-child {
+    left: auto;
+    right: 12px;
+  }
+  select {
+    appearance: none;
+    field-sizing: content;
+    color: inherit;
+    background: transparent;
+    border: none;
+    font: inherit;
+    cursor: pointer;
+    min-height: 44px;
+    border-radius: 9px;
+    padding: 0 34px 0 38px;
+  }
+  option {
+    background: var(--bg);
+  }
+  dialog {
+    position: absolute;
+    inset: auto 0 auto auto;
+    z-index: 10;
+    margin: 8px 0 0;
+    width: min(414px, 100%);
+    max-width: none;
+    max-height: 75dvh;
+    overflow: auto;
+    scroll-padding-top: 48px;
+    scroll-margin-bottom: 12px;
+    padding: 0;
+    background: var(--page-bg);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    color: var(--text);
+    box-shadow: 0 10px 32px var(--card-shadow-up);
+  }
+  .panel {
+    --gutter: 16px;
+    padding-bottom: 14px;
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--page-bg);
+    padding-left: var(--gutter);
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--rule);
+  }
+  [data-picker-count] {
+    margin-right: auto;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .heading button {
+    flex-shrink: 0;
+    font-size: 14px;
+    min-height: 32px;
+    padding-inline: 8px;
+  }
+  .heading [data-done] {
+    align-self: stretch;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 0;
+    outline-offset: -4px;
+  }
+  .group {
+    display: grid;
+    grid-template-columns: 66px minmax(0, 1fr);
+    align-items: baseline;
+    padding: 7px var(--gutter) 0;
+  }
+  .group > div {
+    gap: 5px;
+  }
+  .group > span {
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  button.chip {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    color: var(--text);
+    font-size: 14px;
+    min-height: 33px;
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .chip:hover {
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+  small {
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--accent-strong);
+    color: var(--bg);
+  }
+  .chip[aria-pressed="true"] small {
+    color: inherit;
+  }
+  .picked {
+    margin-top: 10px;
+  }
+  dialog[open] + .picked [data-picker-clear],
+  dialog[open] ~ .empty [data-widen] {
+    visibility: hidden;
+  }
+  .picked button {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .picked button:not([data-picker-clear]) {
+    background: var(--tile);
+    border-radius: 18px;
+    padding-inline: 13px;
+  }
+  .picked button:hover {
+    color: var(--text);
+  }
+  @media (max-width: 759px) {
+    .toolbar {
+      gap: 8px;
+    }
+    .toolbar :global([data-scope]) {
+      flex: 1;
+    }
+    .toolbar :global([data-scope] button) {
+      flex: auto;
+    }
+    .actions {
+      margin: 0;
+      flex-basis: 100%;
+      justify-content: space-between;
+    }
+    .trigger {
+      flex: 1;
+    }
+    dialog {
+      position: fixed;
+      inset: auto 0 0;
+      margin: 0;
+      border: 0;
+      border-radius: 20px 20px 0 0;
+      max-height: 80dvh;
+      width: min(100%, 480px);
+      margin-inline: auto;
+      overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+      background: var(--sheet-scrim);
+    }
+    :global(html:has([data-tag-panel]:modal)) {
+      overflow: hidden;
+    }
+    .panel {
+      --gutter: 14px;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+    .heading button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    button.chip,
+    .picked button {
+      position: relative;
+      min-width: 44px;
+    }
+    button.chip {
+      min-height: 40px;
+    }
+    /* Extend into the gaps without making the compact sheet taller. */
+    button.chip::after,
+    .picked button::after {
+      content: "";
+      position: absolute;
+      inset: -2px 0;
+    }
+    .picked button::after {
+      inset: -4px 0;
+    }
+    .group {
+      grid-template-columns: 60px minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .toolbar {
+      justify-content: space-between;
+    }
+    .actions label {
+      flex: 1;
+    }
+    .actions select {
+      width: 100%;
+      text-align: center;
+    }
+    .trigger {
+      padding-inline: 10px;
+    }
+    .actions label svg:first-child {
+      display: none;
+    }
+    .actions select {
+      padding-left: 10px;
+      padding-right: 26px;
+    }
+    .actions label svg:last-child {
+      right: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+      animation: open 150ms ease-out;
+    }
+    @keyframes open {
+      from {
+        opacity: 0;
+        translate: 0 6px;
+      }
+    }
+  }
+</style>

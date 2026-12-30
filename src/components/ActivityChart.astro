@@ -1,0 +1,94 @@
+---
+// The Front's activity chart: one block per Timeline entry, stacked in its start month,
+// over the landscape photo, with the aloe. The month panel it opens sits below the scene.
+import { formatEntryDate, type ChartMonth, type TimelineEntry, type YearMonth } from "../lib/timeline";
+import { CATEGORY_LABEL, activityLabel, deriveCategory, entriesInMonth } from "../lib/timeline";
+
+interface Props {
+  months: readonly ChartMonth[];
+  entries: readonly TimelineEntry[];
+  facts: readonly string[];
+}
+const { months, entries, facts } = Astro.props;
+
+const busy = months.filter((m) => m.count > 0);
+const panelData = Object.fromEntries(
+  busy.map((m) => [
+    m.month,
+    entriesInMonth(entries, m.month).map((e) => {
+      const category = deriveCategory(e.tags);
+      return { t: e.title, href: `/timeline#${e.id}`, k: category, c: CATEGORY_LABEL[category] };
+    }),
+  ]),
+);
+const first = months[0]?.month;
+const last = months.at(-1)?.month;
+const summary =
+  first && last
+    ? `Blocks stacked by month from ${formatEntryDate(first)} to ${formatEntryDate(last as YearMonth)}, one for each entry on the Timeline. Use Browse by month to list a month's entries.`
+    : "";
+---
+
+<div class="zone" id="activity" data-chart={JSON.stringify(panelData)}>
+  <div class="scn">
+    <div class="photo" aria-hidden="true"></div>
+    <div class="pfade" aria-hidden="true"></div>
+    <div class="over">
+      <div class="acts" data-acts>
+        <span class="sr-only">{summary}</span>
+        {months.map((m, i) => (
+          <button
+            class="mcol"
+            type="button"
+            tabindex="-1"
+            aria-label={activityLabel(m.month, m.count)}
+            data-edge={i < 8 ? "start" : i >= months.length - 8 ? "end" : undefined}
+            data-on="false"
+            data-month={m.month}
+            disabled={m.count === 0}
+          >
+            {[...m.blocks].reverse().map((b) => (
+              <span class={`k-${b.category}`} />
+            ))}
+          </button>
+        ))}
+      </div>
+      <button class="plantbtn needs-js" type="button" aria-label="Ask the plant for another fact" data-plant>
+        <span class="sway">
+          <span class="aloe"></span>
+        </span>
+      </button>
+      <div class="bubble" aria-live="polite" data-facts={JSON.stringify(facts)}>
+        <p data-fact>{facts[0]}</p>
+        <button type="button" class="hint needs-js" data-next-fact>
+          Click me for another
+        </button>
+      </div>
+    </div>
+  </div>
+  <section class="axis" aria-label="Activity">
+    <div class="wrap">
+      <div class="ticks" aria-hidden="true">
+        {months.map((m) => (
+          <span>{m.monthNumber === 1 ? String(m.year) : ""}</span>
+        ))}
+      </div>
+    </div>
+    <div class="wrap axrow">
+      <h2>Activity</h2>
+      <p class="legend">
+        {Object.entries(CATEGORY_LABEL).map(([key, label]) => (
+          <span>
+            <i class={`k-${key}`} aria-hidden="true"></i>
+            {label}
+          </span>
+        ))}
+      </p>
+      <span class="axcap">One square is one entry on the Timeline</span>
+      <button class="pkopen needs-js" type="button" aria-expanded="false" aria-controls="peek" data-pk-open>
+        Browse by month
+      </button>
+      <a href="/timeline?scope=all">Full timeline</a>
+    </div>
+  </section>
+</div>

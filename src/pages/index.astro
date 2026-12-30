@@ -1,0 +1,428 @@
+---
+// The Front: live sky hero, activity chart, then Latest, About, Research, Work,
+// Projects, Competitions and Toolbox. Every list is derived from the content.
+import { entryHref, projectExternalLinks, projectHref } from "../lib/projects";
+import { getCollection, getEntry } from "astro:content";
+import ActivityChart from "../components/ActivityChart.astro";
+import EdgeArt from "../components/EdgeArt.astro";
+import EntryLogo from "../components/EntryLogo.astro";
+import EntryScenes from "../components/EntryScenes.astro";
+import FactValue from "../components/FactValue.astro";
+import FrontHero from "../components/FrontHero.astro";
+import MonthPanel from "../components/MonthPanel.astro";
+import Photo from "../components/Photo.astro";
+import SectionRail from "../components/SectionRail.astro";
+import Page from "../layouts/Page.astro";
+import { filterPublished, parseShowDraftsEnv } from "../lib/publish";
+import { researchRowId, workRowId } from "../lib/return-link";
+import {
+  chartMonths,
+  deriveCompetitions,
+  deriveLatest,
+  deriveMedalTone,
+  deriveResearch,
+  effectiveDate,
+  formatEntryDate,
+  validateTimelineEntries,
+  type YearMonth,
+} from "../lib/timeline";
+import "../styles/front.css";
+
+const showDrafts = parseShowDraftsEnv(import.meta.env.SHOW_DRAFTS);
+const site = (await getEntry("site", "site"))?.data;
+if (!site) throw new Error("src/data/site.yaml needs an entry with id: site");
+
+const timeline = validateTimelineEntries((await getCollection("timeline")).map((e) => e.data));
+const entries = filterPublished(timeline, { showDrafts });
+const pages = new Map(
+  filterPublished(await getCollection("entries"), { showDrafts }).map((page) => [page.id, page.data.summary]),
+);
+/** An entry's own page when it has one, otherwise its Timeline row. */
+const rowHref = (id: string) => (pages.has(id) ? entryHref(id) : `/timeline#${id}`);
+const months = chartMonths(entries, new Date());
+const latest = deriveLatest(entries, 3);
+const research = deriveResearch(entries);
+const competitions = filterPublished(deriveCompetitions(timeline, site.selectedCompetitions), { showDrafts });
+const pictured = competitions.flatMap((entry) =>
+  entry.competition?.photo ? [{ entry, photo: entry.competition.photo }] : [],
+);
+const notes = filterPublished(await getCollection("notes"), { showDrafts }).sort((a, b) =>
+  b.data.start.localeCompare(a.data.start),
+);
+const work = notes.map((note) => ({ note, entry: entries.find((e) => e.id === note.data.timeline) }));
+const allProjects = filterPublished(await getCollection("projects"), { showDrafts });
+/** Where a Latest or Competitions row goes: the entry's own page, then its project's, then its work note. */
+const ownHref = (id: string) => {
+  const project = allProjects.find((p) => p.data.timeline === id);
+  const note = notes.find((n) => n.data.timeline === id);
+  if (pages.has(id)) return entryHref(id);
+  if (project) return projectHref(project);
+  return note ? `/notes/${note.id}` : rowHref(id);
+};
+const projects = allProjects
+  .filter((p) => p.data.featured !== undefined && !p.data.backlog)
+  .sort((a, b) => (a.data.featured ?? 0) - (b.data.featured ?? 0))
+  .slice(0, 3);
+const toolbox = (await getCollection("toolbox"))
+  .filter((g) => g.id !== "postponed")
+  .sort((a, b) => a.data.order - b.data.order);
+
+const MEDAL = { gold: "g", silver: "s", bronze: "b", plain: "" } as const;
+const medal = (placing: string | undefined) => {
+  const tone = deriveMedalTone(placing);
+  return tone ? MEDAL[tone] : "";
+};
+const STATUS = { published: "published", accepted: "accepted", preprint: "preprint", submitted: "submitted" };
+// Board tilts for the competition prints and the toolbox labels, by position.
+const CARD_TILT = ["-6deg", "3deg", "-2deg", "5deg", "-4deg", "2deg"];
+const CARD_DY = ["6px", "0px", "10px", "2px", "8px", "0px"];
+let seed = 7;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const labels = toolbox
+  .map((g) => ({
+    id: g.id,
+    name: g.data.name,
+    k: rnd(),
+    r: `${(rnd() * 8 - 4).toFixed(1)}deg`,
+    y: `${(rnd() * 6 - 3).toFixed(1)}px`,
+  }))
+  .sort((a, b) => a.k - b.k);
+
+const sections = [
+  { id: "top", label: "Top" },
+  { id: "activity", label: "Activity" },
+  { id: "latest", label: "Latest" },
+  { id: "about", label: "About" },
+  { id: "research", label: "Research" },
+  { id: "work", label: "Work" },
+  ...(competitions.length ? [{ id: "competitions", label: "Competitions" }] : []),
+  { id: "projects", label: "Projects" },
+  { id: "toolbox", label: "Toolbox" },
+];
+---
+
+<Page title={site.tabTitle} description={site.description} sky="home" footer="sea" bare>
+  <link slot="head" rel="preload" href="/fonts/jp-desu.woff2" as="font" type="font/woff2" crossorigin />
+  <script is:inline slot="head" src="/sky-init.js"></script>
+  <Fragment slot="top">
+    <MonthPanel variant="as-sheet" months={months} />
+    <EntryScenes />
+  </Fragment>
+  <FrontHero slot="hero" site={site}>
+    <ActivityChart months={months} entries={entries} facts={site.facts} />
+    <div class="peekband" slot="panel">
+      <div class="wrap">
+        <MonthPanel variant="in-zone" months={months} />
+      </div>
+    </div>
+  </FrontHero>
+
+  <SectionRail sections={sections} />
+  <div class="wrap first">
+    <section class="sec" id="latest">
+      <EdgeArt right={[{ art: "aloe", at: 45 }]} />
+      <div class="head">
+        <h2>Latest</h2>
+      </div>
+      {latest.map((e) => (
+        <a class="job mid" href={ownHref(e.id)} draggable="false">
+          <span class="when2">{formatEntryDate(e.date)}</span>
+          <span class="logo">
+            <EntryLogo entry={e} size={52} />
+          </span>
+          <span class="grow">
+            <span class="what">
+              {e.short ?? e.title}
+              <span class="go" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </span>
+        </a>
+      ))}
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="sec" id="about">
+      <EdgeArt left={[{ art: "fern", at: 50 }]} right={[{ art: "sprig", at: 30, size: 90 }]} />
+      <div class="head">
+        <h2>About</h2>
+      </div>
+      <div class="abt">
+        <div class="abio">
+          {[site.about.blurb, ...site.about.front].map((para) => (
+            <p>{para}</p>
+          ))}
+          <p>
+            <a href="/about">More about me</a>
+          </p>
+        </div>
+        <dl class="afacts">
+          {site.about.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>
+                <FactValue text={f.value} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="research">
+      <EdgeArt right={[{ art: "stars", at: 45, size: 145 }]} />
+      <div class="head">
+        <h2>Research</h2>
+      </div>
+      {research.map((e) => (
+        <details class="experience" name="experience" id={researchRowId(e.id)}>
+          <summary class="job">
+            <span class="when2">{formatEntryDate(e.date)}</span>
+            <span class="logo" aria-hidden="true">
+              <EntryLogo entry={e} size={52} />
+            </span>
+            <span class="grow">
+              <span class="t1">{e.research?.title ?? e.title}</span>
+              <span class="t2">
+                {e.research?.venue}, {e.research ? STATUS[e.research.status] : ""}
+              </span>
+            </span>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+              <path d="m5 9 7 7 7-7" />
+            </svg>
+          </summary>
+          <div class="experience-body">
+            <p>{pages.get(e.id) ?? e.detail}</p>
+            <a href={rowHref(e.id)}>
+              {pages.has(e.id) ? "Read about this paper" : "See it on the Timeline"}{" "}
+              <span aria-hidden="true">→</span>
+            </a>
+            {e.research?.url && (
+              <a
+                href={e.research.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Paper: ${e.research.title ?? e.title}`}
+              >
+                Paper <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </div>
+        </details>
+      ))}
+    </section>
+
+    <section class="sec" id="work">
+      <EdgeArt left={[{ art: "plane", at: 29, size: 235 }]} />
+      <div class="head">
+        <h2>Work</h2>
+      </div>
+      {work.map(({ note: n, entry }) => (
+        <details class="experience" name="experience" id={workRowId(n.id)}>
+          <summary class="job">
+            <span class="when2">
+              {formatEntryDate(n.data.start as YearMonth, n.data.end as YearMonth | undefined)}
+            </span>
+            <span class="logo" aria-hidden="true">
+              {entry ? <EntryLogo entry={entry} size={52} /> : n.data.logo}
+            </span>
+            <span class="grow">
+              <span class="t1">{n.data.company}</span>
+              <span class="t2">{n.data.role}</span>
+              <span class="work-preview">{n.data.preview ?? n.data.summary}</span>
+            </span>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+              <path d="m5 9 7 7 7-7" />
+            </svg>
+          </summary>
+          <div class="experience-body">
+            <p>{n.data.summary}</p>
+            <a href={`/notes/${n.id}`}>
+              Read work note <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </details>
+      ))}
+    </section>
+
+    <section class="sec" id="competitions" data-competitions hidden={!competitions.length}>
+      <EdgeArt left={[{ art: "kite", at: 79, size: 118 }]} right={[{ art: "balloon", at: 16, size: 235 }]} />
+      <div class="head">
+        <h2>Competitions</h2>
+        <a href="/timeline?tag=Competition">Timeline highlights →</a>
+      </div>
+      <div class="cfan" id="cstrip" data-cfan tabindex="-1">
+        {pictured.map(({ entry: e, photo }, i) => (
+          <a
+            class="fp"
+            tabindex="-1"
+            href={ownHref(e.id)}
+            aria-label={e.competition?.name ?? e.title}
+            title={e.competition?.name ?? e.title}
+            data-k={e.id}
+            data-date={effectiveDate(e)}
+            data-featured={i + 1}
+            style={`--r: ${CARD_TILT[i % 6]}; --dy: ${CARD_DY[i % 6]}`}
+          >
+            <span class="pph">
+              <Photo photo={photo} width={220} ratio={4 / 3} />
+            </span>
+            {e.placing && (
+              <span class="tpill">
+                <span class="rank" data-m={medal(e.placing)}>
+                  {e.placing}
+                </span>
+              </span>
+            )}
+            <span class="fcap">{formatEntryDate(effectiveDate(e))}</span>
+          </a>
+        ))}
+      </div>
+      <div class="competition-tools needs-js" hidden={competitions.length < 2}>
+        <div class="csort" role="group" aria-label="Sort competitions">
+          <span class="csl">Sort by</span>
+          <button class="chip" type="button" aria-pressed="true" data-csort="featured">
+            Featured
+          </button>
+          <button class="chip" type="button" aria-pressed="false" data-csort="date">
+            Date
+          </button>
+        </div>
+        <div class="cnav">
+          <button class="chip" type="button" aria-label="Previous competitions" data-cscroll="-1">
+            ←
+          </button>
+          <button class="chip" type="button" aria-label="More competitions" data-cscroll="1">
+            →
+          </button>
+        </div>
+      </div>
+      {/* Once the fan scrolls away, small copies dock at the top while the list is read. */}
+      <div class="cmini" aria-hidden="true">
+        <div class="cmini-in" data-cmini tabindex="-1">
+          {pictured.map(({ entry: e, photo }, i) => (
+            <a
+              class="mp"
+              href={ownHref(e.id)}
+              tabindex="-1"
+              title={e.competition?.name ?? e.title}
+              data-k={e.id}
+              data-date={effectiveDate(e)}
+              data-featured={i + 1}
+              style={`--r: ${CARD_TILT[i % 6]}`}
+            >
+              <span class="pph">
+                <Photo photo={photo} width={86} ratio={4 / 3} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="clist" data-clist>
+        {competitions.map((e, i) => (
+          <a
+            class="job mid"
+            href={ownHref(e.id)}
+            draggable="false"
+            data-k={e.id}
+            data-date={effectiveDate(e)}
+            data-featured={i + 1}
+          >
+            <span class="when2">{formatEntryDate(effectiveDate(e))}</span>
+            <span class="logo">
+              <EntryLogo entry={e} size={52} />
+            </span>
+            <span class="grow">
+              <span class="t1">
+                {e.competition?.name ?? e.title}
+                <span class="go" aria-hidden="true">
+                  →
+                </span>
+              </span>
+              {e.competition?.blurb && <span class="pline">{e.competition.blurb}</span>}
+            </span>
+            {e.placing && (
+              <span class="rank" data-m={medal(e.placing)}>
+                {e.placing}
+              </span>
+            )}
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="sec" id="projects">
+      <EdgeArt left={[{ art: "saturn", at: 12 }]} right={[{ art: "sakura", at: 94 }]} />
+      <div class="head">
+        <h2>Projects</h2>
+      </div>
+      {projects.map((p) => {
+        // Home keeps to the project itself. Models, event pages and the rest are on its own page.
+        const externalLinks = projectExternalLinks(p).filter(({ label }) =>
+          ["Website", "Repo"].includes(label),
+        );
+        return (
+          <div class="prow" data-row>
+            <p class="t1">
+              <a class="xlink row-link" href={projectHref(p)} draggable="false" data-row-link>
+                {p.data.name}
+                <span class="go" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </p>
+            <p class="t2 sub">{p.data.summary}</p>
+            <div class="pfoot">
+              <span class="ptags">{p.data.tags.join(", ")}</span>
+              {externalLinks.length > 0 && (
+                <span class="pext">
+                  {externalLinks.map((link) => (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${link.label} for ${p.data.name}`}
+                    >
+                      {link.label}
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      <p class="more">
+        <a href="/projects?scope=all">All projects</a>
+      </p>
+    </section>
+
+    <section class="sec" id="toolbox">
+      <EdgeArt left={[{ art: "jellyfish", at: 56 }]} right={[{ art: "kelp", at: 100 }]} />
+      <div class="head">
+        <h2>Toolbox</h2>
+        <a href="/toolbox">Full toolbox</a>
+      </div>
+      <p class="t2 lead">Do, did, done</p>
+      <div class="pile">
+        {labels.map((l) => (
+          <a class="lab" href={`/toolbox#${l.id}`} style={`--r: ${l.r}; --y: ${l.y}`}>
+            {l.name}
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</Page>
+
+<script>
+  import "../scripts/intro-line";
+  import "../scripts/plant";
+  import "../scripts/month-panel";
+  import "../scripts/section-spy";
+  import "../scripts/work-rows";
+  import "../scripts/competitions";
+</script>

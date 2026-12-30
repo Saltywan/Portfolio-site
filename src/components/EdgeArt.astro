@@ -1,0 +1,31 @@
+---
+interface Sketch {
+  art: string;
+  /** Percentage of the available travel, from flush at the top to flush at the bottom. */
+  at: number;
+  size?: number;
+  /** Omit secondary drawings when filters shorten the page. */
+  minHeight?: "medium" | "tall" | "extended";
+}
+interface Props {
+  left?: readonly Sketch[] | undefined;
+  right?: readonly Sketch[] | undefined;
+}
+
+export type MarginArt = Props;
+const lineDrawings = new Set(["sprig", "orbit", "kite"]);
+const { left = [], right = [] } = Astro.props;
+---
+
+<div class="edges" aria-hidden="true">
+  {[left, right].map((pieces, index) => (
+    <div class:list={["margin", index ? "right" : "left"]}>
+      {pieces.map(({ art, at, size = 320, minHeight }) => (
+        <div
+          class:list={["sketch", `ink-${art}`, minHeight]}
+          style={`--drawing: url("/art/sketch/${art}.${lineDrawings.has(art) ? "svg" : "webp"}"); --at: ${at}%; --size: ${size}px`}
+        />
+      ))}
+    </div>
+  ))}
+</div>
